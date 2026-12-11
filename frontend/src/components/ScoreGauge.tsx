@@ -1,6 +1,7 @@
 import React from "react";
 import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
 import { ScoreBreakdown } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface ScoreGaugeProps {
   score: number;
@@ -8,6 +9,7 @@ interface ScoreGaugeProps {
 }
 
 export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
+  const { t } = useI18n();
   const getScoreColor = (val: number) => {
     if (val >= 80) return "text-emerald-600";
     if (val >= 60) return "text-amber-600";
@@ -17,20 +19,20 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
   const getScoreBadge = (val: number) => {
     if (val >= 80) {
       return {
-        text: "Legibilidad alta",
+        text: t.score.high,
         icon: <CheckCircle2 className="w-4 h-4 text-emerald-600 mr-1" />,
         badgeClass: "bg-emerald-100 text-emerald-800"
       };
     }
     if (val >= 60) {
       return {
-        text: "Pasa con advertencias",
+        text: t.score.medium,
         icon: <AlertTriangle className="w-4 h-4 text-amber-600 mr-1" />,
         badgeClass: "bg-amber-100 text-amber-800"
       };
     }
     return {
-      text: "Riesgo alto de descarte",
+      text: t.score.low,
       icon: <XCircle className="w-4 h-4 text-rose-600 mr-1" />,
       badgeClass: "bg-rose-100 text-rose-800"
     };
@@ -39,10 +41,10 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
   const badge = getScoreBadge(score);
 
   const subMetrics = [
-    { label: "Parseabilidad", value: breakdown.parseability, desc: "Columnas, tablas y contacto" },
-    { label: "Match Keywords", value: breakdown.keyword_match, desc: "Alineación con la oferta" },
-    { label: "Impacto STAR", value: breakdown.impact, desc: "Métricas cuantificadas y verbos" },
-    { label: "Formato & Longitud", value: breakdown.format, desc: "1-2 páginas y densidad" },
+    { label: t.score.parseability, value: breakdown.parseability, desc: t.score.parseabilityDesc },
+    { label: t.score.keywordMatch, value: breakdown.keyword_match, desc: t.score.keywordMatchDesc },
+    { label: t.score.impact, value: breakdown.impact, desc: t.score.impactDesc },
+    { label: t.score.format, value: breakdown.format, desc: t.score.formatDesc },
   ];
 
   return (
@@ -66,9 +68,9 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
                 {badge.text}
               </span>
             </div>
-            <h2 className="text-xl font-bold text-slate-900 mt-1">Puntuación ATS Global</h2>
+            <h2 className="text-xl font-bold text-slate-900 mt-1">{t.score.title}</h2>
             <p className="text-xs text-slate-500 max-w-sm">
-              Puntuación heurística de legibilidad (0–100); no reproduce ningún ATS propietario.
+              {t.score.subtitle}
             </p>
           </div>
         </div>

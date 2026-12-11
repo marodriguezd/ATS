@@ -23,6 +23,7 @@ import { ScoreGauge } from "./ScoreGauge";
 import { RawAtsView } from "./RawAtsView";
 import { StarOptimizer } from "./StarOptimizer";
 import { AssistantView } from "./AssistantView";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 const JOB_TEMPLATES = [
   {
@@ -113,6 +114,7 @@ EDUCATION
 Grado en Ingeniería Informática - Universidad Politécnica de Madrid (2018)`;
 
 export const AuditView: React.FC = () => {
+  const { t } = useI18n();
   const [file, setFile] = useState<File | null>(null);
   const [jobText, setJobText] = useState(SAMPLE_JOB);
   const [resumeId, setResumeId] = useState<number | null>(null);
@@ -139,7 +141,7 @@ export const AuditView: React.FC = () => {
       setTimeout(() => setAutoFixSuccess(false), 5000);
     } catch (e) {
       console.error(e);
-      alert("Error al auto-corregir el CV.");
+      alert(t.audit.autoFixError);
     } finally {
       setIsAutoFixing(false);
     }
@@ -192,7 +194,7 @@ export const AuditView: React.FC = () => {
       }
     } catch (e) {
       console.error(e);
-      alert("Error al exportar el archivo.");
+      alert(t.audit.exportError);
     }
   };
 
@@ -221,7 +223,7 @@ export const AuditView: React.FC = () => {
       setRawAtsView(auditRes.raw_ats_view);
     } catch (err) {
       console.error(err);
-      alert("Error al auditar el CV seleccionado.");
+      alert(t.audit.auditSelectedError);
     } finally {
       setIsLoading(false);
     }
@@ -246,7 +248,7 @@ export const AuditView: React.FC = () => {
       setRawAtsView(auditRes.raw_ats_view);
     } catch (e) {
       console.error(e);
-      alert("Error al procesar el CV de muestra");
+      alert(t.audit.sampleError);
     } finally {
       setIsLoading(false);
     }
@@ -281,11 +283,11 @@ export const AuditView: React.FC = () => {
         setAuditResult(auditRes.result);
         setRawAtsView(auditRes.raw_ats_view);
       } else {
-        alert(`No se encontró el CV guardado para "${searchPattern}".`);
+        alert(t.audit.savedNotFound(searchPattern));
       }
     } catch (e) {
       console.error(e);
-      alert("Error al cargar el perfil de ejemplo");
+      alert(t.audit.specificSampleError);
     } finally {
       setIsLoading(false);
     }
@@ -309,7 +311,7 @@ export const AuditView: React.FC = () => {
         await fetchSavedResumes();
       } catch (err) {
         console.error(err);
-        alert("Error al subir y analizar el archivo.");
+        alert(t.audit.uploadError);
       } finally {
         setIsLoading(false);
       }
@@ -328,7 +330,7 @@ export const AuditView: React.FC = () => {
       setRawAtsView(auditRes.raw_ats_view);
     } catch (err) {
       console.error(err);
-      alert("Error al recalcular la auditoría.");
+      alert(t.audit.recalcError);
     } finally {
       setIsLoading(false);
     }
@@ -341,24 +343,24 @@ export const AuditView: React.FC = () => {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <span className="bg-emerald-800 text-emerald-200 text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
-              Simulador de Filtros ATS en Tiempo Real
+              {t.audit.heroBadge}
             </span>
             <span className="bg-emerald-900/80 text-emerald-300 text-[11px] px-2 py-0.5 rounded-full border border-emerald-800/60 hidden sm:inline-block">
-              Perfiles DAM / Junior listos
+              {t.audit.heroBadge2}
             </span>
           </div>
           <h2 className="text-xl font-bold mt-1.5">
-            Analiza la legibilidad ATS de tu CV (señales heuristicas, no simulacion de productos propietarios)
+            {t.audit.heroTitle}
           </h2>
           <p className="text-xs text-emerald-200/80 max-w-2xl leading-relaxed">
-            Sube tu PDF o Word y pega la oferta de empleo. Detectamos columnas que rompen el orden de lectura, tablas ilegibles, palabras clave faltantes y viñetas sin métricas de impacto.
+            {t.audit.heroSubtitle}
           </p>
         </div>
 
         <div className="flex flex-col gap-2 shrink-0 w-full xl:w-auto">
           <div className="text-[11px] font-semibold text-emerald-200 uppercase tracking-wider flex items-center gap-1.5">
             <Sparkles className="w-3.5 h-3.5 text-emerald-400" />
-            <span>Cargar perfil de ejemplo rápido:</span>
+            <span>{t.audit.quickLoad}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
             <button
@@ -418,13 +420,13 @@ export const AuditView: React.FC = () => {
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
             <label className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2 mb-2">
               <UploadCloud className="w-4 h-4 text-emerald-600" />
-              <span>1. Tu Currículum (PDF, DOCX, TXT)</span>
+              <span>{t.audit.uploadTitle}</span>
             </label>
 
             {savedResumes.length > 0 && (
               <div className="mb-3">
                 <label className="text-[11px] font-semibold text-slate-600 block mb-1">
-                  O auditar uno guardado:
+                  {t.audit.savedLabel}
                 </label>
                 <select
                   value={resumeId || ""}
@@ -434,7 +436,7 @@ export const AuditView: React.FC = () => {
                   }}
                   className="w-full text-xs p-2 bg-slate-50 border border-slate-300 rounded-lg text-slate-800 font-medium cursor-pointer"
                 >
-                  <option value="">-- Seleccionar CV --</option>
+                  <option value="">{t.audit.selectPlaceholder}</option>
                   {savedResumes.map((r) => (
                     <option key={r.id} value={r.id}>
                       {r.title} ({r.file_type.toUpperCase()})
@@ -453,10 +455,10 @@ export const AuditView: React.FC = () => {
               />
               <FileCheck2 className="w-7 h-7 text-slate-400 mx-auto mb-1.5" />
               <div className="text-xs font-medium text-slate-700">
-                {file ? file.name : "Haz clic o arrastra tu archivo aquí"}
+                {file ? file.name : t.audit.dropText}
               </div>
               <div className="text-[10px] text-slate-400 mt-1">
-                Soporta PDF nativo, Word DOCX y Texto plano
+                {t.audit.dropHint}
               </div>
             </div>
           </div>
@@ -467,7 +469,7 @@ export const AuditView: React.FC = () => {
               <div className="flex items-center justify-between mb-1.5">
                 <label className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
                   <Briefcase className="w-4 h-4 text-emerald-600" />
-                  <span>2. Oferta de Empleo Objetivo</span>
+                  <span>{t.audit.jobTitle}</span>
                 </label>
               </div>
 
@@ -495,7 +497,7 @@ export const AuditView: React.FC = () => {
             <textarea
               value={jobText}
               onChange={(e) => setJobText(e.target.value)}
-              placeholder="Pega aquí la descripción completa del puesto (requisitos, funciones, tecnologías)..."
+              placeholder={t.audit.jobPlaceholder}
               rows={8}
               className="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-hidden leading-relaxed"
             />
@@ -506,11 +508,11 @@ export const AuditView: React.FC = () => {
               className="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-xs flex items-center justify-center space-x-2 disabled:opacity-50"
             >
               {isLoading ? (
-                <span>Auditoría en curso...</span>
+                <span>{t.audit.auditing}</span>
               ) : (
                 <>
                   <Target className="w-4 h-4" />
-                  <span>Auditar & Calcular Match</span>
+                  <span>{t.audit.auditButton}</span>
                 </>
               )}
             </button>
@@ -521,10 +523,10 @@ export const AuditView: React.FC = () => {
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
               <label className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
                 <Download className="w-4 h-4 text-emerald-600" />
-                <span>Exportar CV en formato ATS-friendly</span>
+                <span>{t.audit.exportTitle}</span>
               </label>
               <p className="text-[11px] text-slate-500 leading-snug">
-                Exporta el CV estructurado sin columnas rotas ni tablas que puedan ser descartadas.
+                {t.audit.exportDesc}
               </p>
               <div className="grid grid-cols-3 gap-2 pt-1">
                 <button
@@ -543,7 +545,7 @@ export const AuditView: React.FC = () => {
                   onClick={() => handleExport("txt")}
                   className="text-center bg-slate-100 hover:bg-slate-200 text-slate-800 text-[11px] font-bold py-2 px-2 rounded-lg transition-colors border border-slate-300 cursor-pointer"
                 >
-                  Texto Plano
+                  {t.audit.plainText}
                 </button>
               </div>
             </div>
@@ -568,15 +570,15 @@ export const AuditView: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-200">
-                      Solución en 1 Clic
+                      {t.audit.oneClick}
                     </div>
                     <div className="text-sm font-bold mt-0.5">
                       {auditResult.overall_score >= 80
-                        ? "Este CV muestra un bajo riesgo estructural de parseo."
-                        : "¿Quieres normalizar este CV a un formato de bajo riesgo de parseo?"}
+                        ? t.audit.lowRisk
+                        : t.audit.normalizeQ}
                     </div>
                     <div className="text-xs text-emerald-100/90 mt-0.5">
-                      Reorganiza a 1 columna continua, normaliza encabezados y convierte viñetas al formato Google STAR.
+                      {t.audit.autoFixDesc}
                     </div>
                   </div>
                 </div>
@@ -587,14 +589,14 @@ export const AuditView: React.FC = () => {
                   className="shrink-0 bg-white hover:bg-emerald-50 text-emerald-950 font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all shadow-xs flex items-center space-x-2 disabled:opacity-50 cursor-pointer"
                 >
                   <Wand2 className="w-4 h-4 text-emerald-600" />
-                  <span>{isAutoFixing ? "Optimizando CV..." : "Convertir a formato ATS-friendly"}</span>
+                  <span>{isAutoFixing ? t.audit.fixing : t.audit.convert}</span>
                 </button>
               </div>
 
               {autoFixSuccess && (
                 <div className="p-3 bg-emerald-100 border border-emerald-300 rounded-xl text-xs text-emerald-900 font-bold flex items-center space-x-2">
                   <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
-                  <span>CV normalizado con éxito: versión de 1 columna continua y bajo riesgo de parseo. Descárgalo a continuación:</span>
+                  <span>{t.audit.autoFixSuccess}</span>
                 </div>
               )}
 
@@ -602,7 +604,7 @@ export const AuditView: React.FC = () => {
               <div className="bg-emerald-950 text-white p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs border border-emerald-800">
                 <div className="flex items-center space-x-2 text-xs font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-                  <span>Descargar este CV (formatos de bajo riesgo de parseo):</span>
+                  <span>{t.audit.downloadThis}</span>
                 </div>
                 <div className="flex items-center space-x-2 w-full sm:w-auto">
                   <button
@@ -610,7 +612,7 @@ export const AuditView: React.FC = () => {
                     className="flex-1 sm:flex-none bg-white hover:bg-slate-100 text-emerald-950 text-xs font-bold py-2 px-3.5 rounded-xl transition-all shadow-xs flex items-center justify-center space-x-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-emerald-700" />
-                    <span>Descargar PDF</span>
+                    <span>{t.audit.downloadPdf}</span>
                   </button>
                   <button
                     onClick={() => handleExport("docx")}
@@ -622,7 +624,7 @@ export const AuditView: React.FC = () => {
                     onClick={() => handleExport("txt")}
                     className="flex-1 sm:flex-none bg-emerald-900 hover:bg-emerald-800 text-emerald-100 text-xs font-semibold py-2 px-3 rounded-xl border border-emerald-700/60 transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
                   >
-                    <span>Texto Plano</span>
+                    <span>{t.audit.plainText}</span>
                   </button>
                 </div>
               </div>
@@ -638,7 +640,7 @@ export const AuditView: React.FC = () => {
                   }`}
                 >
                   <AlertCircle className="w-3.5 h-3.5" />
-                  <span>Diagnóstico & Alertas</span>
+                  <span>{t.audit.tabOverview}</span>
                 </button>
 
                 <button
@@ -650,7 +652,7 @@ export const AuditView: React.FC = () => {
                   }`}
                 >
                   <Target className="w-3.5 h-3.5" />
-                  <span>Match de Keywords ({auditResult.keyword_details.coverage_pct}%)</span>
+                  <span>{t.audit.tabKeywords(auditResult.keyword_details.coverage_pct)}</span>
                 </button>
 
                 <button
@@ -662,7 +664,7 @@ export const AuditView: React.FC = () => {
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>Visor &quot;Raw ATS&quot;</span>
+                  <span>{t.audit.tabRaw}</span>
                 </button>
 
                 <button
@@ -674,7 +676,7 @@ export const AuditView: React.FC = () => {
                   }`}
                 >
                   <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-                  <span>Optimizador STAR & IA</span>
+                  <span>{t.audit.tabStar}</span>
                 </button>
 
                 <button
@@ -686,7 +688,7 @@ export const AuditView: React.FC = () => {
                   }`}
                 >
                   <Briefcase className="w-3.5 h-3.5 text-emerald-600" />
-                  <span>Asistente local</span>
+                  <span>{t.audit.tabAssistant}</span>
                 </button>
               </div>
 
@@ -697,7 +699,7 @@ export const AuditView: React.FC = () => {
                   <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
                     <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide mb-3 flex items-center space-x-2">
                       <Sparkles className="w-4 h-4 text-emerald-600" />
-                      <span>Acciones Prioritarias para Superar el 90%</span>
+                      <span>{t.audit.priorityTitle}</span>
                     </h3>
                     <div className="space-y-2.5">
                       {auditResult.priority_recommendations.map((rec, i) => (
@@ -727,12 +729,12 @@ export const AuditView: React.FC = () => {
                   <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
                     <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide mb-3 flex items-center space-x-2">
                       <Layers className="w-4 h-4 text-emerald-600" />
-                      <span>Alertas de Estructura y Compatibilidad ATS</span>
+                      <span>{t.audit.structureTitle}</span>
                     </h3>
                     {auditResult.formatting_issues.length === 0 ? (
                       <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 flex items-center space-x-2 font-medium">
                         <CheckCircle className="w-4 h-4 text-emerald-600" />
-                        <span>Excelente: Tu CV no contiene tablas, dobles columnas ni trampas de formato que confundan a los ATS.</span>
+                        <span>{t.audit.noIssues}</span>
                       </div>
                     ) : (
                       <div className="space-y-2">
@@ -767,7 +769,7 @@ export const AuditView: React.FC = () => {
                     <div>
                       <h3 className="text-xs font-bold text-emerald-800 uppercase tracking-wide flex items-center space-x-1.5 mb-2">
                         <CheckCircle className="w-4 h-4 text-emerald-600" />
-                        <span>Acreditadas en tu Experiencia Laboral (Mayor Ponderación ATS)</span>
+                        <span>{t.audit.inExperienceTitle}</span>
                       </h3>
                       <div className="flex flex-wrap gap-1.5">
                         {(auditResult.keyword_details.in_experience || []).map((kw: string, i: number) => (
@@ -787,7 +789,7 @@ export const AuditView: React.FC = () => {
                   <div>
                     <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-1.5 mb-2">
                       <CheckCircle className="w-4 h-4 text-emerald-600" />
-                      <span>Todas las Keywords Detectadas ({auditResult.keyword_details.matched_keywords.length})</span>
+                      <span>{t.audit.allKeywordsTitle(auditResult.keyword_details.matched_keywords.length)}</span>
                     </h3>
                     <div className="flex flex-wrap gap-1.5">
                       {auditResult.keyword_details.matched_keywords.map((kw, i) => (
@@ -806,10 +808,10 @@ export const AuditView: React.FC = () => {
                   <div className="border-t border-slate-100 pt-4">
                     <h3 className="text-xs font-bold text-rose-800 uppercase tracking-wide flex items-center space-x-1.5 mb-2">
                       <XCircle className="w-4 h-4 text-rose-600" />
-                      <span>Palabras Clave Críticas Faltantes ({auditResult.keyword_details.missing_keywords.length})</span>
+                      <span>{t.audit.missingTitle(auditResult.keyword_details.missing_keywords.length)}</span>
                     </h3>
                     <p className="text-xs text-slate-500 mb-3">
-                      Estas palabras aparecen en los requisitos de la oferta pero tu CV no las incluye. Añádelas en la sección de habilidades o dentro de las viñetas de experiencia laboral:
+                      {t.audit.missingDesc}
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {auditResult.keyword_details.missing_keywords.map((kw, i) => (
@@ -861,16 +863,16 @@ export const AuditView: React.FC = () => {
                 <Target className="w-8 h-8" />
               </div>
               <h3 className="text-base font-bold text-slate-800">
-                Ninguna auditoría en pantalla
+                {t.audit.emptyTitle}
               </h3>
               <p className="text-xs text-slate-500 max-w-sm mt-1 mb-5">
-                Sube tu currículum en la columna izquierda o haz clic en &quot;Probar con CV de ejemplo&quot; para simular la extracción y evaluación ATS completa.
+                {t.audit.emptyDesc1}{t.audit.emptyDescButton}{t.audit.emptyDesc2}
               </p>
               <button
                 onClick={handleLoadSample}
                 className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-xl transition-all shadow-xs"
               >
-                Cargar CV de ejemplo
+                {t.audit.loadSample}
               </button>
             </div>
           )}

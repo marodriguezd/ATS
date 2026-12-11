@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { User, Plus, Trash2, Download, Sparkles, FileCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { downloadClientPdf, downloadClientDocx, downloadClientTxt } from "@/lib/clientExporter";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface ExperienceItem {
   role: string;
@@ -19,15 +20,14 @@ interface EducationItem {
 }
 
 export const BuilderView: React.FC = () => {
+  const { t } = useI18n();
   const [fullName, setFullName] = useState("Nombre de ejemplo");
   const [email, setEmail] = useState("carlos.mendoza@email.com");
   const [phone, setPhone] = useState("+34 612 345 678");
   const [location, setLocation] = useState("Madrid, España");
   const [linkedin, setLinkedin] = useState("linkedin.com/in/carlosmendoza");
   const [github, setGithub] = useState("github.com/carlosmendoza");
-  const [summary, setSummary] = useState(
-    "Perfil de ejemplo. Sustituye este texto por tu propia experiencia real; la herramienta nunca debe inventar historial, fechas ni metricas."
-  );
+  const [summary, setSummary] = useState(t.builder.sampleSummary);
 
   const [skills, setSkills] = useState<string>([
     "Python",
@@ -200,7 +200,7 @@ export const BuilderView: React.FC = () => {
       handleClientExport("pdf");
     } catch (e) {
       console.error(e);
-      alert("Error al guardar el CV");
+      alert(t.builder.saveError);
     } finally {
       setIsSaving(false);
     }
@@ -212,10 +212,10 @@ export const BuilderView: React.FC = () => {
         <div>
           <h2 className="text-lg font-bold text-slate-900 flex items-center space-x-2">
             <FileCheck className="w-5 h-5 text-emerald-600" />
-            <span>Creador y editor de CV en formato ATS-friendly</span>
+            <span>{t.builder.title}</span>
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Estructura de una columna sin tablas: formato de bajo riesgo de parseo (senyal heuristica, sin garantias sobre productos propietarios).
+            {t.builder.subtitle}
           </p>
         </div>
 
@@ -226,7 +226,7 @@ export const BuilderView: React.FC = () => {
             className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold py-2.5 px-4 rounded-xl transition-all shadow-xs flex items-center space-x-2 disabled:opacity-50 cursor-pointer"
           >
             <Download className="w-4 h-4" />
-            <span>{isSaving ? "Guardando..." : "Guardar & Exportar PDF"}</span>
+            <span>{isSaving ? t.builder.saving : t.builder.saveExport}</span>
           </button>
         </div>
       </div>
@@ -236,7 +236,7 @@ export const BuilderView: React.FC = () => {
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
           <div className="text-xs text-emerald-900 font-semibold flex items-center space-x-2">
             <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span>¡CV guardado y descargado! Puedes volver a descargarlo en otros formatos:</span>
+            <span>{t.builder.savedBanner}</span>
           </div>
 
           <div className="flex items-center space-x-2">
@@ -245,19 +245,19 @@ export const BuilderView: React.FC = () => {
               className="bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition-colors shadow-2xs cursor-pointer flex items-center space-x-1.5"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Descargar PDF</span>
+              <span>{t.builder.downloadPdf}</span>
             </button>
             <button
               onClick={() => handleClientExport("docx")}
               className="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold py-1.5 px-3 rounded-lg transition-colors shadow-2xs cursor-pointer"
             >
-              Descargar Word (.doc)
+              {t.builder.downloadWord}
             </button>
             <button
               onClick={() => handleClientExport("txt")}
               className="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 text-xs font-bold py-1.5 px-3 rounded-lg transition-colors shadow-2xs cursor-pointer"
             >
-              Texto Plano
+              {t.builder.downloadTxt}
             </button>
           </div>
         </div>
@@ -271,12 +271,12 @@ export const BuilderView: React.FC = () => {
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
               <User className="w-4 h-4 text-emerald-600" />
-              <span>1. Datos de Contacto (Accesibles por ATS)</span>
+              <span>{t.builder.contactTitle}</span>
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Nombre Completo</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{t.builder.fullName}</label>
                 <input
                   type="text"
                   value={fullName}
@@ -296,7 +296,7 @@ export const BuilderView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Teléfono</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{t.builder.phone}</label>
                 <input
                   type="text"
                   value={phone}
@@ -306,7 +306,7 @@ export const BuilderView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">Ubicación</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{t.builder.location}</label>
                 <input
                   type="text"
                   value={location}
@@ -326,7 +326,7 @@ export const BuilderView: React.FC = () => {
               </div>
 
               <div>
-                <label className="text-[11px] font-semibold text-slate-600 block mb-1">GitHub / Portafolio</label>
+                <label className="text-[11px] font-semibold text-slate-600 block mb-1">{t.builder.githubLabel}</label>
                 <input
                   type="text"
                   value={github}
@@ -342,7 +342,7 @@ export const BuilderView: React.FC = () => {
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
                 <Sparkles className="w-4 h-4 text-emerald-600" />
-                <span>2. Extracto Profesional (Summary)</span>
+                <span>{t.builder.summaryTitle}</span>
               </h3>
             </div>
 
@@ -350,7 +350,7 @@ export const BuilderView: React.FC = () => {
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               rows={3}
-              placeholder="Resume tu propuesta de valor, tecnologías y logros clave..."
+              placeholder={t.builder.summaryPlaceholder}
               className="w-full text-xs p-3 border border-slate-300 rounded-lg focus:ring-2 focus:ring-emerald-500 focus:outline-hidden leading-relaxed"
             />
           </div>
@@ -360,14 +360,14 @@ export const BuilderView: React.FC = () => {
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
                 <FileCheck className="w-4 h-4 text-emerald-600" />
-                <span>3. Experiencia Laboral (Formato STAR)</span>
+                <span>{t.builder.experienceTitle}</span>
               </h3>
               <button
                 onClick={handleAddExperience}
                 className="text-xs text-emerald-700 hover:text-emerald-800 font-bold flex items-center space-x-1"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Añadir puesto</span>
+                <span>{t.builder.addRole}</span>
               </button>
             </div>
 
@@ -375,7 +375,7 @@ export const BuilderView: React.FC = () => {
               {experience.map((exp, expIdx) => (
                 <div key={expIdx} className="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">Puesto #{expIdx + 1}</span>
+                    <span className="text-xs font-bold text-slate-700">{t.builder.roleNumber(expIdx + 1)}</span>
                     <button
                       onClick={() => handleRemoveExperience(expIdx)}
                       className="text-slate-400 hover:text-rose-600 text-xs"
@@ -387,21 +387,21 @@ export const BuilderView: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <input
                       type="text"
-                      placeholder="Cargo (ej. Lead Backend)"
+                      placeholder={t.builder.rolePlaceholder}
                       value={exp.role}
                       onChange={(e) => handleUpdateExperience(expIdx, "role", e.target.value)}
                       className="text-xs p-2 bg-white border border-slate-300 rounded-lg"
                     />
                     <input
                       type="text"
-                      placeholder="Empresa"
+                      placeholder={t.builder.companyPlaceholder}
                       value={exp.company}
                       onChange={(e) => handleUpdateExperience(expIdx, "company", e.target.value)}
                       className="text-xs p-2 bg-white border border-slate-300 rounded-lg"
                     />
                     <input
                       type="text"
-                      placeholder="Fechas (ej. 2021 - Presente)"
+                      placeholder={t.builder.datesPlaceholder}
                       value={exp.dates}
                       onChange={(e) => handleUpdateExperience(expIdx, "dates", e.target.value)}
                       className="text-xs p-2 bg-white border border-slate-300 rounded-lg"
@@ -411,7 +411,7 @@ export const BuilderView: React.FC = () => {
                   {/* Bullets */}
                   <div className="space-y-2 pt-1">
                     <label className="text-[11px] font-bold text-slate-600 block">
-                      Viñetas de Logros Cuantificados (Fórmula Google XYZ):
+                      {t.builder.bulletsLabel}
                     </label>
                     {exp.bullets.map((b, bIdx) => (
                       <div key={bIdx} className="flex items-center space-x-2">
@@ -420,7 +420,7 @@ export const BuilderView: React.FC = () => {
                           type="text"
                           value={b}
                           onChange={(e) => handleUpdateBullet(expIdx, bIdx, e.target.value)}
-                          placeholder="Logré [X], medido por [Y%], implementando [Z]..."
+                          placeholder={t.builder.bulletPlaceholder}
                           className="w-full text-xs p-2 bg-white border border-slate-300 rounded-lg"
                         />
                         <button
@@ -436,7 +436,7 @@ export const BuilderView: React.FC = () => {
                       className="text-[11px] text-emerald-700 font-semibold hover:underline flex items-center space-x-1 mt-1"
                     >
                       <Plus className="w-3 h-3" />
-                      <span>Añadir viñeta</span>
+                      <span>{t.builder.addBullet}</span>
                     </button>
                   </div>
                 </div>
@@ -448,10 +448,10 @@ export const BuilderView: React.FC = () => {
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
               <Sparkles className="w-4 h-4 text-emerald-600" />
-              <span>4. Habilidades Técnicas & Competencias</span>
+              <span>{t.builder.skillsTitle}</span>
             </h3>
             <p className="text-[11px] text-slate-500">
-              Separa tus habilidades con comas. Los ATS indexan directamente estas cadenas de texto.
+              {t.builder.skillsHint}
             </p>
             <textarea
               value={skills}
@@ -466,14 +466,14 @@ export const BuilderView: React.FC = () => {
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
                 <FileCheck className="w-4 h-4 text-emerald-600" />
-                <span>5. Educación & Certificaciones</span>
+                <span>{t.builder.educationTitle}</span>
               </h3>
               <button
                 onClick={handleAddEducation}
                 className="text-xs text-emerald-700 hover:text-emerald-800 font-bold flex items-center space-x-1"
               >
                 <Plus className="w-3.5 h-3.5" />
-                <span>Añadir título</span>
+                <span>{t.builder.addDegree}</span>
               </button>
             </div>
 
@@ -481,7 +481,7 @@ export const BuilderView: React.FC = () => {
               {education.map((edu, eduIdx) => (
                 <div key={eduIdx} className="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-bold text-slate-700">Título #{eduIdx + 1}</span>
+                    <span className="text-xs font-bold text-slate-700">{t.builder.degreeNumber(eduIdx + 1)}</span>
                     <button
                       onClick={() => handleRemoveEducation(eduIdx)}
                       className="text-slate-400 hover:text-rose-600 text-xs"
@@ -493,21 +493,21 @@ export const BuilderView: React.FC = () => {
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <input
                       type="text"
-                      placeholder="Titulación"
+                      placeholder={t.builder.degreePlaceholder}
                       value={edu.degree}
                       onChange={(e) => handleUpdateEducation(eduIdx, "degree", e.target.value)}
                       className="text-xs p-2 bg-white border border-slate-300 rounded-lg"
                     />
                     <input
                       type="text"
-                      placeholder="Universidad / Entidad"
+                      placeholder={t.builder.institutionPlaceholder}
                       value={edu.institution}
                       onChange={(e) => handleUpdateEducation(eduIdx, "institution", e.target.value)}
                       className="text-xs p-2 bg-white border border-slate-300 rounded-lg"
                     />
                     <input
                       type="text"
-                      placeholder="Año"
+                      placeholder={t.builder.yearPlaceholder}
                       value={edu.year}
                       onChange={(e) => handleUpdateEducation(eduIdx, "year", e.target.value)}
                       className="text-xs p-2 bg-white border border-slate-300 rounded-lg"
@@ -524,10 +524,10 @@ export const BuilderView: React.FC = () => {
           <div className="sticky top-24 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
               <span className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                Previsualización 1 Columna (ATS Safe)
+                {t.builder.previewTitle}
               </span>
               <span className="text-[10px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded-full">
-                Formato Certificado
+                {t.builder.certifiedBadge}
               </span>
             </div>
 
@@ -535,7 +535,7 @@ export const BuilderView: React.FC = () => {
               {/* Header */}
               <div className="text-center pb-2 border-b border-slate-200">
                 <div className="text-lg font-bold tracking-tight text-slate-900 uppercase">
-                  {fullName || "Nombre Completo"}
+                  {fullName || t.builder.fullName}
                 </div>
                 <div className="text-[11px] text-slate-600 mt-1 flex flex-wrap justify-center gap-1.5">
                   {email && <span>{email}</span>}
@@ -568,7 +568,7 @@ export const BuilderView: React.FC = () => {
                     {experience.map((exp, i) => (
                       <div key={i}>
                         <div className="flex justify-between font-bold text-[11px] text-slate-800">
-                          <span>{exp.role || "Cargo"} | {exp.company || "Empresa"}</span>
+                          <span>{exp.role || t.builder.previewRoleFallback} | {exp.company || t.builder.previewCompanyFallback}</span>
                           <span className="text-slate-500 font-normal">{exp.dates}</span>
                         </div>
                         <ul className="list-disc pl-4 space-y-1 mt-1 text-[11px] text-slate-700">

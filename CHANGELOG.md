@@ -5,6 +5,18 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Added
+
+- **UI internationalization, phase 1 (ES/EN)** toward the closed locale set
+  (ES, EN, DE, FR, IT, ZH-CN): dependency-free dictionary + context in
+  `frontend/src/lib/i18n/`, Spanish as the source-of-truth shape (any missing
+  key in another locale is a compile error), locale persisted in
+  localStorage, selector in the header, and a guardrail test enforcing key
+  parity and non-empty strings. All UI chrome across the 8 components is
+  localized; demo content (sample CV, job templates) and the engines'
+  analysis output remain as-is in this phase. DE/FR/IT/ZH-CN join the same
+  dictionaries in phase 2.
+
 ### Changed
 
 - **License: MIT → GPL-3.0-only.** Dependency audit first: every backend and

@@ -24,6 +24,28 @@ describe("repo guardrails", () => {
     expect(pkg.packageManager).toMatch(/^pnpm@\d+\.\d+\.\d+$/);
   });
 
+  it("i18n parity: every locale has exactly the ES key set, nothing empty", async () => {
+    const { es, en } = await import("../src/lib/i18n/dictionaries");
+    const keys = (obj: unknown, prefix = ""): string[] =>
+      Object.entries(obj as Record<string, unknown>).flatMap(([k, v]) =>
+        v !== null && typeof v === "object" && !Array.isArray(v)
+          ? keys(v, `${prefix}${k}.`)
+          : [`${prefix}${k}`]
+      );
+    expect(keys(en).sort()).toEqual(keys(es).sort());
+    const leaves = (obj: unknown): unknown[] =>
+      Object.values(obj as Record<string, unknown>).flatMap((v) =>
+        v !== null && typeof v === "object" && !Array.isArray(v) ? leaves(v) : [v]
+      );
+    for (const leaf of [...leaves(es), ...leaves(en)]) {
+      if (typeof leaf === "string") expect(leaf.trim().length).toBeGreaterThan(0);
+      if (Array.isArray(leaf)) {
+        for (const item of leaf) expect(String(item).trim().length).toBeGreaterThan(0);
+      }
+    }
+    expect(en.assistant.suggestions).toHaveLength(es.assistant.suggestions.length);
+  });
+
   it("public face present, no internal diaries at the root", () => {
     for (const f of ["README.md", "ABOUT.md", "AGENTS.md", "CHANGELOG.md", "LICENSE"]) {
       expect(existsSync(join(root, f)), f).toBe(true);
