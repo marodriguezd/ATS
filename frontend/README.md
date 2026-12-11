@@ -1,36 +1,30 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ATS Resume Suite — Frontend
 
-## Getting Started
+Next.js 16 / React 19 frontend for the ATS Resume Suite. It works in two modes:
 
-First, run the development server:
+- **Server mode**: talks to the FastAPI backend in `../backend` (see the root
+  [README](../README.md) for the full setup).
+- **Standalone mode**: the canonical engine in `src/lib/` (`domain.ts` +
+  `standaloneEngine.ts`) runs the same audit/auto-fix pipeline entirely in the
+  browser. This is the build published to GitHub Pages; it needs no backend.
+
+The standalone engine and the Python backend are kept in semantic parity by the
+shared conformance fixtures in `../shared/fixtures/ats_conformance.json`, which
+both test suites enforce.
+
+## Commands
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install          # dependencies (lockfile is the source of truth)
+pnpm dev              # dev server on :3000
+pnpm test             # vitest (domain + cross-engine conformance)
+pnpm typecheck        # tsc --noEmit
+pnpm exec eslint src/lib/
+pnpm build            # production build; GITHUB_PAGES=true emits the static export in out/
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Requires Node 24+ (see `engines` in `package.json`) and pnpm 12.4.1
+(`packageManager` in `package.json`).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+> Note: this Next.js version carries breaking changes versus earlier majors.
+> See `AGENTS.md` in this folder before changing framework-level code.
