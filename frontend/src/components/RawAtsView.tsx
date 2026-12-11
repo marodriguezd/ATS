@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Eye, Copy, Check, Info, AlertTriangle, ArrowRightLeft, CheckCircle2 } from "lucide-react";
+import { Eye, Copy, Check, Info, AlertTriangle, CheckCircle2 } from "lucide-react";
 
 interface RawAtsViewProps {
   rawText: string;

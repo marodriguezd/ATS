@@ -1,14 +1,15 @@
 import json
 import re
-from fastapi import APIRouter, Depends, UploadFile, File, Form, HTTPException, Response
+
+from fastapi import APIRouter, Depends, File, Form, HTTPException, Response, UploadFile
 from pydantic import BaseModel, Field
-from typing import List, Optional
 from sqlalchemy.orm import Session
-from app.db.session import get_db
-from app.db.models import Resume
+
+from app.config import settings
 from app.core.ats_parser import ATSParser
 from app.core.exporter import ATSExporter
-from app.config import settings
+from app.db.models import Resume
+from app.db.session import get_db
 
 router = APIRouter(prefix="/resumes", tags=["Resumes"])
 
@@ -21,17 +22,17 @@ MAX_UPLOAD_BYTES = settings.MAX_UPLOAD_BYTES
 
 class CustomResumeCreate(BaseModel):
     title: str = Field(default="Mi CV", max_length=200)
-    full_name: Optional[str] = Field(default=None, max_length=200)
-    email: Optional[str] = Field(default=None, max_length=320)
-    phone: Optional[str] = Field(default=None, max_length=60)
-    location: Optional[str] = Field(default=None, max_length=200)
-    linkedin: Optional[str] = Field(default=None, max_length=300)
-    github: Optional[str] = Field(default=None, max_length=300)
-    summary: Optional[str] = Field(default="", max_length=5000)
-    skills: List[str] = Field(default_factory=list, max_length=100)
-    experience: List[dict] = Field(default_factory=list)
-    education: List[dict] = Field(default_factory=list)
-    certifications: List[str] = Field(default_factory=list, max_length=50)
+    full_name: str | None = Field(default=None, max_length=200)
+    email: str | None = Field(default=None, max_length=320)
+    phone: str | None = Field(default=None, max_length=60)
+    location: str | None = Field(default=None, max_length=200)
+    linkedin: str | None = Field(default=None, max_length=300)
+    github: str | None = Field(default=None, max_length=300)
+    summary: str | None = Field(default="", max_length=5000)
+    skills: list[str] = Field(default_factory=list, max_length=100)
+    experience: list[dict] = Field(default_factory=list)
+    education: list[dict] = Field(default_factory=list)
+    certifications: list[str] = Field(default_factory=list, max_length=50)
 
 
 def _safe_filename(title: str, ext: str) -> str:
@@ -41,9 +42,15 @@ def _safe_filename(title: str, ext: str) -> str:
 
 def _check_magic(ext: str, content: bytes) -> None:
     if ext == "pdf" and not content.startswith(PDF_MAGIC):
-        raise HTTPException(status_code=400, detail="Uploaded file is not a valid PDF (magic bytes mismatch).")
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded file is not a valid PDF (magic bytes mismatch).",
+        )
     if ext in ("docx", "doc") and not content.startswith(DOCX_MAGIC):
-        raise HTTPException(status_code=400, detail="Uploaded file is not a valid DOCX (magic bytes mismatch).")
+        raise HTTPException(
+            status_code=400,
+            detail="Uploaded file is not a valid DOCX (magic bytes mismatch).",
+        )
 
 
 @router.post("/upload")
@@ -54,13 +61,17 @@ async def upload_resume(
 ):
     content = await file.read()
     if len(content) > MAX_UPLOAD_BYTES:
-        raise HTTPException(status_code=413, detail=f"File too large (limit {MAX_UPLOAD_BYTES} bytes).")
+        raise HTTPException(
+            status_code=413, detail=f"File too large (limit {MAX_UPLOAD_BYTES} bytes)."
+        )
     if not content:
         raise HTTPException(status_code=400, detail="Empty file.")
     filename = file.filename or "resume"
     ext = filename.split(".")[-1].lower()
     if ext not in ALLOWED_EXT:
-        raise HTTPException(status_code=400, detail="Unsupported format. Upload PDF, DOCX or TXT.")
+        raise HTTPException(
+            status_code=400, detail="Unsupported format. Upload PDF, DOCX or TXT."
+        )
 
     try:
         if ext == "pdf":
@@ -75,13 +86,17 @@ async def upload_resume(
             try:
                 text_str = content.decode("utf-8")
             except UnicodeDecodeError:
-                raise HTTPException(status_code=400, detail="Text file is not valid UTF-8.")
+                raise HTTPException(
+                    status_code=400, detail="Text file is not valid UTF-8."
+                ) from None
             parsed = ATSParser.parse_plain_text(text_str)
             file_type = "txt"
     except HTTPException:
         raise
     except Exception as e:
-        raise HTTPException(status_code=422, detail=f"Could not parse document: {type(e).__name__}")
+        raise HTTPException(
+            status_code=422, detail=f"Could not parse document: {type(e).__name__}"
+        ) from e
 
     resume_title = (title or filename)[:200]
     db_resume = Resume(
@@ -122,12 +137,15 @@ def create_custom_resume(data: CustomResumeCreate, db: Session = Depends(get_db)
 @router.get("/")
 def list_resumes(db: Session = Depends(get_db)):
     resumes = db.query(Resume).order_by(Resume.created_at.desc()).all()
-    return [{
-        "id": r.id,
-        "title": r.title,
-        "file_type": r.file_type,
-        "created_at": r.created_at.isoformat() if r.created_at else None,
-    } for r in resumes]
+    return [
+        {
+            "id": r.id,
+            "title": r.title,
+            "file_type": r.file_type,
+            "created_at": r.created_at.isoformat() if r.created_at else None,
+        }
+        for r in resumes
+    ]
 
 
 @router.get("/{resume_id}")
@@ -138,7 +156,9 @@ def get_resume(resume_id: int, db: Session = Depends(get_db)):
     try:
         parsed = json.loads(resume.parsed_json) if resume.parsed_json else None
     except json.JSONDecodeError:
-        raise HTTPException(status_code=500, detail="Stored parse data is corrupt")
+        raise HTTPException(
+            status_code=500, detail="Stored parse data is corrupt"
+        ) from None
     return {
         "id": resume.id,
         "title": resume.title,
@@ -157,12 +177,15 @@ def export_resume(resume_id: int, format_type: str, db: Session = Depends(get_db
     try:
         parsed = json.loads(resume.parsed_json) if resume.parsed_json else {}
     except json.JSONDecodeError:
-        raise HTTPException(status_code=500, detail="Stored parse data is corrupt")
+        raise HTTPException(
+            status_code=500, detail="Stored parse data is corrupt"
+        ) from None
 
     sections = parsed.get("sections", {}) or {}
     contact = parsed.get("contact_info", {}) or {}
     export_data = {
-        "full_name": parsed.get("full_name") or re.sub(r"\.(pdf|docx)$", "", resume.title)[:200],
+        "full_name": parsed.get("full_name")
+        or re.sub(r"\.(pdf|docx)$", "", resume.title)[:200],
         "email": parsed.get("email") or contact.get("email"),
         "phone": parsed.get("phone") or contact.get("phone"),
         "linkedin": parsed.get("linkedin") or contact.get("linkedin"),
@@ -171,28 +194,52 @@ def export_resume(resume_id: int, format_type: str, db: Session = Depends(get_db
         "summary": parsed.get("summary") or sections.get("summary", ""),
         "experience": parsed.get("experience", []),
         "education": parsed.get("education", []),
-        "skills": parsed.get("skills") or [s.strip() for s in sections.get("skills", "").split(",") if s.strip()],
+        "skills": parsed.get("skills")
+        or [s.strip() for s in sections.get("skills", "").split(",") if s.strip()],
         "certifications": parsed.get("certifications", []),
     }
     if not export_data["experience"] and sections.get("experience"):
-        exp_lines = [ln.strip() for ln in sections["experience"].split("\n") if ln.strip()]
-        export_data["experience"] = [{
-            "role": "Experience (from source)", "company": "", "dates": "", "bullets": exp_lines[:8],
-        }]
+        exp_lines = [
+            ln.strip() for ln in sections["experience"].split("\n") if ln.strip()
+        ]
+        export_data["experience"] = [
+            {
+                "role": "Experience (from source)",
+                "company": "",
+                "dates": "",
+                "bullets": exp_lines[:8],
+            }
+        ]
 
     fmt = format_type.lower()
     if fmt == "pdf":
         pdf_bytes = ATSExporter.export_pdf(export_data)
-        return Response(content=pdf_bytes, media_type="application/pdf",
-                        headers={"Content-Disposition": f'attachment; filename="{_safe_filename(resume.title, "pdf")}"'})
+        return Response(
+            content=pdf_bytes,
+            media_type="application/pdf",
+            headers={
+                "Content-Disposition": f'attachment; filename="{_safe_filename(resume.title, "pdf")}"'
+            },
+        )
     elif fmt == "docx":
         docx_bytes = ATSExporter.export_docx(export_data)
-        return Response(content=docx_bytes,
-                        media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
-                        headers={"Content-Disposition": f'attachment; filename="{_safe_filename(resume.title, "docx")}"'})
+        return Response(
+            content=docx_bytes,
+            media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+            headers={
+                "Content-Disposition": f'attachment; filename="{_safe_filename(resume.title, "docx")}"'
+            },
+        )
     elif fmt in ["txt", "text"]:
         text_content = ATSExporter.export_text(export_data)
-        return Response(content=text_content, media_type="text/plain; charset=utf-8",
-                        headers={"Content-Disposition": f'attachment; filename="{_safe_filename(resume.title, "txt")}"'})
+        return Response(
+            content=text_content,
+            media_type="text/plain; charset=utf-8",
+            headers={
+                "Content-Disposition": f'attachment; filename="{_safe_filename(resume.title, "txt")}"'
+            },
+        )
     else:
-        raise HTTPException(status_code=400, detail="Formato no soportado (pdf, docx, txt)")
+        raise HTTPException(
+            status_code=400, detail="Formato no soportado (pdf, docx, txt)"
+        )

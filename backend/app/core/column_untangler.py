@@ -1,5 +1,5 @@
-from typing import List, Dict, Any, Tuple
 import pdfplumber
+
 
 class ColumnUntangler:
     """
@@ -11,7 +11,9 @@ class ColumnUntangler:
     """
 
     @classmethod
-    def untangle_page(cls, page: pdfplumber.page.Page) -> Tuple[str, str, bool, List[Dict[str, float]]]:
+    def untangle_page(
+        cls, page: pdfplumber.page.Page
+    ) -> tuple[str, str, bool, list[dict[str, float]]]:
         words = page.extract_words()
         if not words:
             return "", "", False, []
@@ -24,24 +26,30 @@ class ColumnUntangler:
         naive_text = (page.extract_text(layout=False) or "").replace("(cid:127)", "• ")
 
         # 2. Check if page has header spanning across width (e.g. Name, title)
-        header_y_threshold = 120 # Top header region
+        header_y_threshold = 120  # Top header region
         footer_y_threshold = page_height - 60
 
         header_words = [w for w in words if w["top"] < header_y_threshold]
-        body_words = [w for w in words if header_y_threshold <= w["top"] <= footer_y_threshold]
+        body_words = [
+            w for w in words if header_y_threshold <= w["top"] <= footer_y_threshold
+        ]
         footer_words = [w for w in words if w["top"] > footer_y_threshold]
 
         # Analyze body for columns
         left_body = [w for w in body_words if w["x1"] < mid_x - 15]
         right_body = [w for w in body_words if w["x0"] > mid_x + 15]
         center_crossing_body = [w for w in body_words if w["x0"] < mid_x < w["x1"]]
-        gutter_words = [w for w in body_words if (mid_x - 20) <= ((w["x0"] + w["x1"]) / 2) <= (mid_x + 20)]
+        gutter_words = [
+            w
+            for w in body_words
+            if (mid_x - 20) <= ((w["x0"] + w["x1"]) / 2) <= (mid_x + 20)
+        ]
 
         is_multi_column = (
-            len(left_body) > 25 and
-            len(right_body) > 25 and
-            len(center_crossing_body) < 3 and
-            len(gutter_words) < 5
+            len(left_body) > 25
+            and len(right_body) > 25
+            and len(center_crossing_body) < 3
+            and len(gutter_words) < 5
         )
 
         if not is_multi_column:
@@ -84,7 +92,9 @@ class ColumnUntangler:
         # Assemble untangled text logically
         # If right column has significantly more words, it's typically the main content (Experience/Summary)
         # We put Header -> Left Column -> Right Column -> Footer
-        sections = [s for s in [header_str, left_str, right_str, footer_str] if s.strip()]
+        sections = [
+            s for s in [header_str, left_str, right_str, footer_str] if s.strip()
+        ]
         untangled_text = "\n\n".join(sections)
 
         column_regions = [

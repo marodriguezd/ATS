@@ -5,32 +5,81 @@ acceptance by Workday/Taleo/Greenhouse/Lever/iCIMS/SuccessFactors.
 Each category returns raw observations, contributing factors,
 explanation and limitations so results stay explainable.
 """
+
 import re
-from typing import Dict, Any, List, Tuple
+from typing import Any, ClassVar
+
+from app.core.domain import CATEGORY_WEIGHTS_NO_JOB, CATEGORY_WEIGHTS_WITH_JOB
 from app.core.synonyms import (
-    match_keyword_semantically, classify_keyword_match, get_canonical,
-    TECH_SYNONYMS, strip_accents,
+    classify_keyword_match,
+    strip_accents,
 )
-from app.core.domain import CATEGORY_WEIGHTS_WITH_JOB, CATEGORY_WEIGHTS_NO_JOB
+
 
 class ATSScorer:
     """Categories: Parseability, Keyword Alignment, Evidence Strength,
     Formatting Risk (+ Job-Relevance Alignment when a job description exists)."""
 
-    ACTION_VERBS = {
-        "led", "spearheaded", "developed", "architected", "engineered", "designed",
-        "implemented", "built", "optimized", "increased", "decreased", "reduced",
-        "generated", "automated", "delivered", "mentored", "orchestrated", "transformed",
-        "achieved", "launched", "scaled", "negotiated", "managed", "created", "streamlined",
-        "lideré", "lideró", "diseñé", "diseñó", "desarrollé", "desarrolló", "construí",
-        "implementé", "optimicé", "aumenté", "reduje", "generé", "automaticé", "entregué",
-        "escalé", "lancé", "creé", "gestioné", "coordiné", "transformé", "mejoré",
-        "alcancé", "establecí", "atendí", "repuse", "organicé", "asesoré", "supervisé",
-        "realicé", "mantuve",
+    ACTION_VERBS: ClassVar[set[str]] = {
+        "led",
+        "spearheaded",
+        "developed",
+        "architected",
+        "engineered",
+        "designed",
+        "implemented",
+        "built",
+        "optimized",
+        "increased",
+        "decreased",
+        "reduced",
+        "generated",
+        "automated",
+        "delivered",
+        "mentored",
+        "orchestrated",
+        "transformed",
+        "achieved",
+        "launched",
+        "scaled",
+        "negotiated",
+        "managed",
+        "created",
+        "streamlined",
+        "lideré",
+        "lideró",
+        "diseñé",
+        "diseñó",
+        "desarrollé",
+        "desarrolló",
+        "construí",
+        "implementé",
+        "optimicé",
+        "aumenté",
+        "reduje",
+        "generé",
+        "automaticé",
+        "entregué",
+        "escalé",
+        "lancé",
+        "creé",
+        "gestioné",
+        "coordiné",
+        "transformé",
+        "mejoré",
+        "alcancé",
+        "establecí",
+        "atendí",
+        "repuse",
+        "organicé",
+        "asesoré",
+        "supervisé",
+        "realicé",
+        "mantuve",
     }
 
     # A number counts as *evidence* only when attached to an outcome-ish unit.
-    METRIC_PATTERNS = [
+    METRIC_PATTERNS: ClassVar[list[str]] = [
         r"\b\d+([.,]\d+)?\s*%",
         r"[\$€£¥]\s*\d+([.,]\d+)?\s*(k|m|b|mil|millones)?\b",
         r"\b\d+([.,]\d+)?\s*(k|m|b|mil|millones)\b",
@@ -44,53 +93,233 @@ class ATSScorer:
         re.IGNORECASE,
     )
 
-    COMMON_TECH_KEYWORDS = {
-        "python", "javascript", "typescript", "react", "nextjs", "vue", "angular",
-        "node", "nodejs", "express", "fastapi", "django", "flask", "docker", "kubernetes",
-        "aws", "azure", "gcp", "sql", "postgresql", "mysql", "mongodb", "redis",
-        "git", "github", "ci/cd", "rest", "graphql", "tailwind", "html", "css",
-        "linux", "bash", "agile", "scrum", "microservices", "terraform", "kafka",
-        "pytest", "jest", "cypress", "spark", "pandas", "numpy", "machine learning",
-        "llm", "ai", "figma", "system design", "devops", "cloud",
+    COMMON_TECH_KEYWORDS: ClassVar[set[str]] = {
+        "python",
+        "javascript",
+        "typescript",
+        "react",
+        "nextjs",
+        "vue",
+        "angular",
+        "node",
+        "nodejs",
+        "express",
+        "fastapi",
+        "django",
+        "flask",
+        "docker",
+        "kubernetes",
+        "aws",
+        "azure",
+        "gcp",
+        "sql",
+        "postgresql",
+        "mysql",
+        "mongodb",
+        "redis",
+        "git",
+        "github",
+        "ci/cd",
+        "rest",
+        "graphql",
+        "tailwind",
+        "html",
+        "css",
+        "linux",
+        "bash",
+        "agile",
+        "scrum",
+        "microservices",
+        "terraform",
+        "kafka",
+        "pytest",
+        "jest",
+        "cypress",
+        "spark",
+        "pandas",
+        "numpy",
+        "machine learning",
+        "llm",
+        "ai",
+        "figma",
+        "system design",
+        "devops",
+        "cloud",
     }
 
-    UNIVERSAL_STOPWORDS = {
-        "de", "la", "el", "en", "y", "a", "los", "del", "se", "las", "por", "un",
-        "para", "con", "no", "una", "su", "al", "lo", "como", "pero", "sus", "le",
-        "ya", "o", "este", "si", "porque", "esta", "entre", "cuando", "muy", "sin",
-        "sobre", "tambien", "me", "hasta", "hay", "donde", "quien", "desde", "todo",
-        "nos", "durante", "todos", "uno", "les", "ni", "contra", "otros", "ese",
-        "eso", "ante", "ellos", "esto", "mi", "antes", "algunos", "que", "unos",
-        "yo", "otro", "otras", "otra", "tanto", "esa", "estos", "mucho", "quienes",
-        "nada", "muchos", "cual", "poco", "ella", "estar", "estas", "algo",
-        "the", "and", "to", "of", "a", "in", "is", "that", "for", "it", "as",
-        "was", "with", "on", "at", "by", "this", "be", "are", "from", "or",
-        "have", "an", "they", "which", "one", "you", "were", "all", "there",
-        "would", "their", "we", "him", "been", "has", "when", "who", "will", "more",
+    UNIVERSAL_STOPWORDS: ClassVar[set[str]] = {
+        "de",
+        "la",
+        "el",
+        "en",
+        "y",
+        "a",
+        "los",
+        "del",
+        "se",
+        "las",
+        "por",
+        "un",
+        "para",
+        "con",
+        "no",
+        "una",
+        "su",
+        "al",
+        "lo",
+        "como",
+        "pero",
+        "sus",
+        "le",
+        "ya",
+        "o",
+        "este",
+        "si",
+        "porque",
+        "esta",
+        "entre",
+        "cuando",
+        "muy",
+        "sin",
+        "sobre",
+        "tambien",
+        "me",
+        "hasta",
+        "hay",
+        "donde",
+        "quien",
+        "desde",
+        "todo",
+        "nos",
+        "durante",
+        "todos",
+        "uno",
+        "les",
+        "ni",
+        "contra",
+        "otros",
+        "ese",
+        "eso",
+        "ante",
+        "ellos",
+        "esto",
+        "mi",
+        "antes",
+        "algunos",
+        "que",
+        "unos",
+        "yo",
+        "otro",
+        "otras",
+        "otra",
+        "tanto",
+        "esa",
+        "estos",
+        "mucho",
+        "quienes",
+        "nada",
+        "muchos",
+        "cual",
+        "poco",
+        "ella",
+        "estar",
+        "estas",
+        "algo",
+        "the",
+        "and",
+        "to",
+        "of",
+        "in",
+        "is",
+        "that",
+        "for",
+        "it",
+        "as",
+        "was",
+        "with",
+        "on",
+        "at",
+        "by",
+        "this",
+        "be",
+        "are",
+        "from",
+        "or",
+        "have",
+        "an",
+        "they",
+        "which",
+        "one",
+        "you",
+        "were",
+        "all",
+        "there",
+        "would",
+        "their",
+        "we",
+        "him",
+        "been",
+        "has",
+        "when",
+        "who",
+        "will",
+        "more",
         # generic company boilerplate down-weighted, not removed entirely
-        "puesto", "empresa", "equipo", "jornada", "compromiso", "motivacion",
+        "puesto",
+        "empresa",
+        "equipo",
+        "jornada",
+        "compromiso",
+        "motivacion",
     }
 
-    UNIVERSAL_KEY_PHRASES = [
-        "atencion al cliente", "trabajo en equipo", "sala de ventas",
-        "gestion de stock", "control de inventario", "cierre de caja",
-        "spring boot", "machine learning", "deep learning",
-        "inteligencia artificial", "bases de datos", "desarrollo web",
-        "apis rest", "pruebas unitarias", "control de versiones",
-        "integracion continua", "arquitectura limpia",
+    UNIVERSAL_KEY_PHRASES: ClassVar[list[str]] = [
+        "atencion al cliente",
+        "trabajo en equipo",
+        "sala de ventas",
+        "gestion de stock",
+        "control de inventario",
+        "cierre de caja",
+        "spring boot",
+        "machine learning",
+        "deep learning",
+        "inteligencia artificial",
+        "bases de datos",
+        "desarrollo web",
+        "apis rest",
+        "pruebas unitarias",
+        "control de versiones",
+        "integracion continua",
+        "arquitectura limpia",
         "desarrollo de aplicaciones multiplataforma",
         "desarrollo de aplicaciones web",
     ]
 
-    UNIVERSAL_PRIORITY_TERMS = {
-        "python", "java", "react", "docker", "sql", "linux", "aws", "git",
-        "fastapi", "kotlin", "dam", "daw", "microservicios", "postgresql",
-        "mysql", "kubernetes", "typescript",
+    UNIVERSAL_PRIORITY_TERMS: ClassVar[set[str]] = {
+        "python",
+        "java",
+        "react",
+        "docker",
+        "sql",
+        "linux",
+        "aws",
+        "git",
+        "fastapi",
+        "kotlin",
+        "dam",
+        "daw",
+        "microservicios",
+        "postgresql",
+        "mysql",
+        "kubernetes",
+        "typescript",
     }
 
     # ---- public API -----------------------------------------------------
     @classmethod
-    def score_all(cls, resume_parse: Dict[str, Any], job_text: str = "") -> Dict[str, Any]:
+    def score_all(
+        cls, resume_parse: dict[str, Any], job_text: str = ""
+    ) -> dict[str, Any]:
         raw_text = resume_parse.get("raw_text", "")
         formatting_issues = list(resume_parse.get("formatting_issues", []))
         parseability_score, parse_details = cls._calculate_parseability(resume_parse)
@@ -114,8 +343,13 @@ class ATSScorer:
                 + format_score * weights["format"]
             )
         recommendations = cls._generate_priority_recommendations(
-            parseability_score, keyword_score, impact_score, format_score,
-            kw_details, impact_details, formatting_issues,
+            parseability_score,
+            keyword_score,
+            impact_score,
+            format_score,
+            kw_details,
+            impact_details,
+            formatting_issues,
         )
         return {
             "overall_score": max(0, min(100, overall)),
@@ -141,7 +375,9 @@ class ATSScorer:
 
     # ---- categories -----------------------------------------------------
     @classmethod
-    def _calculate_parseability(cls, resume_parse: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+    def _calculate_parseability(
+        cls, resume_parse: dict[str, Any]
+    ) -> tuple[int, dict[str, Any]]:
         score = 100
         penalties = []
         limitations = [
@@ -164,7 +400,9 @@ class ATSScorer:
             )
         if resume_parse.get("has_tables"):
             score -= 15
-            penalties.append("Tables detected (-15). May lose cell association in some parsers.")
+            penalties.append(
+                "Tables detected (-15). May lose cell association in some parsers."
+            )
         if not contact.get("email"):
             score -= 30
             penalties.append("Email missing or not machine-readable (-30).")
@@ -185,21 +423,24 @@ class ATSScorer:
         }
 
     @classmethod
-    def _calculate_impact(cls, raw_text: str) -> Tuple[int, Dict[str, Any]]:
+    def _calculate_impact(cls, raw_text: str) -> tuple[int, dict[str, Any]]:
         lines = [ln.strip() for ln in raw_text.split("\n") if len(ln.strip()) > 15]
         bullet_lines = [
-            ln for ln in lines
+            ln
+            for ln in lines
             if re.match(r"^([-•*–—\d.]|\&bull\;)\s*", ln) or len(ln) > 25
         ]
         action_verb_count = 0
         metric_count = 0
-        evidence_bullets: List[str] = []
-        weak_bullets: List[str] = []
+        evidence_bullets: list[str] = []
+        weak_bullets: list[str] = []
         for line in bullet_lines:
             cleaned = re.sub(r"^([-•*–—\d.]|\&bull\;)\s*", "", line)
             words = re.findall(r"[a-zA-ZáéíóúÁÉÍÓÚñÑ]+", cleaned.lower())[:4]
             has_action = any(v in cls.ACTION_VERBS for v in words)
-            has_metric = any(re.search(p, cleaned, re.IGNORECASE) for p in cls.METRIC_PATTERNS)
+            has_metric = any(
+                re.search(p, cleaned, re.IGNORECASE) for p in cls.METRIC_PATTERNS
+            )
             # A number is evidence only with an outcome hint or currency/percent unit.
             has_outcome = bool(cls.OUTCOME_HINTS.search(cleaned)) or bool(
                 re.search(r"(%|[\$€£¥]|2x|3x|5x|10x)", cleaned)
@@ -224,11 +465,15 @@ class ATSScorer:
             "action_verb_coverage": f"{int(action_ratio * 100)}%",
             "metrics_coverage": f"{int(metric_ratio * 100)}%",
             "explanation": "Counts bullets starting with action verbs and numbers tied to an outcome cue; bare numbers alone do not count as achievements.",
-            "limitations": ["Lexical heuristic; cannot judge truthfulness or seniority of claims."],
+            "limitations": [
+                "Lexical heuristic; cannot judge truthfulness or seniority of claims."
+            ],
         }
 
     @classmethod
-    def _calculate_format(cls, resume_parse: Dict[str, Any]) -> Tuple[int, Dict[str, Any]]:
+    def _calculate_format(
+        cls, resume_parse: dict[str, Any]
+    ) -> tuple[int, dict[str, Any]]:
         score = 100
         raw_text = resume_parse.get("raw_text", "")
         word_count = len(raw_text.split())
@@ -254,7 +499,7 @@ class ATSScorer:
 
     # ---- job description analysis --------------------------------------
     @classmethod
-    def _split_job_zones(cls, job_text: str) -> Dict[str, str]:
+    def _split_job_zones(cls, job_text: str) -> dict[str, str]:
         """Split JD into required / preferred / contextual zones heuristically."""
         text = job_text or ""
         lower = strip_accents(text.lower())
@@ -265,19 +510,21 @@ class ATSScorer:
         )
         if pref_match:
             zones["required"] = text[: pref_match.start()]
-            zones["preferred"] = text[pref_match.start():]
+            zones["preferred"] = text[pref_match.start() :]
         # first 1-2 sentences often boilerplate; keep as context if company-heavy
         return zones
 
     @classmethod
-    def _extract_job_keywords(cls, job_text: str, max_keywords: int = 14) -> List[Dict[str, str]]:
+    def _extract_job_keywords(
+        cls, job_text: str, max_keywords: int = 14
+    ) -> list[dict[str, str]]:
         """Return prioritized keyword signals with REQUIRED/PREFERRED/CONTEXTUAL tags."""
         zones = cls._split_job_zones(job_text)
         req_norm = strip_accents(zones["required"].lower())
         pref_norm = strip_accents(zones["preferred"].lower())
         full_norm = strip_accents(job_text.lower())
 
-        found: List[Dict[str, str]] = []
+        found: list[dict[str, str]] = []
         seen: set[str] = set()
 
         def tag_for(phrase_norm: str) -> str:
@@ -291,10 +538,12 @@ class ATSScorer:
             pn = strip_accents(phrase)
             if re.search(rf"\b{re.escape(pn)}\b", full_norm) and phrase not in seen:
                 seen.add(phrase)
-                found.append({"keyword": phrase, "tag": tag_for(pn), "source": "phrase"})
+                found.append(
+                    {"keyword": phrase, "tag": tag_for(pn), "source": "phrase"}
+                )
 
         words = re.findall(r"\b[a-z]{3,20}\b", full_norm)
-        freq: Dict[str, int] = {}
+        freq: dict[str, int] = {}
         for w in words:
             if w in cls.UNIVERSAL_STOPWORDS or len(w) <= 3:
                 continue
@@ -319,11 +568,15 @@ class ATSScorer:
         return found[:max_keywords]
 
     @classmethod
-    def _calculate_keywords(cls, resume_input: Any, job_text: str) -> Tuple[int, Dict[str, Any]]:
+    def _calculate_keywords(
+        cls, resume_input: Any, job_text: str
+    ) -> tuple[int, dict[str, Any]]:
         if not (job_text or "").strip():
             return 0, {
-                "matched_keywords": [], "missing_keywords": [],
-                "in_experience": [], "in_skills_only": [],
+                "matched_keywords": [],
+                "missing_keywords": [],
+                "in_experience": [],
+                "in_skills_only": [],
                 "coverage_pct": 0,
                 "note": "No job description provided: keyword alignment not scored (neutral 0, excluded from overall via weights).",
                 "keywords": [],
@@ -334,38 +587,98 @@ class ATSScorer:
         else:
             raw_text = str(resume_input)
             sections = {}
-        exp_text = (sections.get("experience", "") + " " + sections.get("projects", "")).lower()
-        skills_text = (sections.get("skills", "") + " " + sections.get("education", "")).lower()
+        exp_text = (
+            sections.get("experience", "") + " " + sections.get("projects", "")
+        ).lower()
+        skills_text = (
+            sections.get("skills", "") + " " + sections.get("education", "")
+        ).lower()
         extracted = cls._extract_job_keywords(job_text)
         matched, missing, in_exp, in_skills = [], [], [], []
-        matches_detail: List[Dict[str, Any]] = []
+        matches_detail: list[dict[str, Any]] = []
         acc = 0.0
         for item in extracted:
             kw = item["keyword"]
             cls_exp, _ = classify_keyword_match(kw, exp_text)
             cls_sk, _ = classify_keyword_match(kw, skills_text)
             cls_raw, canonical = classify_keyword_match(kw, raw_text)
-            weight = 1.0 if item["tag"] == "REQUIRED" else (0.7 if item["tag"] == "PREFERRED" else 0.5)
+            weight = (
+                1.0
+                if item["tag"] == "REQUIRED"
+                else (0.7 if item["tag"] == "PREFERRED" else 0.5)
+            )
             if cls_exp in ("EXACT", "ALIAS", "NORMALIZED"):
-                matched.append(kw); in_exp.append(kw); acc += 1.0 * weight
-                matches_detail.append({"keyword": kw, "canonical": canonical, "match_class": cls_exp, "section": "experience", "tag": item["tag"]})
-            elif cls_sk in ("EXACT", "ALIAS", "NORMALIZED") or cls_raw in ("EXACT", "ALIAS", "NORMALIZED"):
-                matched.append(kw); in_skills.append(kw); acc += 0.8 * weight
-                matches_detail.append({"keyword": kw, "canonical": canonical, "match_class": cls_sk if cls_sk != "ABSENT" else cls_raw, "section": "skills_only", "tag": item["tag"]})
+                matched.append(kw)
+                in_exp.append(kw)
+                acc += 1.0 * weight
+                matches_detail.append(
+                    {
+                        "keyword": kw,
+                        "canonical": canonical,
+                        "match_class": cls_exp,
+                        "section": "experience",
+                        "tag": item["tag"],
+                    }
+                )
+            elif cls_sk in ("EXACT", "ALIAS", "NORMALIZED") or cls_raw in (
+                "EXACT",
+                "ALIAS",
+                "NORMALIZED",
+            ):
+                matched.append(kw)
+                in_skills.append(kw)
+                acc += 0.8 * weight
+                matches_detail.append(
+                    {
+                        "keyword": kw,
+                        "canonical": canonical,
+                        "match_class": cls_sk if cls_sk != "ABSENT" else cls_raw,
+                        "section": "skills_only",
+                        "tag": item["tag"],
+                    }
+                )
             elif cls_exp == "RELATED" or cls_raw == "RELATED":
-                matched.append(kw); in_skills.append(kw); acc += 0.4 * weight
-                matches_detail.append({"keyword": kw, "canonical": canonical, "match_class": "RELATED", "section": "raw_only", "tag": item["tag"]})
+                matched.append(kw)
+                in_skills.append(kw)
+                acc += 0.4 * weight
+                matches_detail.append(
+                    {
+                        "keyword": kw,
+                        "canonical": canonical,
+                        "match_class": "RELATED",
+                        "section": "raw_only",
+                        "tag": item["tag"],
+                    }
+                )
             else:
                 missing.append(kw)
-                matches_detail.append({"keyword": kw, "canonical": canonical, "match_class": "ABSENT", "section": "absent", "tag": item["tag"]})
+                matches_detail.append(
+                    {
+                        "keyword": kw,
+                        "canonical": canonical,
+                        "match_class": "ABSENT",
+                        "section": "absent",
+                        "tag": item["tag"],
+                    }
+                )
         total = max(1, len(extracted))
-        max_acc = sum(1.0 if i["tag"] == "REQUIRED" else (0.7 if i["tag"] == "PREFERRED" else 0.5) for i in extracted) or 1.0
+        max_acc = (
+            sum(
+                1.0
+                if i["tag"] == "REQUIRED"
+                else (0.7 if i["tag"] == "PREFERRED" else 0.5)
+                for i in extracted
+            )
+            or 1.0
+        )
         score = int(min(100, acc / max_acc * 100))
         coverage = int(min(100, len(matched) / total * 100))
         return score, {
             "total_extracted_keywords": len(extracted),
-            "matched_keywords": matched, "missing_keywords": missing,
-            "in_experience": in_exp, "in_skills_only": in_skills,
+            "matched_keywords": matched,
+            "missing_keywords": missing,
+            "in_experience": in_exp,
+            "in_skills_only": in_skills,
             "coverage_pct": coverage,
             "keywords": matches_detail,
             "explanation": "REQUIRED terms weigh 1.0, PREFERRED 0.7, CONTEXTUAL 0.5; experience evidence outranks skills-only mentions.",
@@ -374,27 +687,59 @@ class ATSScorer:
 
     # ---- recommendations ------------------------------------------------
     @classmethod
-    def _generate_priority_recommendations(cls, parseability, keyword_score, impact_score,
-                                          format_score, kw_details, impact_details,
-                                          formatting_issues) -> List[Dict[str, str]]:
+    def _generate_priority_recommendations(
+        cls,
+        parseability,
+        keyword_score,
+        impact_score,
+        format_score,
+        kw_details,
+        impact_details,
+        formatting_issues,
+    ) -> list[dict[str, str]]:
         recs = []
         for issue in formatting_issues:
             if issue.get("severity") == "high":
-                recs.append({"category": "Estructura y parseabilidad", "priority": "Alta",
-                             "action": issue.get("message", "")})
+                recs.append(
+                    {
+                        "category": "Estructura y parseabilidad",
+                        "priority": "Alta",
+                        "action": issue.get("message", ""),
+                    }
+                )
         total_kw = kw_details.get("total_extracted_keywords", 0)
         coverage = kw_details.get("coverage_pct", 0)
         if total_kw >= 4 and coverage < 35:
             missing = ", ".join(kw_details.get("missing_keywords", [])[:6])
-            recs.append({"category": "Alineación con la oferta", "priority": "Crítica",
-                         "action": f"Baja cobertura de requisitos ({coverage}%). Revisa si la oferta encaja con tu perfil; si aplica, incorpora evidencia real de: {missing}. No inventes experiencia."})
+            recs.append(
+                {
+                    "category": "Alineación con la oferta",
+                    "priority": "Crítica",
+                    "action": f"Baja cobertura de requisitos ({coverage}%). Revisa si la oferta encaja con tu perfil; si aplica, incorpora evidencia real de: {missing}. No inventes experiencia.",
+                }
+            )
         elif kw_details.get("missing_keywords"):
-            recs.append({"category": "Palabras clave", "priority": "Alta",
-                         "action": f"Incorpora estas keywords de la oferta solo donde tengas experiencia real: {', '.join(kw_details['missing_keywords'][:6])}."})
+            recs.append(
+                {
+                    "category": "Palabras clave",
+                    "priority": "Alta",
+                    "action": f"Incorpora estas keywords de la oferta solo donde tengas experiencia real: {', '.join(kw_details['missing_keywords'][:6])}.",
+                }
+            )
         if impact_details.get("total_metrics_found", 0) < 3:
-            recs.append({"category": "Evidencia de impacto", "priority": "Media",
-                         "action": "Añade resultados medibles donde existan en tu experiencia (%, volúmenes, tiempos). No inventes métricas."})
+            recs.append(
+                {
+                    "category": "Evidencia de impacto",
+                    "priority": "Media",
+                    "action": "Añade resultados medibles donde existan en tu experiencia (%, volúmenes, tiempos). No inventes métricas.",
+                }
+            )
         if impact_details.get("weak_bullets_examples"):
-            recs.append({"category": "Verbos de acción", "priority": "Media",
-                         "action": "Inicia cada viñeta con un verbo de acción concreto en lugar de descripciones pasivas."})
+            recs.append(
+                {
+                    "category": "Verbos de acción",
+                    "priority": "Media",
+                    "action": "Inicia cada viñeta con un verbo de acción concreto en lugar de descripciones pasivas.",
+                }
+            )
         return recs[:5]

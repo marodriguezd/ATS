@@ -1,18 +1,21 @@
 import json
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
-from typing import Optional
 from sqlalchemy.orm import Session
-from app.db.session import get_db
-from app.db.models import JobDescription
+
 from app.core.scorer import ATSScorer
+from app.db.models import JobDescription
+from app.db.session import get_db
 
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
 
+
 class JobCreate(BaseModel):
     title: str = Field(min_length=1, max_length=200)
-    company: Optional[str] = Field(default=None, max_length=200)
+    company: str | None = Field(default=None, max_length=200)
     raw_text: str = Field(min_length=1, max_length=20000)
+
 
 @router.post("/")
 def create_job(payload: JobCreate, db: Session = Depends(get_db)):
@@ -27,7 +30,7 @@ def create_job(payload: JobCreate, db: Session = Depends(get_db)):
         title=payload.title,
         company=payload.company,
         raw_text=payload.raw_text,
-        keywords_json=json.dumps(kw_details)
+        keywords_json=json.dumps(kw_details),
     )
     db.add(db_job)
     db.commit()
@@ -36,18 +39,23 @@ def create_job(payload: JobCreate, db: Session = Depends(get_db)):
         "id": db_job.id,
         "title": db_job.title,
         "company": db_job.company,
-        "keywords": kw_details
+        "keywords": kw_details,
     }
+
 
 @router.get("/")
 def list_jobs(db: Session = Depends(get_db)):
     jobs = db.query(JobDescription).order_by(JobDescription.created_at.desc()).all()
-    return [{
-        "id": j.id,
-        "title": j.title,
-        "company": j.company,
-        "created_at": j.created_at.isoformat()
-    } for j in jobs]
+    return [
+        {
+            "id": j.id,
+            "title": j.title,
+            "company": j.company,
+            "created_at": j.created_at.isoformat(),
+        }
+        for j in jobs
+    ]
+
 
 @router.get("/{job_id}")
 def get_job(job_id: int, db: Session = Depends(get_db)):
@@ -59,5 +67,5 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
         "title": job.title,
         "company": job.company,
         "raw_text": job.raw_text,
-        "keywords": json.loads(job.keywords_json) if job.keywords_json else None
+        "keywords": json.loads(job.keywords_json) if job.keywords_json else None,
     }

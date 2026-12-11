@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Sparkles, ArrowRight, Copy, Check, Wand2, Lightbulb, Target, Cpu } from "lucide-react";
+import { Sparkles, Copy, Check, Wand2, Lightbulb, Target, Cpu } from "lucide-react";
 import { api, isLocalLlmEnabled, getLocalModelId } from "@/lib/api";
 
 interface StarOptimizerProps {
@@ -22,13 +22,25 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
   const [roleContext, setRoleContext] = useState("");
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
   const [isRewriting, setIsRewriting] = useState(false);
-  const [rewriteResult, setRewriteResult] = useState<any>(null);
+  const [rewriteResult, setRewriteResult] = useState<{
+    improved_star: string;
+    formula_breakdown?: {
+      action_verb: string;
+      accomplishment_x: string;
+      measurement_y: string;
+      method_z: string;
+    };
+    why_ats_loves_it?: string;
+  } | null>(null);
   const [bulletCopied, setBulletCopied] = useState(false);
 
   // Summary state
   const [summaryInput, setSummaryInput] = useState(currentSummary);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
-  const [summaryResult, setSummaryResult] = useState<any>(null);
+  const [summaryResult, setSummaryResult] = useState<{
+    tailored_summary: string;
+    keywords_included?: string[];
+  } | null>(null);
   const [summaryCopied, setSummaryCopied] = useState(false);
 
   const toggleKeyword = (kw: string) => {
@@ -135,7 +147,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                           : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
                       }`}
                     >
-                      "{wb}"
+                      &quot;{wb}&quot;
                     </button>
                   ))}
                 </div>

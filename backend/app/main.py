@@ -3,10 +3,11 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+from app.api import audit, jobs, resumes
+from app.api import settings as settings_api
 from app.config import settings
-from app.db.session import Base, engine, init_db
 from app.db import models  # noqa: F401  (register tables)
-from app.api import resumes, jobs, audit, settings as settings_api
+from app.db.session import init_db
 
 
 @asynccontextmanager

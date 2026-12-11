@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { Key, Shield, Sparkles, Check, Save, Cpu } from "lucide-react";
+import { Key, Shield, Check, Save, Cpu } from "lucide-react";
 import { api } from "@/lib/api";
 import { LOCAL_MODELS, DEFAULT_LOCAL_MODEL_ID } from "@/lib/localLlm/registry";
 
@@ -18,29 +18,43 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
-  useEffect(() => {
-    loadSettings();
-  }, []);
+  const applySettings = (data: Awaited<ReturnType<typeof api.getSettings>>) => {
+    setMaskedGemini(data.gemini_api_key_masked || "");
+    setMaskedOpenai(data.openai_api_key_masked || "");
+    setProvider(data.default_provider || "gemini");
+    setLocalEnabled(Boolean(data.local_enabled));
+    if (data.local_model_id) setLocalModelId(data.local_model_id);
+  };
 
   const loadSettings = async () => {
     try {
-      const data = await api.getSettings();
-      setMaskedGemini(data.gemini_api_key_masked || "");
-      setMaskedOpenai(data.openai_api_key_masked || "");
-      setProvider(data.default_provider || "gemini");
-      setLocalEnabled(Boolean(data.local_enabled));
-      if (data.local_model_id) setLocalModelId(data.local_model_id);
+      applySettings(await api.getSettings());
     } catch (e) {
       console.error(e);
     }
   };
+
+  useEffect(() => {
+    let cancelled = false;
+    api
+      .getSettings()
+      .then((data) => {
+        if (!cancelled) applySettings(data);
+      })
+      .catch((e) => {
+        if (!cancelled) console.error(e);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSaving(true);
     setSavedSuccess(false);
     try {
-      const updatePayload: any = {
+      const updatePayload: Parameters<typeof api.updateSettings>[0] = {
         default_provider: provider,
         local_enabled: localEnabled,
         local_model_id: localModelId,

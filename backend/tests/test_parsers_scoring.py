@@ -1,4 +1,5 @@
 """Parser adversarial suite + scoring sanity."""
+
 import io
 import os
 import sys
@@ -10,9 +11,11 @@ from app.core.scorer import ATSScorer
 
 
 def test_accented_spanish_and_contact():
-    text = ("María López\nmaria@example.es | +34 612 345 678\n\n"
-            "EXPERIENCIA LABORAL\nSoporte con Python.\n\nFORMACIÓN\nDAM.\n\n"
-            "HABILIDADES\nPython, SQL.")
+    text = (
+        "María López\nmaria@example.es | +34 612 345 678\n\n"
+        "EXPERIENCIA LABORAL\nSoporte con Python.\n\nFORMACIÓN\nDAM.\n\n"
+        "HABILIDADES\nPython, SQL."
+    )
     parsed = ATSParser.parse_plain_text(text)
     assert parsed["contact_info"]["email"] == "maria@example.es"
     assert parsed["contact_info"]["phone"] == "+34 612 345 678"
@@ -20,12 +23,15 @@ def test_accented_spanish_and_contact():
 
 
 def test_years_are_not_phones():
-    parsed = ATSParser.parse_plain_text("EDUCATION\nDAM (2021 - 2023)\nNo contact here.")
+    parsed = ATSParser.parse_plain_text(
+        "EDUCATION\nDAM (2021 - 2023)\nNo contact here."
+    )
     assert parsed["contact_info"]["phone"] is None
 
 
 def test_docx_tables_and_txt_roundtrip():
     import docx
+
     doc = docx.Document()
     doc.add_paragraph("Alex Example")
     doc.add_paragraph("alex@example.com | +34 600 111 222")
@@ -45,7 +51,8 @@ def test_docx_tables_and_txt_roundtrip():
 def test_job_zones_and_weights():
     resume = ATSParser.parse_plain_text(
         "Alex\nalex@example.com | +34 600 111 222\n\nWORK EXPERIENCE\n"
-        "Built Python APIs.\n\nEDUCATION\nDAM.\n\nTECHNICAL SKILLS\nPython, SQL.")
+        "Built Python APIs.\n\nEDUCATION\nDAM.\n\nTECHNICAL SKILLS\nPython, SQL."
+    )
     job = "We require Python and SQL. Nice to have: Kubernetes."
     result = ATSScorer.score_all(resume, job)
     tags = {k["keyword"]: k["tag"] for k in result["keyword_details"]["keywords"]}
@@ -61,6 +68,7 @@ def test_job_zones_and_weights():
 def test_bare_numbers_are_not_evidence():
     resume = ATSParser.parse_plain_text(
         "Alex\nalex@example.com\n\nWORK EXPERIENCE\nWorked in 2023 on 3 projects.\n\n"
-        "EDUCATION\nDAM.\n\nTECHNICAL SKILLS\nPython.")
+        "EDUCATION\nDAM.\n\nTECHNICAL SKILLS\nPython."
+    )
     result = ATSScorer.score_all(resume, "")
     assert result["impact_details"]["total_metrics_found"] == 0

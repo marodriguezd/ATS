@@ -1,0 +1,24 @@
+# Ruff configuration for the backend (the Gauntlet's Python half).
+# Rule selection is deliberate: pycodestyle errors, Pyflakes, import order,
+# pyupgrade modernizations, bugbear and Ruff-specific checks.
+# Blind `except Exception` (BLE) is intentionally NOT selected: the LLM and
+# parser fallback paths catch broadly by design and validate their outputs
+# afterwards (see backend/tests/test_factuality.py).
+
+[tool.ruff]
+target-version = "py312"
+src = ["backend"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "RUF"]
+ignore = [
+    # B008: FastAPI's dependency-injection idiom is Depends()/File() calls
+    # in parameter defaults; that is the framework's documented pattern.
+    "B008",
+    # E501: ruff format is the layout authority; it does not split string
+    # literals, and this codebase's long literals are user-facing copy.
+    "E501",
+    # RUF001: en/em dashes in strings and regexes are data here — the parser
+    # deliberately strips and normalizes them as bullet characters.
+    "RUF001",
+]

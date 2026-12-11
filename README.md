@@ -72,13 +72,19 @@ pnpm --prefix frontend install
 pnpm --prefix frontend dev
 ```
 
-## Testing
+## Testing — the Gauntlet
+
+One command runs everything, in order — format check, lint (warnings as
+errors), type check, both full test suites, and the guardrail tests. CI runs
+exactly the same script on every pull request:
 
 ```bash
-PYTHONPATH=./backend ./backend/venv/bin/python -m pytest backend/tests -q
-pnpm --prefix frontend exec vitest run
-pnpm --prefix frontend exec tsc --noEmit
-pnpm --prefix frontend exec eslint src/lib/
+./gauntlet.sh
+```
+
+The production build is verified separately (and on every Pages deploy):
+
+```bash
 GITHUB_PAGES=true pnpm --prefix frontend build
 ```
 

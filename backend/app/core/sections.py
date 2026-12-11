@@ -6,6 +6,7 @@ substring regexes. In particular ``experience`` and ``projects`` are
 disjoint alias sets so project headings are never classified as
 employment history.
 """
+
 from __future__ import annotations
 
 import re
@@ -13,32 +14,64 @@ import unicodedata
 
 SECTION_ALIASES: dict[str, list[str]] = {
     "experience": [
-        "experience", "work experience", "professional experience",
-        "employment", "employment history", "work history",
-        "experiencia", "experiencia laboral", "experiencia profesional",
-        "historial laboral", "trayectoria profesional",
+        "experience",
+        "work experience",
+        "professional experience",
+        "employment",
+        "employment history",
+        "work history",
+        "experiencia",
+        "experiencia laboral",
+        "experiencia profesional",
+        "historial laboral",
+        "trayectoria profesional",
     ],
     "projects": [
-        "projects", "technical projects", "selected projects",
-        "personal projects", "proyectos", "proyectos tecnicos",
+        "projects",
+        "technical projects",
+        "selected projects",
+        "personal projects",
+        "proyectos",
+        "proyectos tecnicos",
         "proyectos destacados",
     ],
     "education": [
-        "education", "academic background", "studies",
-        "formacion", "formacion academica", "educacion", "estudios",
+        "education",
+        "academic background",
+        "studies",
+        "formacion",
+        "formacion academica",
+        "educacion",
+        "estudios",
     ],
     "skills": [
-        "skills", "technical skills", "competencies", "abilities",
-        "habilidades", "habilidades tecnicas", "competencias",
-        "conocimientos", "tecnologias",
+        "skills",
+        "technical skills",
+        "competencies",
+        "abilities",
+        "habilidades",
+        "habilidades tecnicas",
+        "competencias",
+        "conocimientos",
+        "tecnologias",
     ],
     "summary": [
-        "summary", "about me", "profile", "perfil", "extracto",
-        "resumen", "perfil profesional", "professional summary",
+        "summary",
+        "about me",
+        "profile",
+        "perfil",
+        "extracto",
+        "resumen",
+        "perfil profesional",
+        "professional summary",
     ],
     "certifications": [
-        "certifications", "courses", "certificaciones", "cursos",
-        "licencias", "licenses",
+        "certifications",
+        "courses",
+        "certificaciones",
+        "cursos",
+        "licencias",
+        "licenses",
     ],
     "languages": ["languages", "idiomas"],
 }
@@ -83,7 +116,7 @@ def extract_sections(text: str) -> dict[str, str]:
     for idx, (line_no, name) in enumerate(hits):
         end = hits[idx + 1][0] if idx + 1 < len(hits) else len(lines)
         content = "\n".join(lines[line_no + 1 : end]).strip()
-        if name in sections and sections[name]:
+        if sections.get(name):
             sections[name] = (sections[name] + "\n" + content).strip()
         else:
             sections[name] = content

@@ -1,4 +1,5 @@
 """Local HF provider: validates contract without requiring torch/llama.cpp."""
+
 import asyncio
 import os
 import sys
@@ -24,7 +25,9 @@ def test_local_hf_without_runtime_falls_back_truthfully():
     orig = _without_local_runtime()
     try:
         out = asyncio.run(
-            LLMEngine.rewrite_bullet("Built REST endpoints with Python.", provider="local_hf")
+            LLMEngine.rewrite_bullet(
+                "Built REST endpoints with Python.", provider="local_hf"
+            )
         )
     finally:
         LLMEngine._call_local = orig  # type: ignore
@@ -37,7 +40,11 @@ def test_assistant_without_runtime_is_explicit_fallback():
     try:
         out = asyncio.run(
             LLMEngine.generate_assistant_answer(
-                "¿Qué mejoro?", "Backend dev with Python.", "Python role", "", provider="local_hf"
+                "¿Qué mejoro?",
+                "Backend dev with Python.",
+                "Python role",
+                "",
+                provider="local_hf",
             )
         )
     finally:
