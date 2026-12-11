@@ -54,7 +54,7 @@ With a job description: keyword 0.40 / evidence 0.25 / parseability 0.20 / forma
 
 ## Local development
 
-Prerequisites: Python 3.12, Node 20+, pnpm.
+Prerequisites: Python 3.12, Node 24+, pnpm.
 
 ```bash
 ./start.sh                 # venv + deps + backend :8000 + frontend :3000

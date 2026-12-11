@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to ATS Resume Suite. This project has not cut any GitHub
+release yet; any future release will be published as a pre-release until it
+has been personally tested by the maintainer.
+
+## [Unreleased]
+
+### Changed
+
+- Hygiene pass to the maintainer's standard:
+  - CI and Pages workflows on current stable GitHub Actions (checkout v7,
+    setup-python v7, setup-node v7, pnpm/action-setup v6,
+    upload-pages-artifact v5, deploy-pages v5) and Node 24 everywhere
+    (was Node 20); backend CI now installs the pinned
+    `backend/requirements-dev.txt` instead of an unpinned pytest.
+  - Backend dependencies updated to current stable pins (FastAPI 0.167,
+    Pydantic 2.14, SQLAlchemy 2.1, pypdf 7.3, ReportLab 5.1, google-genai 3.9,
+    openai 3.66, pytest 9.2, …); full backend suite green (26 tests).
+  - Frontend dependencies updated (Next 16.5, React 19.3, ESLint 10,
+    Vitest 5.1, Tailwind 4.3.5, pdfjs-dist 6.5, docx 9.16, lucide-react 1.89,
+    WebLLM 0.2.89). TypeScript is held at 6.0 because typescript-eslint does
+    not support TS 7 yet; `@types/node` tracks the Node 24 runtime (24.19).
+  - Frontend package version aligned with the backend (1.0.0) and
+    `engines.node >= 24` declared.
+
+### Added
+
+- Root `AGENTS.md` (working manual with enforced invariants) and this
+  changelog.
+
+### Fixed
+
+- `frontend/README.md` no longer shows the create-next-app boilerplate; it
+  documents the real frontend, its two modes, and its commands.
+
+## [1.0.0] — 2026-10-03 (codebase state, no GitHub release)
+
+- Heuristic ATS-readability audit: parseability, keyword alignment against a
+  job description (REQUIRED / PREFERRED / CONTEXTUAL, lexical alias classes),
+  evidence strength, and formatting risk — each score with explanations and
+  limitations.
+- PDF/DOCX/TXT extraction with layout-risk signals; ES/EN section detection
+  with `experience`/`projects` kept disjoint; validated contact extraction.
+- Safe auto-fix (reorder/normalize only, never invents data) and canonical
+  A4 exports (PDF/DOCX/TXT) covered by export→re-parse invariant tests.
+- Optional LLM assistance under strict factuality rules: Gemini, backend
+  `local_hf`, and on-device Qwen3-1.7B via WebLLM/WebGPU, all with a
+  deterministic truthful fallback.
+- Dual engine (FastAPI backend + standalone browser engine) pinned to shared
+  conformance fixtures; pytest + vitest suites and CI from day one.
