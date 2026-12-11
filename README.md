@@ -101,4 +101,6 @@ Pages hosts only the static standalone app (`frontend/out`); it does not host th
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+GPL-3.0-only — see [LICENSE](LICENSE). Copyright (C) 2026 Miguel Ángel
+Rodríguez Dalí. Dependencies keep their own permissive licenses
+(MIT / BSD / Apache-2.0 / ISC), all GPL-3.0-compatible.

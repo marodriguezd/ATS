@@ -5,6 +5,14 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Changed
+
+- **License: MIT → GPL-3.0-only.** Dependency audit first: every backend and
+  frontend dependency is permissive (MIT / BSD / Apache-2.0 / ISC / PSF) and
+  GPL-3.0-compatible, and the codebase is single-author, so the relicense is
+  clean. (This entry and the Gauntlet below land in separate PRs; both are
+  unreleased.)
+
 ### Added
 
 - **The Gauntlet** (`gauntlet.sh`): one command — ruff format check, ruff +
