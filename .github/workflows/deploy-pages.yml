@@ -41,7 +41,7 @@ jobs:
 
       - name: Verify frontend (lint + typecheck + tests)
         run: |
-          pnpm --prefix frontend exec eslint src/lib/
+          pnpm --prefix frontend exec eslint src tests --max-warnings 0
           pnpm --prefix frontend exec tsc --noEmit
           pnpm --prefix frontend exec vitest run
 

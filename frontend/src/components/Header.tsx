@@ -1,5 +1,5 @@
 import React from "react";
-import { ShieldCheck, Sparkles, FileText, Settings, Layers, BookOpen, ExternalLink } from "lucide-react";
+import { ShieldCheck, FileText, Settings, Layers, BookOpen } from "lucide-react";
 
 interface HeaderProps {
   activeTab: "audit" | "builder" | "settings";

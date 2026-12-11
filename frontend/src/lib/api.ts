@@ -47,6 +47,8 @@ export interface AuditResult {
     total_extracted_keywords: number;
     matched_keywords: string[];
     missing_keywords: string[];
+    in_experience: string[];
+    in_skills_only: string[];
     coverage_pct: number;
   };
   impact_details: {

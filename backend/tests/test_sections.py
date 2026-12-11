@@ -1,4 +1,5 @@
 """Section detection: exact normalized headers; experience != projects."""
+
 import os
 import sys
 
@@ -29,7 +30,10 @@ def test_bilingual_accents_and_case():
 
 
 def test_long_sentence_lines_are_not_headers():
-    assert detect_section_header("I have experience with Python and Docker in production") is None
+    assert (
+        detect_section_header("I have experience with Python and Docker in production")
+        is None
+    )
     assert detect_section_header("") is None
 
 

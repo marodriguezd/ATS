@@ -20,19 +20,25 @@ Key invariants:
     detection, keyword normalization/matching, coverage and score
     categories for the same input (semantic parity).
 """
+
 from __future__ import annotations
 
 from typing import Literal, TypedDict
 
 # Canonical section keys
 SectionKey = Literal[
-    "experience", "projects", "education", "skills",
-    "summary", "certifications", "languages",
+    "experience",
+    "projects",
+    "education",
+    "skills",
+    "summary",
+    "certifications",
+    "languages",
 ]
 
 CATEGORY_WEIGHTS_WITH_JOB = {
     "keyword_match": 0.40,
-    "evidence": 0.25,       # impact / evidence strength
+    "evidence": 0.25,  # impact / evidence strength
     "parseability": 0.20,
     "format": 0.15,
 }

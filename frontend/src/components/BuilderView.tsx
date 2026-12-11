@@ -1,18 +1,5 @@
 import React, { useState } from "react";
-import {
-  User,
-  Mail,
-  Phone,
-  MapPin,
-  Globe,
-  Code,
-  Plus,
-  Trash2,
-  Download,
-  Sparkles,
-  FileCheck,
-  Wand2,
-} from "lucide-react";
+import { User, Plus, Trash2, Download, Sparkles, FileCheck } from "lucide-react";
 import { api } from "@/lib/api";
 import { downloadClientPdf, downloadClientDocx, downloadClientTxt } from "@/lib/clientExporter";
 
@@ -109,7 +96,7 @@ export const BuilderView: React.FC = () => {
     setExperience(experience.filter((_, i) => i !== idx));
   };
 
-  const handleUpdateExperience = (idx: number, field: keyof ExperienceItem, value: any) => {
+  const handleUpdateExperience = (idx: number, field: Exclude<keyof ExperienceItem, "bullets">, value: string) => {
     const updated = [...experience];
     updated[idx] = { ...updated[idx], [field]: value };
     setExperience(updated);

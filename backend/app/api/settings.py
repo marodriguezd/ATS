@@ -1,11 +1,12 @@
 import os
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, field_validator
-from typing import Optional
 from sqlalchemy.orm import Session
-from app.db.session import get_db
-from app.db.models import AppSetting
+
 from app.config import settings
+from app.db.models import AppSetting
+from app.db.session import get_db
 
 router = APIRouter(prefix="/settings", tags=["Settings"])
 
@@ -13,9 +14,9 @@ ALLOWED_PROVIDERS = ("gemini", "heuristic", "local_hf")
 
 
 class SettingsUpdate(BaseModel):
-    gemini_api_key: Optional[str] = None
-    openai_api_key: Optional[str] = None
-    default_provider: Optional[str] = "gemini"
+    gemini_api_key: str | None = None
+    openai_api_key: str | None = None
+    default_provider: str | None = "gemini"
 
     @field_validator("default_provider")
     @classmethod
@@ -27,10 +28,16 @@ class SettingsUpdate(BaseModel):
 
 @router.get("/")
 def get_settings(db: Session = Depends(get_db)):
-    gemini_key_db = db.query(AppSetting).filter(AppSetting.key == "gemini_api_key").first()
-    provider_db = db.query(AppSetting).filter(AppSetting.key == "default_provider").first()
+    gemini_key_db = (
+        db.query(AppSetting).filter(AppSetting.key == "gemini_api_key").first()
+    )
+    provider_db = (
+        db.query(AppSetting).filter(AppSetting.key == "default_provider").first()
+    )
 
-    gemini_key = gemini_key_db.value if gemini_key_db else (os.getenv("GEMINI_API_KEY") or "")
+    gemini_key = (
+        gemini_key_db.value if gemini_key_db else (os.getenv("GEMINI_API_KEY") or "")
+    )
     provider = provider_db.value if provider_db else settings.DEFAULT_LLM_PROVIDER
 
     # Never return full or partial secrets: only configured flags.
@@ -67,7 +74,9 @@ def update_settings(payload: SettingsUpdate, db: Session = Depends(get_db)):
 
     # OpenAI provider is not implemented: reject to avoid false advertising.
     if payload.openai_api_key is not None:
-        raise HTTPException(status_code=400, detail="OpenAI provider is not supported by this build.")
+        raise HTTPException(
+            status_code=400, detail="OpenAI provider is not supported by this build."
+        )
 
     if payload.default_provider is not None:
         rec = db.query(AppSetting).filter(AppSetting.key == "default_provider").first()

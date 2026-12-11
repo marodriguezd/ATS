@@ -11,12 +11,13 @@ Rules enforced here and in prompts:
   - LLM JSON is schema-validated; malformed output is rejected and the
     safe fallback is used. API keys are never logged.
 """
+
 import asyncio
 import json
 import logging
 import os
 import re
-from typing import Dict, Any, List, Optional
+from typing import Any
 
 import httpx
 
@@ -48,7 +49,7 @@ class LLMEngine:
     """LLM rewriting (Gemini / local HF <=3B) with a deterministic truthful fallback."""
 
     @classmethod
-    def get_api_key(cls, provider: str = "gemini") -> Optional[str]:
+    def get_api_key(cls, provider: str = "gemini") -> str | None:
         if provider == "gemini":
             return os.getenv("GEMINI_API_KEY") or settings.GEMINI_API_KEY
         return None
@@ -70,14 +71,14 @@ class LLMEngine:
             return False
 
     @classmethod
-    def _call_local(cls, prompt: str) -> Optional[Dict[str, Any]]:
+    def _call_local(cls, prompt: str) -> dict[str, Any] | None:
         """Run the local HF model (GGUF via llama-cpp or transformers).
 
         Returns a parsed JSON dict, raw text wrapped as {"text": ...}, or None
         when no runtime is installed / load fails (caller uses heuristic fallback).
         """
         global _local_pipe, _local_llama
-        text: Optional[str] = None
+        text: str | None = None
         try:
             if LOCAL_HF_GGUF_PATH:
                 from llama_cpp import Llama  # type: ignore
@@ -116,10 +117,12 @@ class LLMEngine:
                             max_new_tokens=512,
                             truncation=True,
                         )
-                outs = _local_pipe(prompt, max_new_tokens=512, temperature=0.2, do_sample=True)
+                outs = _local_pipe(
+                    prompt, max_new_tokens=512, temperature=0.2, do_sample=True
+                )
                 if outs:
                     gen = outs[0].get("generated_text", "")
-                    text = gen[len(prompt):] if gen.startswith(prompt) else gen
+                    text = gen.removeprefix(prompt)
         except Exception as e:  # missing dep / OOM / bad path -> explicit fallback
             logger.warning("[LLM] local_hf unavailable: %s", type(e).__name__)
             return None
@@ -144,11 +147,13 @@ class LLMEngine:
         cls,
         bullet: str,
         role_context: str = "",
-        target_keywords: Optional[List[str]] = None,
+        target_keywords: list[str] | None = None,
         provider: str = "gemini",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         if provider not in SUPPORTED_PROVIDERS:
-            raise ValueError(f"Unsupported provider '{provider}'. Supported: {SUPPORTED_PROVIDERS}")
+            raise ValueError(
+                f"Unsupported provider '{provider}'. Supported: {SUPPORTED_PROVIDERS}"
+            )
         keywords_str = ", ".join(target_keywords or [])
         prompt = (
             "You are an expert resume editor. Rewrite one work bullet for clarity using a "
@@ -187,14 +192,17 @@ class LLMEngine:
         cls,
         current_summary: str,
         job_description: str,
-        key_skills: Optional[List[str]] = None,
+        key_skills: list[str] | None = None,
         provider: str = "gemini",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         if provider not in SUPPORTED_PROVIDERS:
-            raise ValueError(f"Unsupported provider '{provider}'. Supported: {SUPPORTED_PROVIDERS}")
+            raise ValueError(
+                f"Unsupported provider '{provider}'. Supported: {SUPPORTED_PROVIDERS}"
+            )
         prompt = (
             "You are a senior recruiting advisor. Draft a 3-4 line professional summary.\n"
-            + FACTUALITY_RULES + "\n"
+            + FACTUALITY_RULES
+            + "\n"
             f"Current summary: {current_summary}\nJob description: {job_description[:4000]}\n"
             f"Key skills: {', '.join(key_skills or [])}\n"
             'Return ONLY valid JSON: {"tailored_summary": str, '
@@ -221,9 +229,12 @@ class LLMEngine:
             except Exception as e:
                 logger.warning("[LLM] local_hf call failed: %s", type(e).__name__)
         return {
-            "tailored_summary": (current_summary or "").strip() or "Professional summary not provided in source.",
+            "tailored_summary": (current_summary or "").strip()
+            or "Professional summary not provided in source.",
             "keywords_included": (key_skills or [])[:3],
-            "tips": ["Add a Gemini API key in Settings or configure the local HF model for offer-tailored drafting."],
+            "tips": [
+                "Add a Gemini API key in Settings or configure the local HF model for offer-tailored drafting."
+            ],
             "fallback": True,
         }
 
@@ -235,48 +246,63 @@ class LLMEngine:
         job_text: str = "",
         audit_summary: str = "",
         provider: str = "local_hf",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         """General resume assistant under the same factuality contract.
 
         Plain-text answer grounded in the CV excerpt; never invents facts.
         Falls back to a heuristic message when no provider is available.
         """
         if provider not in SUPPORTED_PROVIDERS:
-            raise ValueError(f"Unsupported provider '{provider}'. Supported: {SUPPORTED_PROVIDERS}")
+            raise ValueError(
+                f"Unsupported provider '{provider}'. Supported: {SUPPORTED_PROVIDERS}"
+            )
         prompt = (
             "You are a helpful resume assistant inside an ATS-readability tool. "
             "Answer concisely in the user's language (Spanish or English). "
-            + FACTUALITY_RULES + " Never invent employers, dates, metrics or contact "
+            + FACTUALITY_RULES
+            + " Never invent employers, dates, metrics or contact "
             "details. Ground every claim in the CV excerpt below. If the answer is not "
             "supported by the CV, say so explicitly.\n\n"
             f"CV excerpt:\n{(resume_text or '')[:6000]}\n\n"
             + (f"Job offer excerpt:\n{(job_text or '')[:3000]}\n\n" if job_text else "")
-            + (f"Audit signals:\n{(audit_summary or '')[:1500]}\n\n" if audit_summary else "")
+            + (
+                f"Audit signals:\n{(audit_summary or '')[:1500]}\n\n"
+                if audit_summary
+                else ""
+            )
             + f"User question: {(question or '')[:2000]}\n\n"
             "Reply in plain text (no JSON), max 12 lines, with actionable advice."
         )
-        text: Optional[str] = None
+        text: str | None = None
         if provider == "gemini":
             key = cls.get_api_key("gemini")
             if key:
                 try:
                     result = await cls._call_gemini(prompt, key)
                     if isinstance(result, dict):
-                        text = str(result.get("text") or result.get("tailored_summary") or "")
+                        text = str(
+                            result.get("text") or result.get("tailored_summary") or ""
+                        )
                 except Exception as e:
-                    logger.warning("[LLM] Gemini assistant failed: %s", type(e).__name__)
+                    logger.warning(
+                        "[LLM] Gemini assistant failed: %s", type(e).__name__
+                    )
         elif provider == "local_hf":
             try:
                 result = await asyncio.to_thread(cls._call_local, prompt)
                 if isinstance(result, dict):
-                    text = str(result.get("text") or result.get("tailored_summary") or "")
+                    text = str(
+                        result.get("text") or result.get("tailored_summary") or ""
+                    )
             except Exception as e:
                 logger.warning("[LLM] local_hf assistant failed: %s", type(e).__name__)
         if text and text.strip():
             return {
                 "answer": text.strip()[:3000],
                 "engine": provider,
-                "model": DEFAULT_LOCAL_HF_MODEL if provider == "local_hf" else settings.DEFAULT_MODEL,
+                "model": DEFAULT_LOCAL_HF_MODEL
+                if provider == "local_hf"
+                else settings.DEFAULT_MODEL,
                 "fallback": False,
             }
         return {
@@ -291,14 +317,17 @@ class LLMEngine:
 
     # -- provider ---------------------------------------------------------
     @classmethod
-    async def _call_gemini(cls, prompt: str, api_key: str) -> Optional[Dict[str, Any]]:
+    async def _call_gemini(cls, prompt: str, api_key: str) -> dict[str, Any] | None:
         url = (
             "https://generativelanguage.googleapis.com/v1beta/models/"
             "gemini-2.5-flash:generateContent"
         )
         payload = {
             "contents": [{"parts": [{"text": prompt}]}],
-            "generationConfig": {"temperature": 0.2, "responseMimeType": "application/json"},
+            "generationConfig": {
+                "temperature": 0.2,
+                "responseMimeType": "application/json",
+            },
         }
         # key via header to avoid leaking in URL logs
         headers = {"x-goog-api-key": api_key}
@@ -338,7 +367,9 @@ class LLMEngine:
         return not cand_metrics.issubset(orig_metrics)
 
     @classmethod
-    def _validate_bullet_result(cls, result: Any, original: str) -> Optional[Dict[str, Any]]:
+    def _validate_bullet_result(
+        cls, result: Any, original: str
+    ) -> dict[str, Any] | None:
         if not isinstance(result, dict):
             return None
         for field in ("original", "improved_star", "formula_breakdown"):
@@ -352,7 +383,7 @@ class LLMEngine:
         return result
 
     @classmethod
-    def _validate_summary_result(cls, result: Any) -> Optional[Dict[str, Any]]:
+    def _validate_summary_result(cls, result: Any) -> dict[str, Any] | None:
         if not isinstance(result, dict) or "tailored_summary" not in result:
             return None
         if "keywords_included" not in result:
@@ -363,7 +394,9 @@ class LLMEngine:
 
     # -- deterministic truthful fallback ------------------------------------
     @classmethod
-    def _fallback_star_rewrite(cls, bullet: str, target_keywords: Optional[List[str]] = None) -> Dict[str, Any]:
+    def _fallback_star_rewrite(
+        cls, bullet: str, target_keywords: list[str] | None = None
+    ) -> dict[str, Any]:
         cleaned = (bullet or "").strip().rstrip(".")
         kw_phrase = ""
         if target_keywords:
@@ -373,8 +406,15 @@ class LLMEngine:
                     kw_phrase = f" using {kw}"
                     break
         improved = f"{cleaned}{kw_phrase}."
-        if not re.match(r"^(Led|Built|Designed|Implemented|Developed|Optimized|Automated|Lideré|Diseñé|Desarrollé|Implementé|Automaticé|Optimizé|Gestioné|Coordiné)\b", improved):
-            improved = f"Delivered {improved[:1].lower() + improved[1:]}" if improved else "No source bullet provided."
+        if not re.match(
+            r"^(Led|Built|Designed|Implemented|Developed|Optimized|Automated|Lideré|Diseñé|Desarrollé|Implementé|Automaticé|Optimizé|Gestioné|Coordiné)\b",
+            improved,
+        ):
+            improved = (
+                f"Delivered {improved[:1].lower() + improved[1:]}"
+                if improved
+                else "No source bullet provided."
+            )
         return {
             "original": bullet,
             "improved_star": improved,

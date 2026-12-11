@@ -5,7 +5,26 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
-Nothing yet.
+### Added
+
+- **The Gauntlet** (`gauntlet.sh`): one command — ruff format check, ruff +
+  ESLint with warnings as errors, tsc, both full test suites, and guardrail
+  tests — and CI now runs exactly that script on every PR. Ruff joins the
+  backend toolchain (pinned in `requirements-dev.txt`, configured in
+  `pyproject.toml`); the backend is reformatted and lint-clean under it.
+- Guardrail tests in both suites (`test_guardrails.py`,
+  `guardrails.test.ts`): version parity across backend/frontend/CHANGELOG,
+  public-face files present, no internal diaries in the repo, CI runs the
+  Gauntlet, and the Gauntlet's stages stay in order.
+- Frontend lint now covers all of `src/` and `tests/` (was `src/lib/` only);
+  the findings it surfaced (unused imports, untyped `any`s, unescaped
+  entities, two react-hooks issues) are fixed.
+
+### Changed
+
+- `AGENTS.md` slimmed to the Gauntlet standard: mechanized rules now point at
+  their mechanism; only the non-mechanizable remainder stays, marked
+  «solo disciplina».
 
 ## [1.0.0] — 2026-12-11 (published as pre-release)
 

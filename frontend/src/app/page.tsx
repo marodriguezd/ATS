@@ -15,13 +15,24 @@ export default function Home() {
     try {
       const data = await api.getSettings();
       setGeminiConfigured(Boolean(data.gemini_api_key_configured));
-    } catch (e) {
+    } catch {
       // Backend might be offline during initial render
     }
   };
 
   useEffect(() => {
-    checkSettings();
+    let cancelled = false;
+    api
+      .getSettings()
+      .then((data) => {
+        if (!cancelled) setGeminiConfigured(Boolean(data.gemini_api_key_configured));
+      })
+      .catch(() => {
+        // Backend might be offline during initial render
+      });
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   return (

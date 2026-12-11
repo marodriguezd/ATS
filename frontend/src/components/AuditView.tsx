@@ -121,7 +121,7 @@ export const AuditView: React.FC = () => {
   const [rawAtsView, setRawAtsView] = useState<string>("");
   const [untangledView, setUntangledView] = useState<string>("");
   const [activeTab, setActiveTab] = useState<"overview" | "keywords" | "raw" | "star" | "assistant">("overview");
-  const [savedResumes, setSavedResumes] = useState<any[]>([]);
+  const [savedResumes, setSavedResumes] = useState<{ id: number; title: string; file_type: string }[]>([]);
   const [isAutoFixing, setIsAutoFixing] = useState(false);
   const [autoFixSuccess, setAutoFixSuccess] = useState(false);
 
@@ -147,7 +147,19 @@ export const AuditView: React.FC = () => {
 
   const handleExport = async (format: "pdf" | "docx" | "txt") => {
     try {
-      let currentResumeData: any = null;
+      let currentResumeData: {
+        raw_text?: string;
+        parsed?: {
+          full_name?: string;
+          email?: string | null;
+          phone?: string | null;
+          location?: string | null;
+          linkedin?: string | null;
+          github?: string | null;
+          summary?: string | null;
+          sections?: Record<string, string | string[]>;
+        };
+      } | null = null;
       if (resumeId) {
         currentResumeData = await api.getResume(resumeId).catch(() => null);
       }
@@ -167,7 +179,7 @@ export const AuditView: React.FC = () => {
         linkedin: currentResumeData?.parsed?.linkedin || null,
         github: currentResumeData?.parsed?.github || null,
         summary: currentResumeData?.parsed?.summary || null,
-        sections: currentResumeData?.parsed?.sections || null,
+        sections: currentResumeData?.parsed?.sections || undefined,
         raw_text: cleanRaw
       };
 
@@ -254,7 +266,7 @@ export const AuditView: React.FC = () => {
         const sampleFile = new File([blob], "Carlos_Mendoza_CV.txt", { type: "text/plain" });
         setFile(sampleFile);
         const uploadRes = await api.uploadResume(sampleFile, "Carlos_Mendoza_CV");
-        candidate = { id: uploadRes.id, title: uploadRes.title };
+        candidate = { id: uploadRes.id, title: uploadRes.title, file_type: uploadRes.file_type || "txt" };
         await fetchSavedResumes();
       }
 
@@ -650,7 +662,7 @@ export const AuditView: React.FC = () => {
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
-                  <span>Visor "Raw ATS"</span>
+                  <span>Visor &quot;Raw ATS&quot;</span>
                 </button>
 
                 <button
@@ -751,14 +763,14 @@ export const AuditView: React.FC = () => {
               {activeTab === "keywords" && (
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-6">
                   {/* Keywords in Experience */}
-                  {((auditResult.keyword_details as any).in_experience || []).length > 0 && (
+                  {(auditResult.keyword_details.in_experience || []).length > 0 && (
                     <div>
                       <h3 className="text-xs font-bold text-emerald-800 uppercase tracking-wide flex items-center space-x-1.5 mb-2">
                         <CheckCircle className="w-4 h-4 text-emerald-600" />
                         <span>Acreditadas en tu Experiencia Laboral (Mayor Ponderación ATS)</span>
                       </h3>
                       <div className="flex flex-wrap gap-1.5">
-                        {((auditResult.keyword_details as any).in_experience || []).map((kw: string, i: number) => (
+                        {(auditResult.keyword_details.in_experience || []).map((kw: string, i: number) => (
                           <span
                             key={i}
                             className="bg-emerald-100 border border-emerald-300 text-emerald-900 text-xs px-2.5 py-1 rounded-full font-bold flex items-center space-x-1"
@@ -852,7 +864,7 @@ export const AuditView: React.FC = () => {
                 Ninguna auditoría en pantalla
               </h3>
               <p className="text-xs text-slate-500 max-w-sm mt-1 mb-5">
-                Sube tu currículum en la columna izquierda o haz clic en "Probar con CV de ejemplo" para simular la extracción y evaluación ATS completa.
+                Sube tu currículum en la columna izquierda o haz clic en &quot;Probar con CV de ejemplo&quot; para simular la extracción y evaluación ATS completa.
               </p>
               <button
                 onClick={handleLoadSample}

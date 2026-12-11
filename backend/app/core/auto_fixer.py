@@ -11,12 +11,12 @@ Pipeline: SOURCE -> TRANSFORM -> FACTUAL CONSISTENCY CHECK -> ACCEPT/REJECT.
 The consistency check rejects any email/phone/company/date/metric newly
 introduced that is absent from the source text.
 """
+
 import re
-from typing import Dict, Any, List
+from typing import Any
 
 from app.core.exporter import ATSExporter
 from app.core.scorer import ATSScorer
-from app.core.synonyms import match_keyword_semantically
 
 _MISSING = "Missing data: {label} could not be recovered from the source document."
 
@@ -29,23 +29,31 @@ class ATSAutoFixer:
     @classmethod
     async def auto_fix_resume(
         cls,
-        parsed_resume: Dict[str, Any],
+        parsed_resume: dict[str, Any],
         job_text: str = "",
         target_role_title: str = "",
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         contact = parsed_resume.get("contact_info", {}) or {}
         sections = parsed_resume.get("sections", {}) or {}
-        raw_text = parsed_resume.get("untangled_view") or parsed_resume.get("raw_text", "")
-        warnings: List[str] = []
+        raw_text = parsed_resume.get("untangled_view") or parsed_resume.get(
+            "raw_text", ""
+        )
+        warnings: list[str] = []
 
         full_name = cls._detect_name(raw_text)
         summary_text = cls._extract_summary(sections, raw_text)
         if len(summary_text) < 40:
-            warnings.append("Missing data: professional summary is too short or absent; left as-is.")
-        experience = cls._structure_experience(sections.get("experience", ""), sections.get("projects", ""))
+            warnings.append(
+                "Missing data: professional summary is too short or absent; left as-is."
+            )
+        experience = cls._structure_experience(
+            sections.get("experience", ""), sections.get("projects", "")
+        )
         education = cls._structure_education(sections.get("education", ""))
         skills = cls._standardize_skills(sections.get("skills", ""), raw_text)
-        certifications = cls._structure_certifications(sections.get("certifications", ""))
+        certifications = cls._structure_certifications(
+            sections.get("certifications", "")
+        )
 
         email = contact.get("email")
         phone = contact.get("phone")
@@ -84,12 +92,14 @@ class ATSAutoFixer:
             "sections": {
                 "summary": summary_text,
                 "experience": "\n".join(
-                    f"{e.get('role','')} {e.get('company','')} " + " ".join(e.get("bullets", []))
+                    f"{e.get('role', '')} {e.get('company', '')} "
+                    + " ".join(e.get("bullets", []))
                     for e in experience
                 ),
                 "skills": ", ".join(skills),
                 "education": "\n".join(
-                    f"{e.get('degree','')} {e.get('institution','')}" for e in education
+                    f"{e.get('degree', '')} {e.get('institution', '')}"
+                    for e in education
                 ),
             },
             "formatting_issues": [],
@@ -115,10 +125,11 @@ class ATSAutoFixer:
         return "Candidate Name Not Found In Source"
 
     @classmethod
-    def _extract_summary(cls, sections: Dict[str, str], raw_text: str) -> str:
+    def _extract_summary(cls, sections: dict[str, str], raw_text: str) -> str:
         summary_raw = (sections.get("summary") or "").strip()
         cleaned = " ".join(
-            ln.strip() for ln in summary_raw.split("\n")
+            ln.strip()
+            for ln in summary_raw.split("\n")
             if ln.strip() and not re.search(r"(@|http|\+?\d{6,}|linkedin)", ln.lower())
         )
         if len(cleaned) >= 40:
@@ -126,28 +137,48 @@ class ATSAutoFixer:
         return cleaned
 
     @classmethod
-    def _structure_experience(cls, exp_text: str, proj_text: str) -> List[Dict[str, Any]]:
+    def _structure_experience(
+        cls, exp_text: str, proj_text: str
+    ) -> list[dict[str, Any]]:
         """Keep experience and projects as separate entries; never merge."""
-        out: List[Dict[str, Any]] = []
-        for label, block in (("experience", exp_text or ""), ("projects", proj_text or "")):
-            bullets = [ln.strip("•-*–— ").strip() for ln in block.split("\n") if ln.strip()]
+        out: list[dict[str, Any]] = []
+        for label, block in (
+            ("experience", exp_text or ""),
+            ("projects", proj_text or ""),
+        ):
+            bullets = [
+                ln.strip("•-*–— ").strip() for ln in block.split("\n") if ln.strip()
+            ]
             if not bullets:
                 continue
-            out.append({
-                "role": "Experience (from source)" if label == "experience" else "Projects (from source)",
-                "company": "",
-                "dates": "",
-                "location": "",
-                "bullets": bullets[:12],
-            })
+            out.append(
+                {
+                    "role": "Experience (from source)"
+                    if label == "experience"
+                    else "Projects (from source)",
+                    "company": "",
+                    "dates": "",
+                    "location": "",
+                    "bullets": bullets[:12],
+                }
+            )
         if not out and exp_text.strip():
-            out.append({"role": "Experience (from source)", "company": "", "dates": "",
-                        "location": "", "bullets": [exp_text.strip()[:2000]]})
+            out.append(
+                {
+                    "role": "Experience (from source)",
+                    "company": "",
+                    "dates": "",
+                    "location": "",
+                    "bullets": [exp_text.strip()[:2000]],
+                }
+            )
         return out
 
     @classmethod
-    def _standardize_skills(cls, skills_text: str, raw_text: str) -> List[str]:
-        found = [s.strip() for s in re.split(r"[,;|\n]", skills_text or "") if s.strip()]
+    def _standardize_skills(cls, skills_text: str, raw_text: str) -> list[str]:
+        found = [
+            s.strip() for s in re.split(r"[,;|\n]", skills_text or "") if s.strip()
+        ]
         # normalize separators only; never add technologies absent from source
         corpus = f"{skills_text}\n{raw_text}".lower()
         canonical = []
@@ -162,32 +193,43 @@ class ATSAutoFixer:
         return deduped[:40]
 
     @classmethod
-    def _structure_education(cls, edu_text: str) -> List[Dict[str, Any]]:
+    def _structure_education(cls, edu_text: str) -> list[dict[str, Any]]:
         lines = [ln.strip() for ln in (edu_text or "").split("\n") if ln.strip()]
         if not lines:
             return []
-        return [{"degree": lines[0][:200], "institution": " ".join(lines[1:2])[:200],
-                 "year": "", "notes": ""}]
+        return [
+            {
+                "degree": lines[0][:200],
+                "institution": " ".join(lines[1:2])[:200],
+                "year": "",
+                "notes": "",
+            }
+        ]
 
     @classmethod
-    def _structure_certifications(cls, cert_text: str) -> List[str]:
+    def _structure_certifications(cls, cert_text: str) -> list[str]:
         return [ln.strip() for ln in (cert_text or "").split("\n") if ln.strip()][:20]
 
     # -- factual consistency gate -------------------------------------------
     @classmethod
-    def _factual_consistency_check(cls, source_text: str, clean: Dict[str, Any],
-                                   warnings: List[str]) -> None:
+    def _factual_consistency_check(
+        cls, source_text: str, clean: dict[str, Any], warnings: list[str]
+    ) -> None:
         src = source_text or ""
         src_low = src.lower()
         for field in ("email", "phone", "linkedin", "github"):
-            val = (clean.get(field) or "")
+            val = clean.get(field) or ""
             if val and str(val) not in src:
-                warnings.append(f"Consistency risk: {field} '{val}' not found verbatim in source.")
+                warnings.append(
+                    f"Consistency risk: {field} '{val}' not found verbatim in source."
+                )
         for exp in clean.get("experience", []):
             for key in ("company", "dates"):
                 val = (exp.get(key) or "").strip()
                 if val and val.lower() not in src_low:
-                    warnings.append(f"Consistency risk: experience {key} '{val}' not in source; cleared.")
+                    warnings.append(
+                        f"Consistency risk: experience {key} '{val}' not in source; cleared."
+                    )
                     exp[key] = ""
             for bullet in exp.get("bullets", []):
                 for m in _METRIC_RE.findall(bullet):

@@ -1,12 +1,13 @@
-import io
 import html
-from typing import Dict, Any, List
+import io
+from typing import Any
+
 from docx import Document
-from docx.shared import Pt, Inches, RGBColor
-from reportlab.lib.pagesizes import A4
-from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, HRFlowable
-from reportlab.lib.styles import getSampleStyleSheet, ParagraphStyle
+from docx.shared import Inches, Pt, RGBColor
 from reportlab.lib import colors
+from reportlab.lib.pagesizes import A4
+from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
+from reportlab.platypus import HRFlowable, Paragraph, SimpleDocTemplate, Spacer
 
 # Canonical export model: A4, single column, no tables, predictable order:
 # Name -> Contact -> Summary -> Experience -> Skills -> Education -> Certifications
@@ -18,8 +19,10 @@ EXPORT_HEADINGS = {
     "certifications": "CERTIFICATIONS",
 }
 
+
 def _esc(text: Any) -> str:
     return html.escape(str(text or ""), quote=False)
+
 
 class ATSExporter:
     """
@@ -28,7 +31,7 @@ class ATSExporter:
     """
 
     @classmethod
-    def export_pdf(cls, cv_data: Dict[str, Any]) -> bytes:
+    def export_pdf(cls, cv_data: dict[str, Any]) -> bytes:
         buffer = io.BytesIO()
         doc = SimpleDocTemplate(
             buffer,
@@ -36,7 +39,7 @@ class ATSExporter:
             rightMargin=36,
             leftMargin=36,
             topMargin=36,
-            bottomMargin=36
+            bottomMargin=36,
         )
 
         styles = getSampleStyleSheet()
@@ -50,7 +53,7 @@ class ATSExporter:
             leading=22,
             textColor=colors.HexColor("#1A1A1A"),
             spaceAfter=4,
-            alignment=1 # Center
+            alignment=1,  # Center
         )
 
         contact_style = ParagraphStyle(
@@ -61,7 +64,7 @@ class ATSExporter:
             leading=13,
             textColor=colors.HexColor("#4A4A4A"),
             spaceAfter=10,
-            alignment=1 # Center
+            alignment=1,  # Center
         )
 
         heading_style = ParagraphStyle(
@@ -73,7 +76,7 @@ class ATSExporter:
             textColor=colors.HexColor("#0F172A"),
             spaceBefore=10,
             spaceAfter=3,
-            keepWithNext=True
+            keepWithNext=True,
         )
 
         subheading_style = ParagraphStyle(
@@ -85,7 +88,7 @@ class ATSExporter:
             textColor=colors.HexColor("#1E293B"),
             spaceBefore=4,
             spaceAfter=2,
-            keepWithNext=True
+            keepWithNext=True,
         )
 
         body_style = ParagraphStyle(
@@ -95,7 +98,7 @@ class ATSExporter:
             fontSize=9.5,
             leading=13.5,
             textColor=colors.HexColor("#334155"),
-            spaceAfter=4
+            spaceAfter=4,
         )
 
         bullet_style = ParagraphStyle(
@@ -107,7 +110,7 @@ class ATSExporter:
             textColor=colors.HexColor("#334155"),
             leftIndent=14,
             firstLineIndent=-10,
-            spaceAfter=3
+            spaceAfter=3,
         )
 
         story = []
@@ -132,7 +135,14 @@ class ATSExporter:
         contact_line = " | ".join(_esc(c) for c in contact_items)
         if contact_line:
             story.append(Paragraph(contact_line, contact_style))
-        story.append(HRFlowable(width="100%", thickness=0.75, color=colors.HexColor("#CBD5E1"), spaceAfter=8))
+        story.append(
+            HRFlowable(
+                width="100%",
+                thickness=0.75,
+                color=colors.HexColor("#CBD5E1"),
+                spaceAfter=8,
+            )
+        )
 
         # 3. Professional Summary
         summary = cv_data.get("summary", "")
@@ -157,7 +167,12 @@ class ATSExporter:
                 if dates:
                     header_parts.append(f"<i>({_esc(dates)})</i>")
 
-                story.append(Paragraph(" | ".join(p for p in header_parts if p.strip(" |")), subheading_style))
+                story.append(
+                    Paragraph(
+                        " | ".join(p for p in header_parts if p.strip(" |")),
+                        subheading_style,
+                    )
+                )
 
                 bullets = exp.get("bullets", [])
                 for b in bullets:
@@ -186,9 +201,16 @@ class ATSExporter:
                 edu_parts = [f"<b>{_esc(degree)}</b>", _esc(institution)]
                 if year:
                     edu_parts.append(_esc(str(year)))
-                story.append(Paragraph(" | ".join(p for p in edu_parts if p.strip(" |")), subheading_style))
+                story.append(
+                    Paragraph(
+                        " | ".join(p for p in edu_parts if p.strip(" |")),
+                        subheading_style,
+                    )
+                )
                 if edu.get("notes"):
-                    story.append(Paragraph(f"&bull; {_esc(edu['notes'])}", bullet_style))
+                    story.append(
+                        Paragraph(f"&bull; {_esc(edu['notes'])}", bullet_style)
+                    )
             story.append(Spacer(1, 4))
 
         # 7. Certifications (if any)
@@ -203,7 +225,7 @@ class ATSExporter:
         return buffer.getvalue()
 
     @classmethod
-    def export_docx(cls, cv_data: Dict[str, Any]) -> bytes:
+    def export_docx(cls, cv_data: dict[str, Any]) -> bytes:
         doc = Document()
 
         # Set 0.5 inch margins (standard ATS)
@@ -247,7 +269,9 @@ class ATSExporter:
             cls._add_docx_section_heading(doc, EXPORT_HEADINGS["experience"])
             for exp in cv_data["experience"]:
                 p_role = doc.add_paragraph()
-                r_title = p_role.add_run(f"{exp.get('role', '')} — {exp.get('company', '')}")
+                r_title = p_role.add_run(
+                    f"{exp.get('role', '')} — {exp.get('company', '')}"
+                )
                 r_title.bold = True
                 r_title.font.name = "Arial"
                 r_title.font.size = Pt(10.5)
@@ -258,7 +282,7 @@ class ATSExporter:
                     r_dates.font.size = Pt(10)
 
                 for bullet in exp.get("bullets", []):
-                    bp = doc.add_paragraph(bullet, style='List Bullet')
+                    bp = doc.add_paragraph(bullet, style="List Bullet")
                     if bp.runs:
                         bp.runs[0].font.name = "Arial"
                         bp.runs[0].font.size = Pt(9.5)
@@ -267,7 +291,11 @@ class ATSExporter:
         if cv_data.get("skills"):
             cls._add_docx_section_heading(doc, EXPORT_HEADINGS["skills"])
             skills_val = cv_data["skills"]
-            text = ", ".join(skills_val) if isinstance(skills_val, list) else str(skills_val)
+            text = (
+                ", ".join(skills_val)
+                if isinstance(skills_val, list)
+                else str(skills_val)
+            )
             p = doc.add_paragraph(text)
             if p.runs:
                 p.runs[0].font.name = "Arial"
@@ -296,10 +324,14 @@ class ATSExporter:
         return buffer.getvalue()
 
     @classmethod
-    def export_text(cls, cv_data: Dict[str, Any]) -> str:
+    def export_text(cls, cv_data: dict[str, Any]) -> str:
         lines = []
         lines.append(str(cv_data.get("full_name", "")).upper())
-        contact_items = [str(cv_data.get(k)) for k in ["email", "phone", "location", "linkedin", "github"] if cv_data.get(k)]
+        contact_items = [
+            str(cv_data.get(k))
+            for k in ["email", "phone", "location", "linkedin", "github"]
+            if cv_data.get(k)
+        ]
         lines.append(" | ".join(contact_items))
         lines.append("-" * 50)
 
@@ -310,19 +342,27 @@ class ATSExporter:
         if cv_data.get("experience"):
             lines.append(f"\n{EXPORT_HEADINGS['experience']}")
             for exp in cv_data["experience"]:
-                lines.append(f"{exp.get('role', '')} | {exp.get('company', '')} | {exp.get('dates', '')}")
+                lines.append(
+                    f"{exp.get('role', '')} | {exp.get('company', '')} | {exp.get('dates', '')}"
+                )
                 for b in exp.get("bullets", []):
                     lines.append(f"  * {b}")
 
         if cv_data.get("skills"):
             lines.append(f"\n{EXPORT_HEADINGS['skills']}")
             skills_val = cv_data["skills"]
-            lines.append(", ".join(skills_val) if isinstance(skills_val, list) else str(skills_val))
+            lines.append(
+                ", ".join(skills_val)
+                if isinstance(skills_val, list)
+                else str(skills_val)
+            )
 
         if cv_data.get("education"):
             lines.append(f"\n{EXPORT_HEADINGS['education']}")
             for edu in cv_data["education"]:
-                lines.append(f"{edu.get('degree', '')} - {edu.get('institution', '')} ({edu.get('year', '')})")
+                lines.append(
+                    f"{edu.get('degree', '')} - {edu.get('institution', '')} ({edu.get('year', '')})"
+                )
 
         if cv_data.get("certifications"):
             lines.append(f"\n{EXPORT_HEADINGS['certifications']}")
