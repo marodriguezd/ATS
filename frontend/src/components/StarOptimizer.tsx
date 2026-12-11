@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { Sparkles, Copy, Check, Wand2, Lightbulb, Target, Cpu } from "lucide-react";
 import { api, isLocalLlmEnabled, getLocalModelId } from "@/lib/api";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface StarOptimizerProps {
   weakBullets?: string[];
@@ -15,6 +16,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
   jobDescription = "",
   currentSummary = "",
 }) => {
+  const { t } = useI18n();
   const [activeSubTab, setActiveSubTab] = useState<"bullets" | "summary">("bullets");
 
   // Bullet state
@@ -90,15 +92,15 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
         <div>
           <h3 className="text-base font-bold text-slate-900 flex items-center space-x-2">
             <Sparkles className="w-5 h-5 text-amber-500" />
-            <span>Optimizador de Impacto (Fórmula Google XYZ / STAR)</span>
+            <span>{t.star.title}</span>
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
-            Convierte tareas pasivas en viñetas de alto rendimiento con impacto cuantificado y keywords.
+            {t.star.subtitle}
           </p>
           {typeof window !== "undefined" && isLocalLlmEnabled() && (
             <p className="text-[11px] text-emerald-700 font-semibold mt-1 flex items-center space-x-1">
               <Cpu className="w-3.5 h-3.5" />
-              <span>Local {getLocalModelId()} · privado en tu dispositivo</span>
+              <span>{t.star.localBadge(getLocalModelId() ?? "")}</span>
             </p>
           )}
         </div>
@@ -112,7 +114,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Viñetas Laborales
+            {t.star.tabBullets}
           </button>
           <button
             onClick={() => setActiveSubTab("summary")}
@@ -122,7 +124,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                 : "text-slate-600 hover:text-slate-900"
             }`}
           >
-            Perfil / Summary
+            {t.star.tabSummary}
           </button>
         </div>
       </div>
@@ -134,7 +136,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
             {weakBullets.length > 0 && (
               <div>
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-1.5">
-                  Viñetas detectadas en tu CV con oportunidad de mejora:
+                  {t.star.weakLabel}
                 </label>
                 <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
                   {weakBullets.map((wb, idx) => (
@@ -156,12 +158,12 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
 
             <div>
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-1.5">
-                Viñeta a transformar:
+                {t.star.bulletLabel}
               </label>
               <textarea
                 value={selectedBullet}
                 onChange={(e) => setSelectedBullet(e.target.value)}
-                placeholder="Ejemplo: Responsable del desarrollo de la API backend y corrección de bugs..."
+                placeholder={t.star.bulletPlaceholder}
                 rows={3}
                 className="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
               />
@@ -169,13 +171,13 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
 
             <div>
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-1">
-                Contexto del rol (opcional):
+                {t.star.roleLabel}
               </label>
               <input
                 type="text"
                 value={roleContext}
                 onChange={(e) => setRoleContext(e.target.value)}
-                placeholder="Ej. Senior Backend Developer en startup fintech"
+                placeholder={t.star.rolePlaceholder}
                 className="w-full text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
               />
             </div>
@@ -184,7 +186,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
               <div>
                 <label className="text-xs font-bold text-slate-700 uppercase tracking-wide flex items-center space-x-1.5 mb-1.5">
                   <Target className="w-3.5 h-3.5 text-rose-500" />
-                  <span>Inyectar palabras clave faltantes de la oferta:</span>
+                  <span>{t.star.injectLabel}</span>
                 </label>
                 <div className="flex flex-wrap gap-1.5">
                   {missingKeywords.slice(0, 8).map((kw, idx) => {
@@ -214,11 +216,11 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
               className="w-full flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-xl font-semibold text-xs transition-colors shadow-xs disabled:opacity-50"
             >
               {isRewriting ? (
-                <span>Analizando y optimizando...</span>
+                <span>{t.star.rewriting}</span>
               ) : (
                 <>
                   <Wand2 className="w-4 h-4" />
-                  <span>Generar versión STAR / XYZ</span>
+                  <span>{t.star.rewrite}</span>
                 </>
               )}
             </button>
@@ -232,7 +234,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-bold uppercase text-emerald-800 tracking-wide flex items-center space-x-1">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Viñeta Optimizada para ATS:</span>
+                      <span>{t.star.optimizedBullet}</span>
                     </span>
                     <button
                       onClick={() => copyToClipboard(rewriteResult.improved_star, setBulletCopied)}
@@ -241,12 +243,12 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                       {bulletCopied ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-emerald-600 font-semibold">Copiado</span>
+                          <span className="text-emerald-600 font-semibold">{t.star.copied}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Copiar</span>
+                          <span>{t.star.copy}</span>
                         </>
                       )}
                     </button>
@@ -259,27 +261,27 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                 {rewriteResult.formula_breakdown && (
                   <div className="space-y-2 bg-white p-3 rounded-xl border border-slate-200 text-xs">
                     <div className="font-bold text-slate-700 text-[11px] uppercase tracking-wide">
-                      Desglose de la Fórmula Google:
+                      {t.star.breakdownTitle}
                     </div>
                     <div className="grid grid-cols-1 gap-1.5 text-[11px]">
                       <div className="text-slate-600">
-                        <b className="text-slate-900">Verbo de acción:</b>{" "}
+                        <b className="text-slate-900">{t.star.verb}</b>{" "}
                         <span className="text-emerald-700 font-semibold">
                           {rewriteResult.formula_breakdown.action_verb}
                         </span>
                       </div>
                       <div className="text-slate-600">
-                        <b className="text-slate-900">Logro [X]:</b>{" "}
+                        <b className="text-slate-900">{t.star.achievement}</b>{" "}
                         {rewriteResult.formula_breakdown.accomplishment_x}
                       </div>
                       <div className="text-slate-600">
-                        <b className="text-slate-900">Métrica [Y]:</b>{" "}
+                        <b className="text-slate-900">{t.star.metric}</b>{" "}
                         <span className="text-sky-700 font-semibold">
                           {rewriteResult.formula_breakdown.measurement_y}
                         </span>
                       </div>
                       <div className="text-slate-600">
-                        <b className="text-slate-900">Método / Tech [Z]:</b>{" "}
+                        <b className="text-slate-900">{t.star.method}</b>{" "}
                         {rewriteResult.formula_breakdown.method_z}
                       </div>
                     </div>
@@ -297,7 +299,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
               <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
                 <Sparkles className="w-8 h-8 mb-2 opacity-50" />
                 <p className="text-xs font-medium">
-                  Selecciona o escribe una viñeta a la izquierda y pulsa el botón para generar una versión de impacto comprobada para ATS.
+                  {t.star.bulletEmpty}
                 </p>
               </div>
             )}
@@ -309,12 +311,12 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
           <div className="space-y-4">
             <div>
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-1.5">
-                Tu perfil actual (o borrador de presentación):
+                {t.star.summaryLabel}
               </label>
               <textarea
                 value={summaryInput}
                 onChange={(e) => setSummaryInput(e.target.value)}
-                placeholder="Escribe tu resumen actual o deja en blanco para generar uno desde cero..."
+                placeholder={t.star.summaryPlaceholder}
                 rows={5}
                 className="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
               />
@@ -326,11 +328,11 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
               className="w-full flex items-center justify-center space-x-2 bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 px-4 rounded-xl font-semibold text-xs transition-colors shadow-xs disabled:opacity-50"
             >
               {isGeneratingSummary ? (
-                <span>Creando perfil optimizado...</span>
+                <span>{t.star.generatingSummary}</span>
               ) : (
                 <>
                   <Wand2 className="w-4 h-4" />
-                  <span>Redactar Resumen 100% Adaptado a la Oferta</span>
+                  <span>{t.star.generateSummary}</span>
                 </>
               )}
             </button>
@@ -343,7 +345,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                   <div className="flex items-center justify-between mb-1.5">
                     <span className="text-xs font-bold uppercase text-emerald-800 tracking-wide flex items-center space-x-1">
                       <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                      <span>Resumen Profesional Recomendado:</span>
+                      <span>{t.star.optimizedSummary}</span>
                     </span>
                     <button
                       onClick={() => copyToClipboard(summaryResult.tailored_summary, setSummaryCopied)}
@@ -352,12 +354,12 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                       {summaryCopied ? (
                         <>
                           <Check className="w-3.5 h-3.5 text-emerald-600" />
-                          <span className="text-emerald-600 font-semibold">Copiado</span>
+                          <span className="text-emerald-600 font-semibold">{t.star.copied}</span>
                         </>
                       ) : (
                         <>
                           <Copy className="w-3.5 h-3.5" />
-                          <span>Copiar</span>
+                          <span>{t.star.copy}</span>
                         </>
                       )}
                     </button>
@@ -370,7 +372,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                 {summaryResult.keywords_included && (
                   <div className="bg-white p-3 rounded-xl border border-slate-200 text-xs">
                     <div className="font-bold text-slate-700 text-[11px] mb-1">
-                      Keywords de la oferta incluidas:
+                      {t.star.keywordsIncluded}
                     </div>
                     <div className="flex flex-wrap gap-1">
                       {summaryResult.keywords_included.map((k: string, i: number) => (
@@ -386,7 +388,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
               <div className="h-full flex flex-col items-center justify-center text-center p-6 text-slate-400">
                 <Sparkles className="w-8 h-8 mb-2 opacity-50" />
                 <p className="text-xs font-medium">
-                  Genera un extracto profesional alineado a la oferta con el vocabulario exacto que buscan los reclutadores.
+                  {t.star.summaryEmpty}
                 </p>
               </div>
             )}

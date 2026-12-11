@@ -6,8 +6,10 @@ import { AuditView } from "@/components/AuditView";
 import { BuilderView } from "@/components/BuilderView";
 import { SettingsView } from "@/components/SettingsView";
 import { api } from "@/lib/api";
+import { I18nProvider, useI18n } from "@/lib/i18n/I18nProvider";
 
-export default function Home() {
+function Shell() {
+  const { t } = useI18n();
   const [activeTab, setActiveTab] = useState<"audit" | "builder" | "settings">("audit");
   const [geminiConfigured, setGeminiConfigured] = useState(false);
 
@@ -50,8 +52,16 @@ export default function Home() {
       </main>
 
       <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
-        <p>ATS Resume Suite — Transparent, heuristic resume readability analyzer and optimizer</p>
+        <p>{t.page.footer}</p>
       </footer>
     </div>
+  );
+}
+
+export default function Home() {
+  return (
+    <I18nProvider>
+      <Shell />
+    </I18nProvider>
   );
 }

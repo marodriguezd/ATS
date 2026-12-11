@@ -3,6 +3,7 @@ import { Bot, Send, Loader2, ShieldCheck } from "lucide-react";
 import { api, AuditResult } from "@/lib/api";
 import { getLoadedLocalModelId, hasWebGPU, onLocalLlmProgress } from "@/lib/localLlm/engine";
 import { getLocalModel } from "@/lib/localLlm/registry";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface AssistantViewProps {
   resumeText?: string;
@@ -16,13 +17,8 @@ interface Msg {
   engine?: string;
 }
 
-const SUGGESTIONS = [
-  "¿Qué 3 mejoras priorizo para superar el 80%?",
-  "¿Qué keywords de la oferta me faltan y dónde ponerlas?",
-  "Reescribe mi resumen en 3 líneas sin inventar datos",
-];
-
 export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", jobText = "", auditResult = null }) => {
+  const { t } = useI18n();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -51,7 +47,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
       });
       setMessages((m) => [...m, { role: "assistant", text: res.answer, engine: res.engine }]);
     } catch {
-      setMessages((m) => [...m, { role: "assistant", text: "Error al consultar el modelo local.", engine: "error" }]);
+      setMessages((m) => [...m, { role: "assistant", text: t.assistant.error, engine: "error" }]);
     } finally {
       setBusy(false);
       setProgress("");
@@ -64,22 +60,22 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
         <div>
           <h3 className="text-base font-bold text-slate-900 flex items-center space-x-2">
             <Bot className="w-5 h-5 text-emerald-600" />
-            <span>Asistente IA local</span>
+            <span>{t.assistant.title}</span>
           </h3>
           <p className="text-xs text-slate-500 mt-0.5">
             {getLocalModel(
               typeof window !== "undefined" ? localStorage.getItem("ats_local_model_id") : null
             ).name}{" "}
-            · en tu dispositivo · no inventa datos
-            {loadedId ? " · cargado" : ""}
-            {!webgpu && " · sin WebGPU (descarga el modelo o usa backend)"}
+            · {t.assistant.onDevice} · {t.assistant.noInvent}
+            {loadedId ? ` · ${t.assistant.loaded}` : ""}
+            {!webgpu && ` · ${t.assistant.noWebgpu}`}
             {progress && ` · ${progress}`}
           </p>
         </div>
       </div>
 
       <div className="flex flex-wrap gap-1.5">
-        {SUGGESTIONS.map((s) => (
+        {t.assistant.suggestions.map((s) => (
           <button
             key={s}
             onClick={() => send(s)}
@@ -94,7 +90,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
       <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
         {messages.length === 0 && (
           <p className="text-xs text-slate-400 text-center py-6">
-            Pregunta lo que sea sobre tu CV y la oferta: mejoras, keywords, resumen, explicación del score.
+            {t.assistant.empty}
           </p>
         )}
         {messages.map((m, i) => (
@@ -106,14 +102,14 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
           >
             {m.text}
             {m.role === "assistant" && m.engine && (
-              <div className="text-[10px] text-slate-400 mt-1">motor: {m.engine}</div>
+              <div className="text-[10px] text-slate-400 mt-1">{t.assistant.engine} {m.engine}</div>
             )}
           </div>
         ))}
         {busy && (
           <div className="flex items-center space-x-2 text-xs text-slate-500">
             <Loader2 className="w-4 h-4 animate-spin" />
-            <span>Generando en tu dispositivo… (primera vez descarga ~1.1GB)</span>
+            <span>{t.assistant.generating}</span>
           </div>
         )}
       </div>
@@ -128,7 +124,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
         <input
           value={input}
           onChange={(e) => setInput(e.target.value)}
-          placeholder="Escribe tu pregunta…"
+          placeholder={t.assistant.placeholder}
           className="flex-1 text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
         />
         <button
@@ -143,8 +139,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
       <div className="flex items-start space-x-2 text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
         <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
         <span>
-          Privado: el modelo corre en tu navegador (WebGPU) o CPU. Sin API keys, sin envíos a servidores. Si el
-          dispositivo no puede, usa el fallback heuristic del backend.
+          {t.assistant.privacy}
         </span>
       </div>
     </div>

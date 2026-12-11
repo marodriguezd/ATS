@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { Eye, Copy, Check, Info, AlertTriangle, CheckCircle2 } from "lucide-react";
+import { useI18n } from "@/lib/i18n/I18nProvider";
 
 interface RawAtsViewProps {
   rawText: string;
@@ -14,6 +15,7 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
   isMultiColumn,
   hasTables,
 }) => {
+  const { t } = useI18n();
   const [activeMode, setActiveMode] = useState<"naive" | "untangled">("naive");
   const [copied, setCopied] = useState(false);
 
@@ -32,15 +34,15 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start space-x-3">
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
           <div className="text-xs text-amber-900 leading-relaxed">
-            <span className="font-bold">¡Atención con el orden de lectura de tu CV!</span>
+            <span className="font-bold">{t.raw.warningTitle}</span>
             {isMultiColumn && (
               <p className="mt-0.5">
-                • <b>Diseño a dos columnas detectado:</b> Los parsers ATS como Taleo o Workday no entienden columnas y leen horizontalmente de borde a borde, mezclando frases de la columna izquierda con la derecha.
+                • <b>{t.raw.multiColumnBold}</b>{t.raw.multiColumnRest}
               </p>
             )}
             {hasTables && (
               <p className="mt-0.5">
-                • <b>Tablas detectadas:</b> Muchos lectores automáticos omiten el contenido de tablas o lo interpretan fuera de contexto.
+                • <b>{t.raw.tablesBold}</b>{t.raw.tablesRest}
               </p>
             )}
           </div>
@@ -59,7 +61,7 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
-            <span>1. Lo que lee un ATS roto (Entrelazado)</span>
+            <span>{t.raw.modeNaive}</span>
           </button>
 
           <button
@@ -71,7 +73,7 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
             }`}
           >
             <CheckCircle2 className="w-3.5 h-3.5" />
-            <span>2. Lectura Humana Reconstruida</span>
+            <span>{t.raw.modeUntangled}</span>
           </button>
         </div>
       )}
@@ -82,8 +84,8 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
             <Eye className="w-4 h-4 text-emerald-400" />
             <span className="text-xs font-mono font-semibold tracking-wide uppercase">
               {activeMode === "naive"
-                ? 'Flujo ingenuo ATS (Horizontal de izquierda a derecha)'
-                : 'Flujo espacial ordenado por columnas'}
+                ? t.raw.flowNaive
+                : t.raw.flowUntangled}
             </span>
           </div>
 
@@ -94,25 +96,25 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
             {copied ? (
               <>
                 <Check className="w-3.5 h-3.5 text-emerald-400" />
-                <span className="text-emerald-400">Copiado</span>
+                <span className="text-emerald-400">{t.raw.copied}</span>
               </>
             ) : (
               <>
                 <Copy className="w-3.5 h-3.5 text-slate-400" />
-                <span>Copiar texto</span>
+                <span>{t.raw.copy}</span>
               </>
             )}
           </button>
         </div>
 
         <div className="p-4 bg-slate-950 font-mono text-xs text-slate-300 overflow-x-auto max-h-[500px] leading-relaxed whitespace-pre-wrap select-all">
-          {currentDisplay || "// No hay texto extraído aún. Sube un CV o genera uno nuevo."}
+          {currentDisplay || t.raw.empty}
         </div>
 
         <div className="p-3 bg-slate-50 border-t border-slate-200 text-xs text-slate-600 flex items-center space-x-2">
           <Info className="w-4 h-4 text-sky-600 shrink-0" />
           <span>
-            <b>Recomendación de oro para ATS:</b> Nunca envíes un CV a 2 columnas a través de portales de grandes empresas. Usa siempre nuestro generador en <b>1 columna continua</b>.
+            <b>{t.raw.goldenBold}</b>{t.raw.goldenRest1}<b>{t.raw.goldenBold2}</b>{t.raw.goldenRest2}
           </span>
         </div>
       </div>
