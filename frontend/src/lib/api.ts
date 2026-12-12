@@ -1,9 +1,11 @@
 import {
+  getStandaloneProfiles,
   STANDALONE_PROFILES,
   standaloneAudit,
   standaloneAutoFix,
   StandaloneResume
 } from "./standaloneEngine";
+import { LOCALES, type Locale } from "./i18n/dictionaries";
 
 const getApiBase = () => {
   if (typeof window !== "undefined") {
@@ -95,6 +97,12 @@ export function setLocalLlmConfig(enabled: boolean, modelId: string) {
   localStorage.setItem(LOCAL_ENABLED_KEY, enabled ? "1" : "0");
   localStorage.setItem(LOCAL_MODEL_KEY, modelId);
 }
+export function currentLocale(): Locale {
+  if (typeof window === "undefined") return "es";
+  const saved = window.localStorage.getItem("ats_locale");
+  return saved && (LOCALES as readonly string[]).includes(saved) ? (saved as Locale) : "es";
+}
+
 function getLocalResumes(): StandaloneResume[] {
   if (typeof window === "undefined") return STANDALONE_PROFILES;
   try {
@@ -106,7 +114,7 @@ function getLocalResumes(): StandaloneResume[] {
   } catch {
     // corrupt storage -> fall back to demo fixtures, do not throw
   }
-  return STANDALONE_PROFILES;
+  return getStandaloneProfiles(currentLocale());
 }
 
 function saveLocalResumes(resumes: StandaloneResume[]) {
@@ -328,7 +336,7 @@ export const api = {
     return [];
   },
 
-  async runAudit(payload: { resume_id: number; job_id?: number; job_text?: string }): Promise<{ result: AuditResult; raw_ats_view: string; untangled_view?: string; engine?: string }> {
+  async runAudit(payload: { resume_id: number; job_id?: number; job_text?: string; locale?: Locale }): Promise<{ result: AuditResult; raw_ats_view: string; untangled_view?: string; engine?: string }> {
     const apiBase = getApiBase();
     try {
       const controller = new AbortController();
@@ -352,10 +360,10 @@ export const api = {
     if (!found) {
       throw new Error(`Resume ${payload.resume_id} not found locally and backend is unavailable.`);
     }
-    return { ...standaloneAudit(found, payload.job_text || ""), engine: "standalone" as const } as unknown as { result: AuditResult; raw_ats_view: string; untangled_view?: string; engine?: string };
+    return { ...standaloneAudit(found, payload.job_text || "", payload.locale ?? currentLocale()), engine: "standalone" as const } as unknown as { result: AuditResult; raw_ats_view: string; untangled_view?: string; engine?: string };
   },
 
-  async autoFix(resume_id: number, job_text?: string): Promise<{ new_resume_id: number; perfected_score: AuditResult; raw_ats_view: string; untangled_view: string; warnings?: string[] }> {
+  async autoFix(resume_id: number, job_text?: string, locale?: Locale): Promise<{ new_resume_id: number; perfected_score: AuditResult; raw_ats_view: string; untangled_view: string; warnings?: string[] }> {
     const apiBase = getApiBase();
     try {
       const controller = new AbortController();
@@ -364,7 +372,7 @@ export const api = {
       const res = await fetch(`${apiBase}/audit/auto-fix`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ resume_id, job_text }),
+        body: JSON.stringify({ resume_id, job_text, locale: locale ?? currentLocale() }),
         signal: controller.signal
       });
       clearTimeout(timeoutId);
@@ -378,10 +386,10 @@ export const api = {
     if (!found) {
       throw new Error(`Resume ${resume_id} not found locally and backend is unavailable.`);
     }
-    return standaloneAutoFix(found, job_text || "") as unknown as { new_resume_id: number; perfected_score: AuditResult; raw_ats_view: string; untangled_view: string; warnings?: string[] };
+    return standaloneAutoFix(found, job_text || "", locale ?? currentLocale()) as unknown as { new_resume_id: number; perfected_score: AuditResult; raw_ats_view: string; untangled_view: string; warnings?: string[] };
   },
 
-  async rewriteBullet(bullet: string, role_context?: string, target_keywords?: string[], provider?: string) {
+  async rewriteBullet(bullet: string, role_context?: string, target_keywords?: string[], provider?: string, locale?: Locale) {
     // 1) On-device local LLM (WebGPU) when enabled or explicitly requested.
     if (provider === "local" || (isLocalLlmEnabled() && provider !== "gemini")) {
       try {
@@ -390,7 +398,7 @@ export const api = {
           import("./localLlm/engine"),
         ]);
         const local = await localRewriteBullet(
-          buildBulletPrompt(bullet, role_context, target_keywords),
+          buildBulletPrompt(bullet, role_context, target_keywords, locale ?? currentLocale()),
           bullet,
           target_keywords,
           getLocalModelId()
@@ -410,7 +418,7 @@ export const api = {
       const res = await fetch(`${apiBase}/audit/rewrite-bullet`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ bullet, role_context, target_keywords }),
+        body: JSON.stringify({ bullet, role_context, target_keywords, locale: locale ?? currentLocale() }),
         signal: controller.signal
       });
       clearTimeout(timeoutId);
@@ -433,7 +441,7 @@ export const api = {
     };
   },
 
-  async optimizeSummary(current_summary: string, job_text: string, key_skills?: string[], provider?: string) {
+  async optimizeSummary(current_summary: string, job_text: string, key_skills?: string[], provider?: string, locale?: Locale) {
     if (provider === "local" || (isLocalLlmEnabled() && provider !== "gemini")) {
       try {
         const [{ buildSummaryPrompt }, { localOptimizeSummary }] = await Promise.all([
@@ -441,7 +449,7 @@ export const api = {
           import("./localLlm/engine"),
         ]);
         const local = await localOptimizeSummary(
-          buildSummaryPrompt(current_summary, job_text, key_skills),
+          buildSummaryPrompt(current_summary, job_text, key_skills, locale ?? currentLocale()),
           current_summary,
           key_skills,
           getLocalModelId()
@@ -456,7 +464,7 @@ export const api = {
       const res = await fetch(`${apiBase}/audit/optimize-summary`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ current_summary, job_text, key_skills })
+        body: JSON.stringify({ current_summary, job_text, key_skills, locale: locale ?? currentLocale() })
       });
       if (res.ok) return res.json();
     } catch {}
@@ -469,7 +477,7 @@ export const api = {
     };
   },
 
-  async askAssistant(question: string, context: { resumeText?: string; jobText?: string; auditSummary?: string; provider?: string }) {
+  async askAssistant(question: string, context: { resumeText?: string; jobText?: string; auditSummary?: string; provider?: string; locale?: Locale }) {
     if ((context.provider ?? (isLocalLlmEnabled() ? "local" : "heuristic")) === "local") {
       try {
         const [{ buildAssistantPrompt }, { localChat }] = await Promise.all([
@@ -480,7 +488,8 @@ export const api = {
           question,
           context.resumeText ?? "",
           context.jobText ?? "",
-          context.auditSummary ?? ""
+          context.auditSummary ?? "",
+          context.locale ?? currentLocale()
         );
         const res = await localChat(prompt, getLocalModelId());
         return { answer: res.text, engine: res.engine, fallback: res.fallback, model: getLocalModelId() };

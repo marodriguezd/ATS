@@ -5,6 +5,9 @@
  * coverage and score categories for identical inputs.
  */
 
+import { engineMessages, localizeIssue, render } from "./i18n/engineMessages";
+import type { Locale } from "./i18n/dictionaries";
+
 export type SectionKey =
   | "experience" | "projects" | "education" | "skills"
   | "summary" | "certifications" | "languages";
@@ -252,18 +255,20 @@ export interface AuditResult {
   priority_recommendations: Recommendation[];
 }
 
-export function auditResume(parsed: ParsedResume, jobText = ""): AuditResult {
+export function auditResume(parsed: ParsedResume, jobText = "", locale: Locale = "es"): AuditResult {
+  const msgs = engineMessages(locale);
+  const issues = parsed.formatting_issues.map((i) => localizeIssue(i, locale));
   const sections = parsed.sections ?? {};
   const contact = parsed.contact_info;
   // parseability
   let pScore = 100;
   const penalties: string[] = [];
   const missing = ["experience", "education", "skills"].filter((s) => !(s in sections));
-  if (missing.length) { pScore -= missing.length * 15; penalties.push(`Missing key sections: ${missing.join(", ")}`); }
-  if (parsed.is_multi_column) { pScore -= 25; penalties.push("Multi-column layout: may disrupt reading order in some parsers."); }
-  if (parsed.has_tables) { pScore -= 15; penalties.push("Tables detected: may lose cell association."); }
-  if (!contact.email) { pScore -= 30; penalties.push("Email missing or not machine-readable (-30)."); }
-  if (!contact.phone) { pScore -= 10; penalties.push("Phone missing (-10)."); }
+  if (missing.length) { pScore -= missing.length * 15; penalties.push(render(msgs.parse.missing_sections, { sections: missing.join(", "), points: missing.length * 15 })); }
+  if (parsed.is_multi_column) { pScore -= 25; penalties.push(msgs.parse.multi_column); }
+  if (parsed.has_tables) { pScore -= 15; penalties.push(msgs.parse.tables); }
+  if (!contact.email) { pScore -= 30; penalties.push(msgs.parse.email_missing); }
+  if (!contact.phone) { pScore -= 10; penalties.push(msgs.parse.phone_missing); }
   pScore = Math.max(0, Math.min(100, pScore));
 
   // evidence / impact
@@ -290,9 +295,10 @@ export function auditResume(parsed: ParsedResume, jobText = ""): AuditResult {
   // format
   const words = parsed.raw_text.split(/\s+/).filter(Boolean).length;
   let fScore = 100;
-  if (words < 250) fScore -= 20;
-  else if (words > 1200) fScore -= 15;
-  if (parsed.total_pages > 2) fScore -= (parsed.total_pages - 2) * 15;
+  const factors = [`word_count=${words}`, `pages=${parsed.total_pages}`];
+  if (words < 250) { fScore -= 20; factors.push(msgs.format.short); }
+  else if (words > 1200) { fScore -= 15; factors.push(msgs.format.dense); }
+  if (parsed.total_pages > 2) { const over = (parsed.total_pages - 2) * 15; fScore -= over; factors.push(render(msgs.format.pages_over, { points: over })); }
   fScore = Math.max(0, Math.min(100, fScore));
 
   // keywords
@@ -325,28 +331,31 @@ export function auditResume(parsed: ParsedResume, jobText = ""): AuditResult {
     ? Math.round(kwScore * 0.4 + impact * 0.25 + pScore * 0.2 + fScore * 0.15)
     : Math.round(impact * 0.4 + pScore * 0.35 + fScore * 0.25);
 
+  const rec = msgs.recommendations;
   const recs: Recommendation[] = [];
-  for (const issue of parsed.formatting_issues) {
-    if (issue.severity === "high") recs.push({ category: "Estructura y parseabilidad", priority: "Alta", action: issue.message });
+  for (const issue of issues) {
+    if (issue.severity === "high") recs.push({ category: rec.structure_category, priority: rec.priority_high, action: issue.message });
   }
   if (signals.length >= 4 && coverage < 35) {
-    recs.push({ category: "Alineación con la oferta", priority: "Crítica", action: `Baja cobertura de requisitos (${coverage}%). Incorpora evidencia real solo donde exista: ${missingKw.slice(0, 6).join(", ")}. No inventes experiencia.` });
+    recs.push({ category: rec.low_coverage_category, priority: rec.priority_critical, action: render(rec.low_coverage_action, { coverage, missing: missingKw.slice(0, 6).join(", ") }) });
   } else if (missingKw.length) {
-    recs.push({ category: "Palabras clave", priority: "Alta", action: `Incorpora estas keywords solo donde tengas experiencia real: ${missingKw.slice(0, 6).join(", ")}.` });
+    recs.push({ category: rec.keywords_category, priority: rec.priority_high, action: render(rec.keywords_action, { missing: missingKw.slice(0, 6).join(", ") }) });
   }
-  if (metrics < 3) recs.push({ category: "Evidencia de impacto", priority: "Media", action: "Añade resultados medibles donde existan. No inventes métricas." });
-  if (weak.length) recs.push({ category: "Verbos de acción", priority: "Media", action: "Inicia cada viñeta con un verbo de acción concreto." });
+  if (metrics < 3) recs.push({ category: rec.impact_category, priority: rec.priority_medium, action: rec.impact_action });
+  if (weak.length) recs.push({ category: rec.verbs_category, priority: rec.priority_medium, action: rec.verbs_action });
 
   return {
     overall_score: Math.max(0, Math.min(100, overall)),
     breakdown: { parseability: pScore, keyword_match: kwScore, impact, format: fScore },
     weights,
-    methodology_note: "Heuristic audit score (0-100 per category). Not a prediction of acceptance by any proprietary ATS product.",
-    parse_details: { detected_sections: Object.keys(sections), missing_sections: missing, contact_found: contact, penalties, explanation: "Structural risks only; real parsers vary.", limitations: ["Heuristic; vendors differ."] },
-    keyword_details: { total_extracted_keywords: signals.length, matched_keywords: matched, missing_keywords: missingKw, in_experience: inExp, in_skills_only: inSkills, coverage_pct: coverage, keywords: details },
-    impact_details: { total_metrics_found: metrics, action_verbs_count: verbs, weak_bullets_examples: weak.slice(0, 3) },
-    format_details: { word_count: words, pages: parsed.total_pages, ideal_word_count_range: "350 - 900 palabras" },
-    formatting_issues: parsed.formatting_issues,
+    methodology_note: msgs.methodology_note,
+    parse_details: { detected_sections: Object.keys(sections), missing_sections: missing, contact_found: contact, penalties, explanation: msgs.parse.explanation, limitations: [msgs.parse.limitations], raw_observations: { is_multi_column: parsed.is_multi_column, has_tables: parsed.has_tables } },
+    keyword_details: signals.length
+      ? { total_extracted_keywords: signals.length, matched_keywords: matched, missing_keywords: missingKw, in_experience: inExp, in_skills_only: inSkills, coverage_pct: coverage, keywords: details, explanation: msgs.keywords.explanation, limitations: [msgs.keywords.limitations] }
+      : { matched_keywords: [], missing_keywords: [], in_experience: [], in_skills_only: [], coverage_pct: 0, note: msgs.keywords.note_no_job, keywords: [] },
+    impact_details: { total_metrics_found: metrics, action_verbs_count: verbs, weak_bullets_examples: weak.slice(0, 3), explanation: msgs.impact.explanation, limitations: [msgs.impact.limitations] },
+    format_details: { word_count: words, pages: parsed.total_pages, ideal_word_count_range: msgs.format.ideal_range, explanation: msgs.format.explanation, limitations: [msgs.format.limitations], contributing_factors: factors },
+    formatting_issues: issues,
     priority_recommendations: recs.slice(0, 5),
   };
 }

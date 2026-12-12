@@ -10,6 +10,9 @@ import {
   type AuditResult,
   type ParsedResume,
 } from "./domain";
+import { demoContent, type DemoProfile } from "./i18n/demo";
+import { engineMessages, render } from "./i18n/engineMessages";
+import type { Locale } from "./i18n/dictionaries";
 
 export interface StandaloneResume {
   id: number;
@@ -27,90 +30,58 @@ export interface StandaloneResume {
  * Synthetic DEMO fixtures only. Clearly fake names/addresses reserved for
  * examples; the app must label these as samples in the UI.
  */
-export const STANDALONE_PROFILES: StandaloneResume[] = [
-  {
-    id: 11,
-    title: "[DEMO] Backend Junior (synthetic sample)",
+function buildProfile(p: DemoProfile, id: number): StandaloneResume {
+  const raw_text = [
+    p.name,
+    p.contactLine,
+    "",
+    "PROFESSIONAL SUMMARY",
+    p.summary,
+    "",
+    "WORK EXPERIENCE",
+    p.experience,
+    "",
+    "EDUCATION",
+    p.education,
+    "",
+    "TECHNICAL SKILLS",
+    p.skills,
+  ].join("\n");
+  const email = p.contactLine.split("|")[0].trim();
+  const phone = p.contactLine.split("|")[1]?.trim() ?? null;
+  return {
+    id,
+    title: p.title,
     file_type: "txt",
     created_at: "2026-01-01T00:00:00.000Z",
     origin: "demo",
-    raw_text: [
-      "Alex Demo",
-      "alex.demo@example.com | +34 600 000 001",
-      "",
-      "PROFESSIONAL SUMMARY",
-      "Junior backend developer (synthetic demo profile) with Java, Spring Boot and SQL training.",
-      "",
-      "WORK EXPERIENCE",
-      "Backend intern | DemoLabs (2023)",
-      "* Built REST endpoints with Spring Boot and PostgreSQL.",
-      "",
-      "EDUCATION",
-      "Higher Technician in Multiplatform Application Development (demo)",
-      "",
-      "TECHNICAL SKILLS",
-      "Java, Spring Boot, PostgreSQL, Git, Docker",
-    ].join("\n"),
+    raw_text,
     parsed: {
       raw_text: "",
       raw_ats_view: "",
       total_pages: 1,
       is_multi_column: false,
       has_tables: false,
-      contact_info: { email: "alex.demo@example.com", phone: "+34 600 000 001", linkedin: null, github: null },
+      contact_info: { email, phone, linkedin: null, github: null },
       sections: {
-        summary: "Junior backend developer (synthetic demo profile) with Java, Spring Boot and SQL training.",
-        experience: "Backend intern | DemoLabs (2023)\n* Built REST endpoints with Spring Boot and PostgreSQL.",
-        education: "Higher Technician in Multiplatform Application Development (demo)",
-        skills: "Java, Spring Boot, PostgreSQL, Git, Docker",
+        summary: p.summary,
+        experience: p.experience,
+        education: p.education,
+        skills: p.skills,
       },
       formatting_issues: [],
-      full_name: "Alex Demo",
-      summary: "Junior backend developer (synthetic demo profile).",
+      full_name: p.name,
+      summary: p.summaryLine,
     },
-  },
-  {
-    id: 12,
-    title: "[DEMO] Retail associate (synthetic sample)",
-    file_type: "txt",
-    created_at: "2026-01-01T00:00:00.000Z",
-    origin: "demo",
-    raw_text: [
-      "Sam Demo",
-      "sam.demo@example.com | +34 600 000 002",
-      "",
-      "PROFESSIONAL SUMMARY",
-      "Retail associate (synthetic demo profile) focused on customer service and restocking.",
-      "",
-      "WORK EXPERIENCE",
-      "Store associate | DemoMart (2022 - 2023)",
-      "* Served customers at the counter and kept shelves stocked.",
-      "",
-      "EDUCATION",
-      "Secondary education (demo)",
-      "",
-      "TECHNICAL SKILLS",
-      "Customer service, restocking, cash register",
-    ].join("\n"),
-    parsed: {
-      raw_text: "",
-      raw_ats_view: "",
-      total_pages: 1,
-      is_multi_column: false,
-      has_tables: false,
-      contact_info: { email: "sam.demo@example.com", phone: "+34 600 000 002", linkedin: null, github: null },
-      sections: {
-        summary: "Retail associate (synthetic demo profile).",
-        experience: "Store associate | DemoMart (2022 - 2023)\n* Served customers at the counter.",
-        education: "Secondary education (demo)",
-        skills: "Customer service, restocking, cash register",
-      },
-      formatting_issues: [],
-      full_name: "Sam Demo",
-      summary: "Retail associate (synthetic demo profile).",
-    },
-  },
-];
+  };
+}
+
+export function getStandaloneProfiles(locale: Locale): StandaloneResume[] {
+  return demoContent[locale].profiles.map((p, i) => buildProfile(p, 11 + i));
+}
+
+/** Legacy default export (English), kept for existing imports. */
+export const STANDALONE_PROFILES: StandaloneResume[] = getStandaloneProfiles("en");
 
 export function toParsedResume(rawText: string): ParsedResume {
   const sections = extractSections(rawText);
@@ -126,7 +97,7 @@ export function toParsedResume(rawText: string): ParsedResume {
   };
 }
 
-export function standaloneAudit(resume: StandaloneResume, jobText: string): {
+export function standaloneAudit(resume: StandaloneResume, jobText: string, locale: Locale = "es"): {
   result: AuditResult;
   raw_ats_view: string;
   untangled_view: string;
@@ -136,13 +107,14 @@ export function standaloneAudit(resume: StandaloneResume, jobText: string): {
   if (!parsed || !parsed.raw_text) {
     parsed = toParsedResume(resume.raw_text);
   }
-  const result = auditResume(parsed, jobText ?? "");
+  const result = auditResume(parsed, jobText ?? "", locale);
   return { result, raw_ats_view: parsed.raw_ats_view, untangled_view: parsed.raw_text, engine: "standalone" };
 }
 
 export function standaloneAutoFix(
   resume: StandaloneResume,
-  jobText: string
+  jobText: string,
+  locale: Locale = "en"
 ): {
   new_resume_id: number;
   perfected_score: AuditResult;
@@ -151,17 +123,18 @@ export function standaloneAutoFix(
   warnings: string[];
   perfectedResume: StandaloneResume;
 } {
+  const msgs = engineMessages(locale).autofix;
   const warnings: string[] = [];
   let parsed = resume.parsed as ParsedResume;
   if (!parsed || !parsed.raw_text) parsed = toParsedResume(resume.raw_text);
 
   const contact = parsed.contact_info ?? { email: null, phone: null, linkedin: null, github: null };
-  if (!contact.email) warnings.push("Missing data: email address could not be recovered from the source document.");
-  if (!contact.phone) warnings.push("Missing data: phone number could not be recovered from the source document.");
+  if (!contact.email) warnings.push(render(msgs.missing_data, { label: msgs.label_email }));
+  if (!contact.phone) warnings.push(render(msgs.missing_data, { label: msgs.label_phone }));
 
   const sections = parsed.sections ?? {};
   const lines = parsed.raw_text.split("\n").map((l) => l.trim()).filter(Boolean);
-  let fullName = "Candidate Name Not Found In Source";
+  let fullName = msgs.name_not_found;
   for (const line of lines.slice(0, 4)) {
     if (/(@|http|\+?\d{6,})/i.test(line)) continue;
     if (line.split(/\s+/).length >= 2 && line.length < 45) { fullName = line; break; }
@@ -189,7 +162,8 @@ export function standaloneAutoFix(
   fixedParsed.contact_info = contact;
   const audit = auditResume(
     { ...fixedParsed, raw_text: clean, raw_ats_view: clean },
-    jobText ?? ""
+    jobText ?? "",
+    locale
   );
   const perfectedResume: StandaloneResume = {
     id: Date.now() % 1000000,

@@ -55,6 +55,7 @@ class ATSParser:
                             {
                                 "type": "table_detected",
                                 "severity": "high",
+                                "source": "pdf",
                                 "message": f"Página {page_idx + 1}: Se detectaron tablas de datos. Muchos ATS fallan al asociar el texto de las celdas en el orden correcto.",
                                 "page": page_idx + 1,
                             }
@@ -93,6 +94,7 @@ class ATSParser:
                         "type": "parser_error",
                         "severity": "high",
                         "message": f"No se pudo extraer texto del PDF: {type(e2).__name__}",
+                        "params": {"detail": type(e2).__name__},
                     }
                 )
                 return {
@@ -116,6 +118,7 @@ class ATSParser:
                     "type": "parser_warning",
                     "severity": "medium",
                     "message": f"Lectura asistida por fallback: {str(e)[:200]}",
+                    "params": {"detail": str(e)[:200]},
                 }
             )
 
@@ -131,6 +134,7 @@ class ATSParser:
                     "severity": "medium",
                     "message": f"Tu CV tiene {total_pages} páginas. Se recomienda mantenerlo en 1 o máximo 2 páginas para candidatos senior.",
                     "page": total_pages,
+                    "params": {"pages": total_pages},
                 }
             )
 
@@ -181,6 +185,7 @@ class ATSParser:
                 {
                     "type": "table_detected",
                     "severity": "medium",
+                    "source": "docx",
                     "message": "El documento contiene tablas de Word. Aunque DOCX es legible por ATS, las tablas complejas pueden perder jerarquía.",
                 }
             )

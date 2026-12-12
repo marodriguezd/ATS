@@ -18,12 +18,16 @@ router = APIRouter(prefix="/audit", tags=["Audit"])
 class AutoFixRequest(BaseModel):
     resume_id: int
     job_text: str | None = Field(default="", max_length=20000)
+    # Legacy default: auto-fix warnings were English-only before i18n;
+    # the UI sends its locale explicitly.
+    locale: str | None = Field(default="en", max_length=10)
 
 
 class AuditRequest(BaseModel):
     resume_id: int
     job_id: int | None = None
     job_text: str | None = Field(default=None, max_length=20000)
+    locale: str | None = Field(default="es", max_length=10)
 
 
 class BulletRewriteRequest(BaseModel):
@@ -31,6 +35,7 @@ class BulletRewriteRequest(BaseModel):
     role_context: str | None = Field(default="Experiencia laboral", max_length=500)
     target_keywords: list[str] | None = Field(default_factory=list, max_length=20)
     provider: str | None = "gemini"
+    locale: str | None = Field(default="es", max_length=10)
 
 
 class SummaryOptimizeRequest(BaseModel):
@@ -38,6 +43,7 @@ class SummaryOptimizeRequest(BaseModel):
     job_text: str = Field(min_length=1, max_length=20000)
     key_skills: list[str] | None = Field(default_factory=list, max_length=30)
     provider: str | None = "gemini"
+    locale: str | None = Field(default="es", max_length=10)
 
 
 class AssistantRequest(BaseModel):
@@ -46,6 +52,7 @@ class AssistantRequest(BaseModel):
     job_text: str | None = Field(default="", max_length=20000)
     audit_summary: str | None = Field(default="", max_length=3000)
     provider: str | None = "local_hf"
+    locale: str | None = Field(default="es", max_length=10)
 
 
 def _load_parsed(resume) -> dict:
@@ -82,7 +89,9 @@ def run_audit(payload: AuditRequest, db: Session = Depends(get_db)):
     resume_parsed = _load_parsed(resume)
 
     # Run multidimensional scoring
-    score_result = ATSScorer.score_all(resume_parsed, job_text)
+    score_result = ATSScorer.score_all(
+        resume_parsed, job_text, locale=payload.locale or "es"
+    )
 
     # Save analysis in database
     db_analysis = Analysis(
@@ -117,6 +126,7 @@ async def rewrite_bullet(payload: BulletRewriteRequest):
             role_context=payload.role_context,
             target_keywords=payload.target_keywords,
             provider=payload.provider or "gemini",
+            locale=payload.locale or "es",
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
@@ -131,6 +141,7 @@ async def optimize_summary(payload: SummaryOptimizeRequest):
             job_description=payload.job_text,
             key_skills=payload.key_skills,
             provider=payload.provider or "gemini",
+            locale=payload.locale or "es",
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
@@ -146,6 +157,7 @@ async def assistant(payload: AssistantRequest):
             job_text=payload.job_text or "",
             audit_summary=payload.audit_summary or "",
             provider=payload.provider or "local_hf",
+            locale=payload.locale or "es",
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
@@ -162,7 +174,9 @@ async def auto_fix_resume(payload: AutoFixRequest, db: Session = Depends(get_db)
 
     # Run auto fixer
     fix_result = await ATSAutoFixer.auto_fix_resume(
-        parsed, (payload.job_text or "")[: settings.MAX_JOB_TEXT_CHARS]
+        parsed,
+        (payload.job_text or "")[: settings.MAX_JOB_TEXT_CHARS],
+        locale=payload.locale or "en",
     )
     clean_data = fix_result["ats_clean_data"]
     perfected_score = fix_result["perfected_score"]

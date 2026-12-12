@@ -3,6 +3,7 @@ import { User, Plus, Trash2, Download, Sparkles, FileCheck } from "lucide-react"
 import { api } from "@/lib/api";
 import { downloadClientPdf, downloadClientDocx, downloadClientTxt } from "@/lib/clientExporter";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { demoContent } from "@/lib/i18n/demo";
 
 interface ExperienceItem {
   role: string;
@@ -20,60 +21,21 @@ interface EducationItem {
 }
 
 export const BuilderView: React.FC = () => {
-  const { t } = useI18n();
-  const [fullName, setFullName] = useState("Nombre de ejemplo");
+  const { t, locale } = useI18n();
+  const sample = demoContent[locale].builderSample;
+  const [fullName, setFullName] = useState(sample.fullName);
   const [email, setEmail] = useState("carlos.mendoza@email.com");
   const [phone, setPhone] = useState("+34 612 345 678");
-  const [location, setLocation] = useState("Madrid, España");
+  const [location, setLocation] = useState(sample.location);
   const [linkedin, setLinkedin] = useState("linkedin.com/in/carlosmendoza");
   const [github, setGithub] = useState("github.com/carlosmendoza");
   const [summary, setSummary] = useState(t.builder.sampleSummary);
 
-  const [skills, setSkills] = useState<string>([
-    "Python",
-    "FastAPI",
-    "PostgreSQL",
-    "Docker",
-    "AWS",
-    "CI/CD",
-    "Redis",
-    "Git",
-    "Microservicios",
-    "Scrum",
-  ].join(", "));
+  const [skills, setSkills] = useState<string>(sample.skills.join(", "));
 
-  const [experience, setExperience] = useState<ExperienceItem[]>([
-    {
-      role: "Lead Backend Developer",
-      company: "Tech Innovators SL",
-      dates: "2021 - Presente",
-      location: "Madrid",
-      bullets: [
-        "Lideré la migración de microservicios con FastAPI y PostgreSQL, reduciendo la latencia de respuesta en un 35%.",
-        "Automaticé pipelines de CI/CD en GitHub Actions procesando más de 50 despliegues semanales con 99.9% de uptime.",
-        "Implementé capas de caché distribuida en Redis optimizando la concurrencia a más de 10,000 req/s.",
-      ],
-    },
-    {
-      role: "Backend Developer",
-      company: "CloudSolutions",
-      dates: "2018 - 2021",
-      location: "Madrid",
-      bullets: [
-        "Desarrollé APIs RESTful en Python y gestioné despliegues en AWS (ECS, S3).",
-        "Diseñé modelos relacionales y reduje tiempos de consultas complejas en un 20%.",
-      ],
-    },
-  ]);
+  const [experience, setExperience] = useState<ExperienceItem[]>(sample.experience);
 
-  const [education, setEducation] = useState<EducationItem[]>([
-    {
-      degree: "Grado en Ingeniería Informática",
-      institution: "Universidad Politécnica de Madrid",
-      year: "2018",
-      notes: "Especialización en Sistemas Distribuidos y Arquitectura de Software.",
-    },
-  ]);
+  const [education, setEducation] = useState<EducationItem[]>(sample.education);
 
   const [isSaving, setIsSaving] = useState(false);
   const [createdId, setCreatedId] = useState<number | null>(null);

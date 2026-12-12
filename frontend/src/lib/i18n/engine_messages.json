@@ -1,0 +1,404 @@
+{
+ "de": {
+  "autofix": {
+   "label_education": "die Ausbildung",
+   "label_email": "die E-Mail-Adresse",
+   "label_experience": "die Berufserfahrung",
+   "label_phone": "die Telefonnummer",
+   "missing_data": "Fehlende Daten: {label} konnte aus dem Originaldokument nicht wiederhergestellt werden.",
+   "missing_summary": "Fehlende Daten: Das Berufsprofil ist zu kurz oder fehlt; es bleibt unverändert.",
+   "name_not_found": "Name des Kandidaten im Original nicht gefunden",
+   "consistency_field": "Konsistenzrisiko: {field} '{value}' wurde nicht wörtlich im Original gefunden.",
+   "consistency_exp": "Konsistenzrisiko: Erfahrungs-{key} '{value}' nicht im Original; wurde geleert.",
+   "consistency_metric": "Konsistenzrisiko: Kennzahl '{value}' im transformierten Punkt fehlt im Original.",
+   "role_experience": "Erfahrung (aus dem Original)",
+   "role_projects": "Projekte (aus dem Original)"
+  },
+  "format": {
+   "dense": "dicht (>1200 Wörter): -15",
+   "explanation": "Belohnt knappe Lebensläufe mit 1-2 Seiten und angemessener Dichte.",
+   "ideal_range": "350 - 900 Wörter",
+   "limitations": "Länge allein sagt nichts über Qualität oder Relevanz.",
+   "pages_over": "Seiten>2: -{points}",
+   "short": "kurz (<250 Wörter): -20"
+  },
+  "impact": {
+   "explanation": "Zählt Punkte, die mit Aktionsverben beginnen, und Zahlen mit Ergebnisbezug; bloße Zahlen allein zählen nicht als Erfolge.",
+   "limitations": "Lexikalische Heuristik; kann Wahrheitsgehalt oder Seniorität der Aussagen nicht beurteilen."
+  },
+  "issues": {
+   "contact_missing": "Keine als Klartext zugängliche E-Mail erkannt. Das ATS wird dein Profil verwerfen, wenn es dich nicht kontaktieren kann.",
+   "contact_warning": "Keine Telefonnummer als Klartext erkannt.",
+   "length_warning": "Dein Lebenslauf hat {pages} Seiten. Es wird empfohlen, ihn für Senior-Kandidaten auf 1 oder höchstens 2 Seiten zu halten.",
+   "multi_column_detected": "Seite {page}: Mögliches zweispaltiges Layout. ATS-Parser vermischen den Text oft inkohärent von links nach rechts.",
+   "parser_error": "Text konnte nicht aus dem PDF extrahiert werden: {detail}",
+   "parser_warning": "Fallback-gestütztes Lesen: {detail}",
+   "table_detected_docx": "Das Dokument enthält Word-Tabellen. Obwohl DOCX für ATS lesbar ist, können komplexe Tabellen ihre Hierarchie verlieren.",
+   "table_detected_pdf": "Seite {page}: Datentabellen erkannt. Viele ATS scheitern daran, den Zelltext in der richtigen Reihenfolge zuzuordnen."
+  },
+  "keywords": {
+   "explanation": "REQUIRED-Begriffe wiegen 1.0, PREFERRED 0.7, CONTEXTUAL 0.5; Nachweise in der Erfahrung überwiegen bloße Erwähnungen in den Fähigkeiten.",
+   "limitations": "Lexikalischer Alias-Abgleich, kein echtes semantisches Verständnis.",
+   "note_no_job": "Keine Stellenbeschreibung angegeben: Keyword-Abgleich wird nicht bewertet (neutral 0, über Gewichte aus der Gesamtnote ausgeschlossen)."
+  },
+  "methodology_note": "Heuristischer Audit-Score (0-100 pro Kategorie). Keine Vorhersage über die Annahme durch ein proprietäres ATS-Produkt. Siehe Erklärung und Einschränkungen pro Kategorie.",
+  "parse": {
+   "email_missing": "E-Mail fehlt oder ist nicht maschinenlesbar (-30).",
+   "explanation": "Bestraft strukturelle Risiken (fehlende Standardüberschriften, Spalten, Tabellen, fehlender Kontakt).",
+   "limitations": "Nur heuristische Prüfungen; echte ATS-Parser variieren je nach Anbieter und Konfiguration.",
+   "missing_sections": "Schlüsselabschnitte nicht als Standardüberschriften erkannt: {sections} (-{points})",
+   "multi_column": "Mehrspaltiges Layout erkannt (-25). Kann die Lesereihenfolge in einigen Parsern stören; nicht alle ATS scheitern daran.",
+   "phone_missing": "Telefon fehlt oder ist nicht maschinenlesbar (-10).",
+   "tables": "Tabellen erkannt (-15). Können in einigen Parsern die Zellzuordnung verlieren."
+  },
+  "recommendations": {
+   "impact_action": "Ergänze messbare Ergebnisse, wo sie in deiner Erfahrung existieren (%, Volumina, Zeiten). Erfinde keine Kennzahlen.",
+   "impact_category": "Wirkungsnachweise",
+   "keywords_action": "Ergänze diese Keywords aus der Anzeige nur dort, wo du echte Erfahrung hast: {missing}.",
+   "keywords_category": "Keywords",
+   "low_coverage_action": "Niedrige Abdeckung der Anforderungen ({coverage}%). Prüfe, ob die Anzeige zu deinem Profil passt; falls ja, ergänze echte Nachweise für: {missing}. Erfinde keine Erfahrung.",
+   "low_coverage_category": "Abgleich mit der Anzeige",
+   "priority_critical": "Kritisch",
+   "priority_high": "Hoch",
+   "priority_medium": "Mittel",
+   "structure_category": "Struktur und Parsebarkeit",
+   "verbs_action": "Beginne jeden Punkt mit einem konkreten Aktionsverb statt mit passiven Beschreibungen.",
+   "verbs_category": "Aktionsverben"
+  }
+ },
+ "en": {
+  "autofix": {
+   "label_education": "education",
+   "label_email": "email address",
+   "label_experience": "work experience",
+   "label_phone": "phone number",
+   "missing_data": "Missing data: {label} could not be recovered from the source document.",
+   "missing_summary": "Missing data: professional summary is too short or absent; left as-is.",
+   "name_not_found": "Candidate Name Not Found In Source",
+   "consistency_field": "Consistency risk: {field} '{value}' not found verbatim in source.",
+   "consistency_exp": "Consistency risk: experience {key} '{value}' not in source; cleared.",
+   "consistency_metric": "Consistency risk: metric '{value}' in transformed bullet absent from source.",
+   "role_experience": "Experience (from source)",
+   "role_projects": "Projects (from source)"
+  },
+  "format": {
+   "dense": "dense (>1200 words): -15",
+   "explanation": "Rewards concise 1-2 page resumes with reasonable density.",
+   "ideal_range": "350 - 900 words",
+   "limitations": "Length alone says nothing about quality or relevance.",
+   "pages_over": "pages>2: -{points}",
+   "short": "short (<250 words): -20"
+  },
+  "impact": {
+   "explanation": "Counts bullets starting with action verbs and numbers tied to an outcome cue; bare numbers alone do not count as achievements.",
+   "limitations": "Lexical heuristic; cannot judge truthfulness or seniority of claims."
+  },
+  "issues": {
+   "contact_missing": "No plain-text accessible email detected. The ATS will discard your profile if it cannot contact you.",
+   "contact_warning": "No phone number detected in plain text.",
+   "length_warning": "Your resume has {pages} pages. Keeping it to 1 or at most 2 pages is recommended for senior candidates.",
+   "multi_column_detected": "Page {page}: Possible two-column layout. ATS parsers often mix text left to right incoherently.",
+   "parser_error": "Could not extract text from the PDF: {detail}",
+   "parser_warning": "Fallback-assisted reading: {detail}",
+   "table_detected_docx": "The document contains Word tables. Although DOCX is ATS-readable, complex tables can lose hierarchy.",
+   "table_detected_pdf": "Page {page}: Data tables detected. Many ATS fail to associate cell text in the correct order."
+  },
+  "keywords": {
+   "explanation": "REQUIRED terms weigh 1.0, PREFERRED 0.7, CONTEXTUAL 0.5; experience evidence outranks skills-only mentions.",
+   "limitations": "Lexical alias matching, not true semantic understanding.",
+   "note_no_job": "No job description provided: keyword alignment not scored (neutral 0, excluded from overall via weights)."
+  },
+  "methodology_note": "Heuristic audit score (0-100 per category). Not a prediction of acceptance by any proprietary ATS product. See per-category explanation and limitations.",
+  "parse": {
+   "email_missing": "Email missing or not machine-readable (-30).",
+   "explanation": "Penalizes structural risks (missing standard headers, columns, tables, missing contact).",
+   "limitations": "Heuristic checks only; real ATS parsers vary by vendor and configuration.",
+   "missing_sections": "Key sections not detected as standard headers: {sections} (-{points})",
+   "multi_column": "Multi-column layout detected (-25). May disrupt reading order in some parsers; not all ATS fail on it.",
+   "phone_missing": "Phone missing or not machine-readable (-10).",
+   "tables": "Tables detected (-15). May lose cell association in some parsers."
+  },
+  "recommendations": {
+   "impact_action": "Add measurable results where they exist in your experience (%, volumes, times). Do not invent metrics.",
+   "impact_category": "Impact evidence",
+   "keywords_action": "Add these keywords from the posting only where you have real experience: {missing}.",
+   "keywords_category": "Keywords",
+   "low_coverage_action": "Low requirement coverage ({coverage}%). Check whether the posting fits your profile; if it does, add real evidence of: {missing}. Do not invent experience.",
+   "low_coverage_category": "Job alignment",
+   "priority_critical": "Critical",
+   "priority_high": "High",
+   "priority_medium": "Medium",
+   "structure_category": "Structure and parseability",
+   "verbs_action": "Start each bullet with a concrete action verb instead of passive descriptions.",
+   "verbs_category": "Action verbs"
+  }
+ },
+ "es": {
+  "autofix": {
+   "label_education": "la educación",
+   "label_email": "la dirección de correo electrónico",
+   "label_experience": "la experiencia laboral",
+   "label_phone": "el número de teléfono",
+   "missing_data": "Dato faltante: {label} no pudo recuperarse del documento original.",
+   "missing_summary": "Dato faltante: el extracto profesional es demasiado corto o está ausente; se deja como está.",
+   "name_not_found": "Nombre del candidato no encontrado en el original",
+   "consistency_field": "Riesgo de consistencia: {field} '{value}' no se encuentra literalmente en el original.",
+   "consistency_exp": "Riesgo de consistencia: {key} de experiencia '{value}' no está en el original; se ha limpiado.",
+   "consistency_metric": "Riesgo de consistencia: la métrica '{value}' en la viñeta transformada no está en el original.",
+   "role_experience": "Experiencia (del original)",
+   "role_projects": "Proyectos (del original)"
+  },
+  "format": {
+   "dense": "denso (>1200 palabras): -15",
+   "explanation": "Premia CV concisos de 1-2 páginas con densidad razonable.",
+   "ideal_range": "350 - 900 palabras",
+   "limitations": "La longitud por sí sola no dice nada sobre calidad o relevancia.",
+   "pages_over": "páginas>2: -{points}",
+   "short": "corto (<250 palabras): -20"
+  },
+  "impact": {
+   "explanation": "Cuenta viñetas que empiezan con verbos de acción y números ligados a una señal de resultado; los números sueltos no cuentan como logros.",
+   "limitations": "Heurística léxica; no puede juzgar la veracidad ni la seniority de las afirmaciones."
+  },
+  "issues": {
+   "contact_missing": "No se detectó un correo electrónico accesible por texto plano. El ATS descartará tu perfil si no puede contactarte.",
+   "contact_warning": "No se detectó número de teléfono en texto plano.",
+   "length_warning": "Tu CV tiene {pages} páginas. Se recomienda mantenerlo en 1 o máximo 2 páginas para candidatos senior.",
+   "multi_column_detected": "Página {page}: Posible diseño a doble columna. Los parsers ATS suelen mezclar el texto de izquierda a derecha de forma incoherente.",
+   "parser_error": "No se pudo extraer texto del PDF: {detail}",
+   "parser_warning": "Lectura asistida por fallback: {detail}",
+   "table_detected_docx": "El documento contiene tablas de Word. Aunque DOCX es legible por ATS, las tablas complejas pueden perder jerarquía.",
+   "table_detected_pdf": "Página {page}: Se detectaron tablas de datos. Muchos ATS fallan al asociar el texto de las celdas en el orden correcto."
+  },
+  "keywords": {
+   "explanation": "Los términos REQUIRED pesan 1.0, PREFERRED 0.7, CONTEXTUAL 0.5; la evidencia en experiencia supera a las menciones solo en habilidades.",
+   "limitations": "Coincidencia léxica por alias, no comprensión semántica real.",
+   "note_no_job": "No se proporcionó oferta: la alineación de keywords no se puntúa (0 neutro, excluida del total vía pesos)."
+  },
+  "methodology_note": "Heuristic audit score (0-100 per category). Not a prediction of acceptance by any proprietary ATS product. See per-category explanation and limitations.",
+  "parse": {
+   "email_missing": "Correo electrónico ausente o no legible por máquina (-30).",
+   "explanation": "Penalizes structural risks (missing standard headers, columns, tables, missing contact).",
+   "limitations": "Heuristic checks only; real ATS parsers vary by vendor and configuration.",
+   "missing_sections": "Secciones clave no detectadas como encabezados estándar: {sections} (-{points})",
+   "multi_column": "Diseño multicolumna detectado (-25). Puede alterar el orden de lectura en algunos parsers; no todos los ATS fallan con él.",
+   "phone_missing": "Teléfono ausente o no legible por máquina (-10).",
+   "tables": "Tablas detectadas (-15). Pueden perder la asociación de celdas en algunos parsers."
+  },
+  "recommendations": {
+   "impact_action": "Añade resultados medibles donde existan en tu experiencia (%, volúmenes, tiempos). No inventes métricas.",
+   "impact_category": "Evidencia de impacto",
+   "keywords_action": "Incorpora estas keywords de la oferta solo donde tengas experiencia real: {missing}.",
+   "keywords_category": "Palabras clave",
+   "low_coverage_action": "Baja cobertura de requisitos ({coverage}%). Revisa si la oferta encaja con tu perfil; si aplica, incorpora evidencia real de: {missing}. No inventes experiencia.",
+   "low_coverage_category": "Alineación con la oferta",
+   "priority_critical": "Crítica",
+   "priority_high": "Alta",
+   "priority_medium": "Media",
+   "structure_category": "Estructura y parseabilidad",
+   "verbs_action": "Inicia cada viñeta con un verbo de acción concreto en lugar de descripciones pasivas.",
+   "verbs_category": "Verbos de acción"
+  }
+ },
+ "fr": {
+  "autofix": {
+   "label_education": "la formation",
+   "label_email": "l'adresse e-mail",
+   "label_experience": "l'expérience professionnelle",
+   "label_phone": "le numéro de téléphone",
+   "missing_data": "Donnée manquante : {label} n'a pas pu être récupéré depuis le document original.",
+   "missing_summary": "Donnée manquante : le résumé professionnel est trop court ou absent ; il est laissé tel quel.",
+   "name_not_found": "Nom du candidat introuvable dans l'original",
+   "consistency_field": "Risque de cohérence : {field} « {value} » introuvable tel quel dans l'original.",
+   "consistency_exp": "Risque de cohérence : {key} d'expérience « {value} » absent de l'original ; effacé.",
+   "consistency_metric": "Risque de cohérence : la métrique « {value} » dans la puce transformée est absente de l'original.",
+   "role_experience": "Expérience (de l'original)",
+   "role_projects": "Projets (de l'original)"
+  },
+  "format": {
+   "dense": "dense (>1200 mots) : -15",
+   "explanation": "Récompense les CV concis de 1 à 2 pages avec une densité raisonnable.",
+   "ideal_range": "350 - 900 mots",
+   "limitations": "La longueur seule ne dit rien de la qualité ni de la pertinence.",
+   "pages_over": "pages>2 : -{points}",
+   "short": "court (<250 mots) : -20"
+  },
+  "impact": {
+   "explanation": "Compte les puces commençant par des verbes d'action et les nombres liés à un signal de résultat ; les nombres seuls ne comptent pas comme des réussites.",
+   "limitations": "Heuristique lexicale ; ne peut juger ni la véracité ni la séniorité des affirmations."
+  },
+  "issues": {
+   "contact_missing": "Aucun e-mail accessible en texte brut détecté. L'ATS écartera ton profil s'il ne peut pas te contacter.",
+   "contact_warning": "Aucun numéro de téléphone détecté en texte brut.",
+   "length_warning": "Ton CV compte {pages} pages. Il est recommandé de le maintenir à 1 ou au maximum 2 pages pour les candidats seniors.",
+   "multi_column_detected": "Page {page} : Mise en page possible en deux colonnes. Les parseurs ATS mélangent souvent le texte de gauche à droite de façon incohérente.",
+   "parser_error": "Impossible d'extraire le texte du PDF : {detail}",
+   "parser_warning": "Lecture assistée par fallback : {detail}",
+   "table_detected_docx": "Le document contient des tableaux Word. Bien que DOCX soit lisible par les ATS, les tableaux complexes peuvent perdre leur hiérarchie.",
+   "table_detected_pdf": "Page {page} : Tableaux de données détectés. De nombreux ATS échouent à associer le texte des cellules dans le bon ordre."
+  },
+  "keywords": {
+   "explanation": "Les termes REQUIRED pèsent 1.0, PREFERRED 0.7, CONTEXTUAL 0.5 ; les preuves en expérience surpassent les mentions limitées aux compétences.",
+   "limitations": "Correspondance lexicale par alias, pas une vraie compréhension sémantique.",
+   "note_no_job": "Aucune offre fournie : l'alignement de mots-clés n'est pas noté (0 neutre, exclu du total via les poids)."
+  },
+  "methodology_note": "Score d'audit heuristique (0-100 par catégorie). Ce n'est pas une prédiction d'acceptation par un produit ATS propriétaire. Voir l'explication et les limites par catégorie.",
+  "parse": {
+   "email_missing": "E-mail absent ou non lisible par machine (-30).",
+   "explanation": "Pénalise les risques structurels (en-têtes standards manquants, colonnes, tableaux, contact manquant).",
+   "limitations": "Vérifications heuristiques uniquement ; les vrais parseurs ATS varient selon le fournisseur et la configuration.",
+   "missing_sections": "Sections clés non détectées comme en-têtes standards : {sections} (-{points})",
+   "multi_column": "Mise en page multicolonne détectée (-25). Peut perturber l'ordre de lecture dans certains parseurs ; tous les ATS n'échouent pas dessus.",
+   "phone_missing": "Téléphone absent ou non lisible par machine (-10).",
+   "tables": "Tableaux détectés (-15). Peuvent perdre l'association des cellules dans certains parseurs."
+  },
+  "recommendations": {
+   "impact_action": "Ajoute des résultats mesurables là où ils existent dans ton expérience (%, volumes, temps). N'invente pas de métriques.",
+   "impact_category": "Preuves d'impact",
+   "keywords_action": "Ajoute ces mots-clés de l'offre uniquement là où tu as une expérience réelle : {missing}.",
+   "keywords_category": "Mots-clés",
+   "low_coverage_action": "Faible couverture des exigences ({coverage} %). Vérifie si l'offre correspond à ton profil ; si c'est le cas, ajoute des preuves réelles de : {missing}. N'invente pas d'expérience.",
+   "low_coverage_category": "Alignement avec l'offre",
+   "priority_critical": "Critique",
+   "priority_high": "Haute",
+   "priority_medium": "Moyenne",
+   "structure_category": "Structure et parsabilité",
+   "verbs_action": "Commence chaque puce par un verbe d'action concret plutôt que des descriptions passives.",
+   "verbs_category": "Verbes d'action"
+  }
+ },
+ "it": {
+  "autofix": {
+   "label_education": "l'istruzione",
+   "label_email": "l'indirizzo email",
+   "label_experience": "l'esperienza lavorativa",
+   "label_phone": "il numero di telefono",
+   "missing_data": "Dato mancante: {label} non ha potuto essere recuperato dal documento originale.",
+   "missing_summary": "Dato mancante: il profilo professionale è troppo corto o assente; viene lasciato com'è.",
+   "name_not_found": "Nome del candidato non trovato nell'originale",
+   "consistency_field": "Rischio di coerenza: {field} '{value}' non trovato letteralmente nell'originale.",
+   "consistency_exp": "Rischio di coerenza: {key} di esperienza '{value}' non presente nell'originale; cancellato.",
+   "consistency_metric": "Rischio di coerenza: la metrica '{value}' nel punto trasformato è assente dall'originale.",
+   "role_experience": "Esperienza (dall'originale)",
+   "role_projects": "Progetti (dall'originale)"
+  },
+  "format": {
+   "dense": "denso (>1200 parole): -15",
+   "explanation": "Premia CV concisi di 1-2 pagine con densità ragionevole.",
+   "ideal_range": "350 - 900 parole",
+   "limitations": "La lunghezza da sola non dice nulla su qualità o rilevanza.",
+   "pages_over": "pagine>2: -{points}",
+   "short": "corto (<250 parole): -20"
+  },
+  "impact": {
+   "explanation": "Conta i punti che iniziano con verbi d'azione e i numeri legati a un segnale di risultato; i numeri da soli non contano come risultati.",
+   "limitations": "Euristica lessicale; non può giudicare la veridicità né la seniority delle affermazioni."
+  },
+  "issues": {
+   "contact_missing": "Nessuna email accessibile in testo semplice rilevata. L'ATS scarterà il tuo profilo se non può contattarti.",
+   "contact_warning": "Nessun numero di telefono rilevato in testo semplice.",
+   "length_warning": "Il tuo CV ha {pages} pagine. Si consiglia di mantenerlo a 1 o al massimo 2 pagine per i candidati senior.",
+   "multi_column_detected": "Pagina {page}: Possibile layout a due colonne. I parser ATS spesso mescolano il testo da sinistra a destra in modo incoerente.",
+   "parser_error": "Impossibile estrarre il testo dal PDF: {detail}",
+   "parser_warning": "Lettura assistita da fallback: {detail}",
+   "table_detected_docx": "Il documento contiene tabelle Word. Sebbene DOCX sia leggibile dagli ATS, le tabelle complesse possono perdere gerarchia.",
+   "table_detected_pdf": "Pagina {page}: Tabelle di dati rilevate. Molti ATS falliscono nell'associare il testo delle celle nell'ordine corretto."
+  },
+  "keywords": {
+   "explanation": "I termini REQUIRED pesano 1.0, PREFERRED 0.7, CONTEXTUAL 0.5; le prove nell'esperienza superano le menzioni solo nelle competenze.",
+   "limitations": "Corrispondenza lessicale per alias, non vera comprensione semantica.",
+   "note_no_job": "Nessuna offerta fornita: l'allineamento delle parole chiave non viene valutato (0 neutro, escluso dal totale tramite i pesi)."
+  },
+  "methodology_note": "Punteggio di audit euristico (0-100 per categoria). Non è una previsione di accettazione da parte di alcun prodotto ATS proprietario. Vedi spiegazione e limiti per categoria.",
+  "parse": {
+   "email_missing": "Email assente o non leggibile da macchina (-30).",
+   "explanation": "Penalizza i rischi strutturali (intestazioni standard mancanti, colonne, tabelle, contatto mancante).",
+   "limitations": "Solo verifiche euristiche; i veri parser ATS variano per fornitore e configurazione.",
+   "missing_sections": "Sezioni chiave non rilevate come intestazioni standard: {sections} (-{points})",
+   "multi_column": "Layout multicolonna rilevato (-25). Può alterare l'ordine di lettura in alcuni parser; non tutti gli ATS falliscono con esso.",
+   "phone_missing": "Telefono assente o non leggibile da macchina (-10).",
+   "tables": "Tabelle rilevate (-15). Possono perdere l'associazione delle celle in alcuni parser."
+  },
+  "recommendations": {
+   "impact_action": "Aggiungi risultati misurabili dove esistono nella tua esperienza (%, volumi, tempi). Non inventare metriche.",
+   "impact_category": "Prove di impatto",
+   "keywords_action": "Incorpora queste parole chiave dell'offerta solo dove hai esperienza reale: {missing}.",
+   "keywords_category": "Parole chiave",
+   "low_coverage_action": "Bassa copertura dei requisiti ({coverage}%). Verifica se l'offerta si adatta al tuo profilo; se sì, incorpora prove reali di: {missing}. Non inventare esperienza.",
+   "low_coverage_category": "Allineamento con l'offerta",
+   "priority_critical": "Critica",
+   "priority_high": "Alta",
+   "priority_medium": "Media",
+   "structure_category": "Struttura e parsabilità",
+   "verbs_action": "Inizia ogni punto con un verbo d'azione concreto invece di descrizioni passive.",
+   "verbs_category": "Verbi d'azione"
+  }
+ },
+ "zh": {
+  "autofix": {
+   "label_education": "教育",
+   "label_email": "电子邮件地址",
+   "label_experience": "工作经历",
+   "label_phone": "电话号码",
+   "missing_data": "缺失数据：{label}无法从原始文档中恢复。",
+   "missing_summary": "缺失数据：专业简介太短或缺失；保持原样。",
+   "name_not_found": "在原始文档中未找到候选人姓名",
+   "consistency_field": "一致性风险：{field} '{value}' 未在原始文档中逐字找到。",
+   "consistency_exp": "一致性风险：经历的 {key} '{value}' 不在原始文档中；已清除。",
+   "consistency_metric": "一致性风险：转换后要点中的指标 '{value}' 在原始文档中不存在。",
+   "role_experience": "经历（来自原始文档）",
+   "role_projects": "项目（来自原始文档）"
+  },
+  "format": {
+   "dense": "密（>1200 词）：-15",
+   "explanation": "奖励 1-2 页、密度合理的简洁简历。",
+   "ideal_range": "350 - 900 词",
+   "limitations": "长度本身不能说明质量或相关性。",
+   "pages_over": "页数>2：-{points}",
+   "short": "短（<250 词）：-20"
+  },
+  "impact": {
+   "explanation": "统计以行动动词开头且数字与结果信号相关的要点；孤立的数字不算成就。",
+   "limitations": "词汇启发式；无法判断陈述的真实性或资历深浅。"
+  },
+  "issues": {
+   "contact_missing": "未检测到纯文本可访问的电子邮件。如果 ATS 无法联系你，将会筛除你的档案。",
+   "contact_warning": "未检测到纯文本电话号码。",
+   "length_warning": "你的简历有 {pages} 页。建议资深候选人保持在 1 页或最多 2 页。",
+   "multi_column_detected": "第 {page} 页：可能是双栏布局。ATS 解析器常会不连贯地从左到右混合文本。",
+   "parser_error": "无法从 PDF 提取文本：{detail}",
+   "parser_warning": "回退辅助读取：{detail}",
+   "table_detected_docx": "文档包含 Word 表格。虽然 DOCX 对 ATS 可读，但复杂表格可能丢失层级。",
+   "table_detected_pdf": "第 {page} 页：检测到数据表格。许多 ATS 无法按正确顺序关联单元格文本。"
+  },
+  "keywords": {
+   "explanation": "REQUIRED 词权重 1.0，PREFERRED 0.7，CONTEXTUAL 0.5；经历中的证据胜过仅在技能中的提及。",
+   "limitations": "基于别名的词汇匹配，并非真正的语义理解。",
+   "note_no_job": "未提供职位描述：关键词对齐不评分（中性 0，通过权重从总分中排除）。"
+  },
+  "methodology_note": "启发式审计评分（每类 0-100）。并非对任何专有 ATS 产品是否接受的预测。见每类的说明与局限。",
+  "parse": {
+   "email_missing": "电子邮件缺失或机器不可读 (-30)。",
+   "explanation": "惩罚结构风险（缺少标准标题、栏、表格、缺少联系方式）。",
+   "limitations": "仅启发式检查；真实 ATS 解析器因供应商和配置而异。",
+   "missing_sections": "未检测到作为标准标题的关键部分：{sections} (-{points})",
+   "multi_column": "检测到多栏布局 (-25)。在某些解析器中可能扰乱阅读顺序；并非所有 ATS 都会因此失败。",
+   "phone_missing": "电话缺失或机器不可读 (-10)。",
+   "tables": "检测到表格 (-15)。在某些解析器中可能丢失单元格关联。"
+  },
+  "recommendations": {
+   "impact_action": "在你的经历中存在的地方加入可衡量的结果（%、数量、时间）。不要编造指标。",
+   "impact_category": "影响力证据",
+   "keywords_action": "仅在你有真实经历的地方加入职位中的这些关键词：{missing}。",
+   "keywords_category": "关键词",
+   "low_coverage_action": "要求覆盖率低（{coverage}%）。请检查该职位是否适合你的档案；如果适合，加入以下方面的真实证据：{missing}。不要编造经历。",
+   "low_coverage_category": "与职位的对齐",
+   "priority_critical": "关键",
+   "priority_high": "高",
+   "priority_medium": "中",
+   "structure_category": "结构与可解析性",
+   "verbs_action": "每个要点以具体的行动动词开头，而不是被动描述。",
+   "verbs_category": "行动动词"
+  }
+ }
+}
