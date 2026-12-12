@@ -7,6 +7,12 @@ pre-releases until they have been personally tested by the maintainer.
 
 ### Added
 
+- **UI internationalization, phase 2 (DE/FR/IT/ZH-CN)**: the closed locale
+  set is now complete — German, French, Italian and Simplified Chinese join
+  the same typed dictionaries, so the header selector offers all six
+  locales (ES, EN, DE, FR, IT, ZH-CN) and the parity guardrail covers every
+  one of them. `document.documentElement.lang` maps the `zh` id to `zh-CN`.
+  Demo content and engine analysis output remain as in phase 1.
 - **UI internationalization, phase 1 (ES/EN)** toward the closed locale set
   (ES, EN, DE, FR, IT, ZH-CN): dependency-free dictionary + context in
   `frontend/src/lib/i18n/`, Spanish as the source-of-truth shape (any missing

@@ -35,7 +35,7 @@ export function I18nProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    document.documentElement.lang = locale;
+    document.documentElement.lang = locale === "zh" ? "zh-CN" : locale;
   }, [locale]);
 
   const setLocale = (next: Locale) => {
