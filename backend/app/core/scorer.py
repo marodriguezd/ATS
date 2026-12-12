@@ -10,6 +10,7 @@ import re
 from typing import Any, ClassVar
 
 from app.core.domain import CATEGORY_WEIGHTS_NO_JOB, CATEGORY_WEIGHTS_WITH_JOB
+from app.core.messages import localize_issue, messages, render
 from app.core.synonyms import (
     classify_keyword_match,
     strip_accents,
@@ -318,14 +319,25 @@ class ATSScorer:
     # ---- public API -----------------------------------------------------
     @classmethod
     def score_all(
-        cls, resume_parse: dict[str, Any], job_text: str = ""
+        cls,
+        resume_parse: dict[str, Any],
+        job_text: str = "",
+        locale: str = "es",
     ) -> dict[str, Any]:
+        msgs = messages(locale)
         raw_text = resume_parse.get("raw_text", "")
-        formatting_issues = list(resume_parse.get("formatting_issues", []))
-        parseability_score, parse_details = cls._calculate_parseability(resume_parse)
-        impact_score, impact_details = cls._calculate_impact(raw_text)
-        format_score, format_details = cls._calculate_format(resume_parse)
-        keyword_score, kw_details = cls._calculate_keywords(resume_parse, job_text)
+        formatting_issues = [
+            localize_issue(issue, locale)
+            for issue in resume_parse.get("formatting_issues", [])
+        ]
+        parseability_score, parse_details = cls._calculate_parseability(
+            resume_parse, msgs
+        )
+        impact_score, impact_details = cls._calculate_impact(raw_text, msgs)
+        format_score, format_details = cls._calculate_format(resume_parse, msgs)
+        keyword_score, kw_details = cls._calculate_keywords(
+            resume_parse, job_text, msgs
+        )
 
         has_job = bool((job_text or "").strip())
         weights = CATEGORY_WEIGHTS_WITH_JOB if has_job else CATEGORY_WEIGHTS_NO_JOB
@@ -350,6 +362,7 @@ class ATSScorer:
             kw_details,
             impact_details,
             formatting_issues,
+            msgs,
         )
         return {
             "overall_score": max(0, min(100, overall)),
@@ -360,11 +373,7 @@ class ATSScorer:
                 "format": format_score,
             },
             "weights": weights,
-            "methodology_note": (
-                "Heuristic audit score (0-100 per category). Not a prediction of "
-                "acceptance by any proprietary ATS product. See per-category "
-                "explanation and limitations."
-            ),
+            "methodology_note": msgs["methodology_note"],
             "parse_details": parse_details,
             "keyword_details": kw_details,
             "impact_details": impact_details,
@@ -376,13 +385,11 @@ class ATSScorer:
     # ---- categories -----------------------------------------------------
     @classmethod
     def _calculate_parseability(
-        cls, resume_parse: dict[str, Any]
+        cls, resume_parse: dict[str, Any], msgs: dict[str, Any]
     ) -> tuple[int, dict[str, Any]]:
         score = 100
         penalties = []
-        limitations = [
-            "Heuristic checks only; real ATS parsers vary by vendor and configuration."
-        ]
+        limitations = [msgs["parse"]["limitations"]]
         sections = resume_parse.get("sections", {})
         contact = resume_parse.get("contact_info", {})
         key_sections = ["experience", "education", "skills"]
@@ -391,30 +398,30 @@ class ATSScorer:
             deduction = len(missing_sections) * 15
             score -= deduction
             penalties.append(
-                f"Key sections not detected as standard headers: {', '.join(missing_sections)} (-{deduction})"
+                render(
+                    msgs["parse"]["missing_sections"],
+                    sections=", ".join(missing_sections),
+                    points=deduction,
+                )
             )
         if resume_parse.get("is_multi_column"):
             score -= 25
-            penalties.append(
-                "Multi-column layout detected (-25). May disrupt reading order in some parsers; not all ATS fail on it."
-            )
+            penalties.append(msgs["parse"]["multi_column"])
         if resume_parse.get("has_tables"):
             score -= 15
-            penalties.append(
-                "Tables detected (-15). May lose cell association in some parsers."
-            )
+            penalties.append(msgs["parse"]["tables"])
         if not contact.get("email"):
             score -= 30
-            penalties.append("Email missing or not machine-readable (-30).")
+            penalties.append(msgs["parse"]["email_missing"])
         if not contact.get("phone"):
             score -= 10
-            penalties.append("Phone missing or not machine-readable (-10).")
+            penalties.append(msgs["parse"]["phone_missing"])
         return max(0, min(100, score)), {
             "detected_sections": list(sections.keys()),
             "missing_sections": missing_sections,
             "contact_found": contact,
             "penalties": penalties,
-            "explanation": "Penalizes structural risks (missing standard headers, columns, tables, missing contact).",
+            "explanation": msgs["parse"]["explanation"],
             "limitations": limitations,
             "raw_observations": {
                 "is_multi_column": bool(resume_parse.get("is_multi_column")),
@@ -423,7 +430,9 @@ class ATSScorer:
         }
 
     @classmethod
-    def _calculate_impact(cls, raw_text: str) -> tuple[int, dict[str, Any]]:
+    def _calculate_impact(
+        cls, raw_text: str, msgs: dict[str, Any]
+    ) -> tuple[int, dict[str, Any]]:
         lines = [ln.strip() for ln in raw_text.split("\n") if len(ln.strip()) > 15]
         bullet_lines = [
             ln
@@ -464,15 +473,13 @@ class ATSScorer:
             "weak_bullets_examples": weak_bullets[:3],
             "action_verb_coverage": f"{int(action_ratio * 100)}%",
             "metrics_coverage": f"{int(metric_ratio * 100)}%",
-            "explanation": "Counts bullets starting with action verbs and numbers tied to an outcome cue; bare numbers alone do not count as achievements.",
-            "limitations": [
-                "Lexical heuristic; cannot judge truthfulness or seniority of claims."
-            ],
+            "explanation": msgs["impact"]["explanation"],
+            "limitations": [msgs["impact"]["limitations"]],
         }
 
     @classmethod
     def _calculate_format(
-        cls, resume_parse: dict[str, Any]
+        cls, resume_parse: dict[str, Any], msgs: dict[str, Any]
     ) -> tuple[int, dict[str, Any]]:
         score = 100
         raw_text = resume_parse.get("raw_text", "")
@@ -481,19 +488,21 @@ class ATSScorer:
         factors = [f"word_count={word_count}", f"pages={pages}"]
         if word_count < 250:
             score -= 20
-            factors.append("short (<250 words): -20")
+            factors.append(msgs["format"]["short"])
         elif word_count > 1200:
             score -= 15
-            factors.append("dense (>1200 words): -15")
+            factors.append(msgs["format"]["dense"])
         if pages > 2:
             score -= (pages - 2) * 15
-            factors.append(f"pages>2: -{(pages - 2) * 15}")
+            factors.append(
+                render(msgs["format"]["pages_over"], points=(pages - 2) * 15)
+            )
         return max(0, min(100, score)), {
             "word_count": word_count,
             "pages": pages,
-            "ideal_word_count_range": "350 - 900 palabras",
-            "explanation": "Rewards concise 1-2 page resumes with reasonable density.",
-            "limitations": ["Length alone says nothing about quality or relevance."],
+            "ideal_word_count_range": msgs["format"]["ideal_range"],
+            "explanation": msgs["format"]["explanation"],
+            "limitations": [msgs["format"]["limitations"]],
             "contributing_factors": factors,
         }
 
@@ -569,7 +578,7 @@ class ATSScorer:
 
     @classmethod
     def _calculate_keywords(
-        cls, resume_input: Any, job_text: str
+        cls, resume_input: Any, job_text: str, msgs: dict[str, Any]
     ) -> tuple[int, dict[str, Any]]:
         if not (job_text or "").strip():
             return 0, {
@@ -578,7 +587,7 @@ class ATSScorer:
                 "in_experience": [],
                 "in_skills_only": [],
                 "coverage_pct": 0,
-                "note": "No job description provided: keyword alignment not scored (neutral 0, excluded from overall via weights).",
+                "note": msgs["keywords"]["note_no_job"],
                 "keywords": [],
             }
         if isinstance(resume_input, dict):
@@ -681,8 +690,8 @@ class ATSScorer:
             "in_skills_only": in_skills,
             "coverage_pct": coverage,
             "keywords": matches_detail,
-            "explanation": "REQUIRED terms weigh 1.0, PREFERRED 0.7, CONTEXTUAL 0.5; experience evidence outranks skills-only mentions.",
-            "limitations": ["Lexical alias matching, not true semantic understanding."],
+            "explanation": msgs["keywords"]["explanation"],
+            "limitations": [msgs["keywords"]["limitations"]],
         }
 
     # ---- recommendations ------------------------------------------------
@@ -696,14 +705,16 @@ class ATSScorer:
         kw_details,
         impact_details,
         formatting_issues,
+        msgs,
     ) -> list[dict[str, str]]:
+        rec = msgs["recommendations"]
         recs = []
         for issue in formatting_issues:
             if issue.get("severity") == "high":
                 recs.append(
                     {
-                        "category": "Estructura y parseabilidad",
-                        "priority": "Alta",
+                        "category": rec["structure_category"],
+                        "priority": rec["priority_high"],
                         "action": issue.get("message", ""),
                     }
                 )
@@ -713,33 +724,38 @@ class ATSScorer:
             missing = ", ".join(kw_details.get("missing_keywords", [])[:6])
             recs.append(
                 {
-                    "category": "Alineación con la oferta",
-                    "priority": "Crítica",
-                    "action": f"Baja cobertura de requisitos ({coverage}%). Revisa si la oferta encaja con tu perfil; si aplica, incorpora evidencia real de: {missing}. No inventes experiencia.",
+                    "category": rec["low_coverage_category"],
+                    "priority": rec["priority_critical"],
+                    "action": render(
+                        rec["low_coverage_action"], coverage=coverage, missing=missing
+                    ),
                 }
             )
         elif kw_details.get("missing_keywords"):
             recs.append(
                 {
-                    "category": "Palabras clave",
-                    "priority": "Alta",
-                    "action": f"Incorpora estas keywords de la oferta solo donde tengas experiencia real: {', '.join(kw_details['missing_keywords'][:6])}.",
+                    "category": rec["keywords_category"],
+                    "priority": rec["priority_high"],
+                    "action": render(
+                        rec["keywords_action"],
+                        missing=", ".join(kw_details["missing_keywords"][:6]),
+                    ),
                 }
             )
         if impact_details.get("total_metrics_found", 0) < 3:
             recs.append(
                 {
-                    "category": "Evidencia de impacto",
-                    "priority": "Media",
-                    "action": "Añade resultados medibles donde existan en tu experiencia (%, volúmenes, tiempos). No inventes métricas.",
+                    "category": rec["impact_category"],
+                    "priority": rec["priority_medium"],
+                    "action": rec["impact_action"],
                 }
             )
         if impact_details.get("weak_bullets_examples"):
             recs.append(
                 {
-                    "category": "Verbos de acción",
-                    "priority": "Media",
-                    "action": "Inicia cada viñeta con un verbo de acción concreto en lugar de descripciones pasivas.",
+                    "category": rec["verbs_category"],
+                    "priority": rec["priority_medium"],
+                    "action": rec["verbs_action"],
                 }
             )
         return recs[:5]

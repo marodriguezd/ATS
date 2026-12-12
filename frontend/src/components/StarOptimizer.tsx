@@ -16,7 +16,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
   jobDescription = "",
   currentSummary = "",
 }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [activeSubTab, setActiveSubTab] = useState<"bullets" | "summary">("bullets");
 
   // Bullet state
@@ -57,7 +57,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
     setRewriteResult(null);
     try {
       const provider = isLocalLlmEnabled() ? "local" : undefined;
-      const res = await api.rewriteBullet(selectedBullet, roleContext, selectedKeywords, provider);
+      const res = await api.rewriteBullet(selectedBullet, roleContext, selectedKeywords, provider, locale);
       setRewriteResult(res);
     } catch (e) {
       console.error(e);
@@ -71,7 +71,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
     setSummaryResult(null);
     try {
       const provider = isLocalLlmEnabled() ? "local" : undefined;
-      const res = await api.optimizeSummary(summaryInput, jobDescription, missingKeywords, provider);
+      const res = await api.optimizeSummary(summaryInput, jobDescription, missingKeywords, provider, locale);
       setSummaryResult(res);
     } catch (e) {
       console.error(e);

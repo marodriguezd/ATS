@@ -24,99 +24,14 @@ import { RawAtsView } from "./RawAtsView";
 import { StarOptimizer } from "./StarOptimizer";
 import { AssistantView } from "./AssistantView";
 import { useI18n } from "@/lib/i18n/I18nProvider";
-
-const JOB_TEMPLATES = [
-  {
-    name: "Backend Junior Java (DAM / Spring Boot)",
-    text: `Buscamos un Desarrollador Backend Junior Java con conocimientos de Spring Boot, SQL (MySQL o PostgreSQL), APIs REST y Git.
-Requisitos:
-- Formación en Grado Superior DAM o Ingeniería Informática.
-- Experiencia en desarrollo con Java y Spring Boot.
-- Manejo de bases de datos relacionales (PostgreSQL / MySQL) y control de versiones con Git.
-- Pruebas unitarias con JUnit y contenedorización con Docker.`
-  },
-  {
-    name: "Mobile Android Junior (DAM / Kotlin)",
-    text: `Buscamos Desarrollador Android Junior con conocimientos de Kotlin, Java, Android SDK y SQLite.
-Requisitos:
-- Grado Superior en DAM.
-- Experiencia con Kotlin, consumo de APIs REST y persistencia local (Room o SQLite).
-- Valorable experiencia con Firebase y arquitectura MVVM.`
-  },
-  {
-    name: "Fullstack Junior (DAM/DAW / React / FastAPI)",
-    text: `Buscamos un Desarrollador Fullstack Junior con formación en DAM o DAW.
-Requisitos:
-- Desarrollo frontend con React, TypeScript y Tailwind CSS.
-- Desarrollo backend con Python (FastAPI o Django) y bases de datos PostgreSQL.
-- Manejo de contenedores con Docker y Git.`
-  },
-  {
-    name: "Backend Junior / Python (DAM / Docker / AWS)",
-    text: `Buscamos un Desarrollador Backend Junior / Python con conocimientos de Java, Spring Boot, APIs REST, SQL y Docker.
-Requisitos:
-- Formación en DAM, DAW o Ingeniería Informática.
-- Experiencia en desarrollo con Python o Java (Spring Boot).
-- Manejo de bases de datos relacionales (PostgreSQL o MySQL).
-- Conocimientos de Git, Docker y entornos Linux.
-- Valorable interés o formación en Cloud (AWS) y Data / Inteligencia Artificial.`
-  },
-  {
-    name: "Senior Backend (Python / FastAPI / AWS / Redis)",
-    text: `Buscamos un Senior Backend Developer con experiencia sólida en Python, FastAPI, Docker, PostgreSQL y AWS.
-Requisitos:
-- Más de 4 años de experiencia en desarrollo backend con microservicios.
-- Dominio de bases de datos relacionales (PostgreSQL) y caching con Redis.
-- Experiencia demostrable en despliegues en AWS y automatización de pipelines CI/CD con GitHub Actions.
-- Buenas prácticas de arquitectura limpia, testing automatizado (Pytest) y metodologías ágiles (Scrum).`
-  },
-  {
-    name: "Cajero / Reponedor (Retail - Pepco)",
-    text: `Si te encanta el sector retail y estás buscando un lugar en el que desarrollar todo tu potencial, ¡únete al equipo de Pepco!
-Estamos en búsqueda de cajeros/as-reponedores/as a jornada parcial para nuestras tiendas.
-Tu misión será apoyar la venta diaria ofreciendo una atención excepcional a los clientes en tienda y en caja, reponer productos y cuidar la imagen de la tienda.
-¿Qué harás como Cajero/a-reponedor/a?:
-- Darás atención al cliente, tanto en sala de ventas como en caja.
-- Cuidarás de la imagen de la tienda, garantizando los estándares establecidos.
-- Realizarás la reposición de mercancía según los procedimientos establecidos.
-- Asegurarás la organización, limpieza y orden de la tienda y el almacén.
-¿Qué esperamos de ti?:
-- Experiencia en atención al cliente, preferiblemente en tiendas de retail y/o alimentación de al menos 6 meses.
-- Buenas habilidades para el trabajo en equipo, orientación al cliente y dinamismo.
-- Interés en trabajar a jornada parcial.
-- Se valorarán positivamente conocimientos de inglés en atención al cliente.`
-  }
-];
-
-const SAMPLE_JOB = JOB_TEMPLATES[0].text;
-
-const SAMPLE_CV_TEXT = `[DEMO] NOMBRE DE EJEMPLO
-nombre.ejemplo@example.com | +34 600 000 000 | Ciudad de ejemplo
---------------------------------------------------
-
-PROFESSIONAL SUMMARY
-Senior Software Engineer con más de 7 años de experiencia diseñando arquitecturas escalables en la nube.
-
-WORK EXPERIENCE
-Lead Backend Developer | Tech Innovators SL | (2021 - Presente)
-  * Lideré la migración de microservicios con FastAPI y PostgreSQL, reduciendo la latencia de respuesta en un 35%.
-  * Automaticé pipelines de CI/CD en GitHub Actions procesando más de 50 despliegues semanales con 99.9% de uptime.
-  * Diseñé la arquitectura de bases de datos y consultas optimizadas para alto tráfico.
-
-Backend Developer | CloudSolutions | (2018 - 2021)
-  * Desarrollé APIs RESTful en Python y gestioné despliegues en AWS (ECS, S3).
-  * Participé en sprints ágiles Scrum y revisiones de código de equipo.
-
-TECHNICAL SKILLS
-Python, FastAPI, PostgreSQL, Docker, AWS, CI/CD, Git, Linux, REST APIs
-
-EDUCATION
-Grado en Ingeniería Informática - Universidad Politécnica de Madrid (2018)`;
+import { demoContent } from "@/lib/i18n/demo";
+import { engineMessages } from "@/lib/i18n/engineMessages";
 
 export const AuditView: React.FC = () => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
+  const demo = demoContent[locale];
   const [file, setFile] = useState<File | null>(null);
-  const [jobText, setJobText] = useState(SAMPLE_JOB);
+  const [jobText, setJobText] = useState(demoContent.es.jobTemplates[0].text);
   const [resumeId, setResumeId] = useState<number | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [auditResult, setAuditResult] = useState<AuditResult | null>(null);
@@ -131,7 +46,7 @@ export const AuditView: React.FC = () => {
     if (!resumeId) return;
     setIsAutoFixing(true);
     try {
-      const fixRes = await api.autoFix(resumeId, jobText);
+      const fixRes = await api.autoFix(resumeId, jobText, locale);
       setResumeId(fixRes.new_resume_id);
       setAuditResult(fixRes.perfected_score);
       setRawAtsView(fixRes.raw_ats_view);
@@ -218,6 +133,7 @@ export const AuditView: React.FC = () => {
       const auditRes = await api.runAudit({
         resume_id: id,
         job_text: jobText,
+        locale,
       });
       setAuditResult(auditRes.result);
       setRawAtsView(auditRes.raw_ats_view);
@@ -234,7 +150,7 @@ export const AuditView: React.FC = () => {
     setIsLoading(true);
     try {
       // Create a blob file from sample CV text
-      const blob = new Blob([SAMPLE_CV_TEXT], { type: "text/plain" });
+      const blob = new Blob([demo.sampleCvText], { type: "text/plain" });
       const sampleFile = new File([blob], "Carlos_Mendoza_CV.txt", { type: "text/plain" });
       setFile(sampleFile);
       const uploadRes = await api.uploadResume(sampleFile, "Carlos_Mendoza_CV");
@@ -243,6 +159,7 @@ export const AuditView: React.FC = () => {
       const auditRes = await api.runAudit({
         resume_id: uploadRes.id,
         job_text: jobText,
+        locale,
       });
       setAuditResult(auditRes.result);
       setRawAtsView(auditRes.raw_ats_view);
@@ -264,7 +181,7 @@ export const AuditView: React.FC = () => {
 
       // If candidate is not yet saved, upload sample
       if (!candidate && searchPattern.toLowerCase() === "carlos") {
-        const blob = new Blob([SAMPLE_CV_TEXT], { type: "text/plain" });
+        const blob = new Blob([demo.sampleCvText], { type: "text/plain" });
         const sampleFile = new File([blob], "Carlos_Mendoza_CV.txt", { type: "text/plain" });
         setFile(sampleFile);
         const uploadRes = await api.uploadResume(sampleFile, "Carlos_Mendoza_CV");
@@ -274,11 +191,12 @@ export const AuditView: React.FC = () => {
 
       if (candidate) {
         setResumeId(candidate.id);
-        const job = JOB_TEMPLATES[targetJobIndex]?.text || jobText;
+        const job = demo.jobTemplates[targetJobIndex]?.text || jobText;
         setJobText(job);
         const auditRes = await api.runAudit({
           resume_id: candidate.id,
           job_text: job,
+          locale,
         });
         setAuditResult(auditRes.result);
         setRawAtsView(auditRes.raw_ats_view);
@@ -305,6 +223,7 @@ export const AuditView: React.FC = () => {
         const auditRes = await api.runAudit({
           resume_id: uploadRes.id,
           job_text: jobText,
+        locale,
         });
         setAuditResult(auditRes.result);
         setRawAtsView(auditRes.raw_ats_view);
@@ -325,6 +244,7 @@ export const AuditView: React.FC = () => {
       const auditRes = await api.runAudit({
         resume_id: resumeId,
         job_text: jobText,
+        locale,
       });
       setAuditResult(auditRes.result);
       setRawAtsView(auditRes.raw_ats_view);
@@ -474,7 +394,7 @@ export const AuditView: React.FC = () => {
               </div>
 
               <div className="flex flex-wrap gap-1 mb-2">
-                {JOB_TEMPLATES.map((tpl, i) => {
+                {demo.jobTemplates.map((tpl, i) => {
                   const isActive = jobText === tpl.text;
                   return (
                     <button
@@ -709,7 +629,8 @@ export const AuditView: React.FC = () => {
                         >
                           <span
                             className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 uppercase tracking-wider ${
-                              rec.priority === "Alta"
+                              rec.priority === engineMessages(locale).recommendations.priority_high ||
+                              rec.priority === engineMessages(locale).recommendations.priority_critical
                                 ? "bg-rose-100 text-rose-800"
                                 : "bg-amber-100 text-amber-800"
                             }`}

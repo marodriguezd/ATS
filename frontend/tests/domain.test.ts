@@ -63,3 +63,25 @@ describe("factuality", () => {
     expect(extractContact("DAM (2021 - 2023)").phone).toBeNull();
   });
 });
+
+describe("localized engine output (shared catalog)", () => {
+  it("every locale renders catalog strings for the same scenario", async () => {
+    const { engineMessages } = await import("../src/lib/i18n/engineMessages");
+    const { LOCALES } = await import("../src/lib/i18n/dictionaries");
+    const parsed = toParsedResume("word ".repeat(300));
+    parsed.formatting_issues = [
+      { type: "contact_missing", severity: "high", message: "stored" },
+    ];
+    for (const locale of LOCALES) {
+      const msgs = engineMessages(locale);
+      const audit = auditResume(parsed, "", locale);
+      expect(audit.methodology_note).toBe(msgs.methodology_note);
+      expect(audit.parse_details.penalties).toContain(msgs.parse.email_missing);
+      expect(audit.priority_recommendations[0].category).toBe(
+        msgs.recommendations.structure_category
+      );
+      expect(audit.priority_recommendations[0].action).toBe(msgs.issues.contact_missing);
+      expect(audit.format_details.ideal_word_count_range).toBe(msgs.format.ideal_range);
+    }
+  });
+});

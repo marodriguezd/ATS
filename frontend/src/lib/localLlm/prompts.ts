@@ -9,15 +9,31 @@ export const FACTUALITY_RULES =
   "Preserve every factual claim from the original. If evidence is missing, leave it " +
   "missing or write an explicit placeholder like [missing metric].";
 
+const LANGUAGE_NAMES: Record<string, string> = {
+  es: "Spanish",
+  en: "English",
+  de: "German",
+  fr: "French",
+  it: "Italian",
+  zh: "Simplified Chinese",
+};
+
+export function languageInstruction(locale?: string): string {
+  const name = LANGUAGE_NAMES[locale ?? "es"] ?? "Spanish";
+  return `Write all generated text in ${name}.\n`;
+}
+
 export function buildBulletPrompt(
   bullet: string,
   roleContext = "",
-  targetKeywords: string[] = []
+  targetKeywords: string[] = [],
+  locale?: string
 ): string {
   const keywordsStr = targetKeywords.join(", ");
   return (
     "You are an expert resume editor. Rewrite one work bullet for clarity using a " +
     `strong action verb.\n${FACTUALITY_RULES}\n` +
+    languageInstruction(locale) +
     `Role context: ${roleContext || "Professional"}\n` +
     `Keywords to include naturally ONLY if already implied: ${keywordsStr}\n` +
     `Original bullet: "${bullet}"\n` +
@@ -30,11 +46,13 @@ export function buildBulletPrompt(
 export function buildSummaryPrompt(
   currentSummary: string,
   jobDescription: string,
-  keySkills: string[] = []
+  keySkills: string[] = [],
+  locale?: string
 ): string {
   return (
     "You are a senior recruiting advisor. Draft a 3-4 line professional summary.\n" +
     `${FACTUALITY_RULES}\n` +
+    languageInstruction(locale) +
     `Current summary: ${currentSummary}\nJob description: ${jobDescription.slice(0, 4000)}\n` +
     `Key skills: ${keySkills.join(", ")}\n` +
     'Return ONLY valid JSON: {"tailored_summary": str, ' +
@@ -46,11 +64,13 @@ export function buildAssistantPrompt(
   question: string,
   resumeText: string,
   jobText = "",
-  auditSummary = ""
+  auditSummary = "",
+  locale?: string
 ): string {
   return (
     "You are a helpful resume assistant inside an ATS-readability tool. " +
-    "Answer concisely in the user's language (Spanish or English). " +
+    "Answer concisely in the user's language. " +
+    languageInstruction(locale) +
     `${FACTUALITY_RULES} Never invent employers, dates, metrics or contact ` +
     "details. Ground every claim in the CV excerpt below. If the answer is not " +
     "supported by the CV, say so explicitly.\n\n" +

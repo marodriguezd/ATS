@@ -16,9 +16,8 @@ import re
 from typing import Any
 
 from app.core.exporter import ATSExporter
+from app.core.messages import messages, render
 from app.core.scorer import ATSScorer
-
-_MISSING = "Missing data: {label} could not be recovered from the source document."
 
 _METRIC_RE = re.compile(r"\d+\s*%|\b\d+x\b|[\$€£¥]\s*\d+|\b\d{4}\b", re.IGNORECASE)
 
@@ -32,7 +31,9 @@ class ATSAutoFixer:
         parsed_resume: dict[str, Any],
         job_text: str = "",
         target_role_title: str = "",
+        locale: str = "en",
     ) -> dict[str, Any]:
+        msgs = messages(locale)["autofix"]
         contact = parsed_resume.get("contact_info", {}) or {}
         sections = parsed_resume.get("sections", {}) or {}
         raw_text = parsed_resume.get("untangled_view") or parsed_resume.get(
@@ -40,14 +41,12 @@ class ATSAutoFixer:
         )
         warnings: list[str] = []
 
-        full_name = cls._detect_name(raw_text)
+        full_name = cls._detect_name(raw_text, msgs)
         summary_text = cls._extract_summary(sections, raw_text)
         if len(summary_text) < 40:
-            warnings.append(
-                "Missing data: professional summary is too short or absent; left as-is."
-            )
+            warnings.append(msgs["missing_summary"])
         experience = cls._structure_experience(
-            sections.get("experience", ""), sections.get("projects", "")
+            sections.get("experience", ""), sections.get("projects", ""), msgs
         )
         education = cls._structure_education(sections.get("education", ""))
         skills = cls._standardize_skills(sections.get("skills", ""), raw_text)
@@ -58,13 +57,15 @@ class ATSAutoFixer:
         email = contact.get("email")
         phone = contact.get("phone")
         if not email:
-            warnings.append(_MISSING.format(label="email address"))
+            warnings.append(render(msgs["missing_data"], label=msgs["label_email"]))
         if not phone:
-            warnings.append(_MISSING.format(label="phone number"))
+            warnings.append(render(msgs["missing_data"], label=msgs["label_phone"]))
         if not experience:
-            warnings.append(_MISSING.format(label="work experience"))
+            warnings.append(
+                render(msgs["missing_data"], label=msgs["label_experience"])
+            )
         if not education:
-            warnings.append(_MISSING.format(label="education"))
+            warnings.append(render(msgs["missing_data"], label=msgs["label_education"]))
 
         ats_clean_data = {
             "title": f"{full_name} (ATS-friendly format)",
@@ -104,8 +105,8 @@ class ATSAutoFixer:
             },
             "formatting_issues": [],
         }
-        perfected_score = ATSScorer.score_all(score_input, job_text)
-        cls._factual_consistency_check(raw_text, ats_clean_data, warnings)
+        perfected_score = ATSScorer.score_all(score_input, job_text, locale=locale)
+        cls._factual_consistency_check(raw_text, ats_clean_data, warnings, msgs)
         return {
             "ats_clean_data": ats_clean_data,
             "perfected_score": perfected_score,
@@ -114,7 +115,7 @@ class ATSAutoFixer:
 
     # -- extraction helpers (no invention) ---------------------------------
     @classmethod
-    def _detect_name(cls, raw_text: str) -> str:
+    def _detect_name(cls, raw_text: str, msgs: dict[str, Any]) -> str:
         lines = [ln.strip() for ln in raw_text.split("\n") if ln.strip()]
         for line in lines[:4]:
             low = line.lower()
@@ -122,7 +123,7 @@ class ATSAutoFixer:
                 continue
             if 2 <= len(line.split()) <= 4 and len(line) < 45:
                 return line.strip()
-        return "Candidate Name Not Found In Source"
+        return msgs["name_not_found"]
 
     @classmethod
     def _extract_summary(cls, sections: dict[str, str], raw_text: str) -> str:
@@ -138,7 +139,7 @@ class ATSAutoFixer:
 
     @classmethod
     def _structure_experience(
-        cls, exp_text: str, proj_text: str
+        cls, exp_text: str, proj_text: str, msgs: dict[str, Any]
     ) -> list[dict[str, Any]]:
         """Keep experience and projects as separate entries; never merge."""
         out: list[dict[str, Any]] = []
@@ -153,9 +154,9 @@ class ATSAutoFixer:
                 continue
             out.append(
                 {
-                    "role": "Experience (from source)"
+                    "role": msgs["role_experience"]
                     if label == "experience"
-                    else "Projects (from source)",
+                    else msgs["role_projects"],
                     "company": "",
                     "dates": "",
                     "location": "",
@@ -165,7 +166,7 @@ class ATSAutoFixer:
         if not out and exp_text.strip():
             out.append(
                 {
-                    "role": "Experience (from source)",
+                    "role": msgs["role_experience"],
                     "company": "",
                     "dates": "",
                     "location": "",
@@ -213,7 +214,11 @@ class ATSAutoFixer:
     # -- factual consistency gate -------------------------------------------
     @classmethod
     def _factual_consistency_check(
-        cls, source_text: str, clean: dict[str, Any], warnings: list[str]
+        cls,
+        source_text: str,
+        clean: dict[str, Any],
+        warnings: list[str],
+        msgs: dict[str, Any],
     ) -> None:
         src = source_text or ""
         src_low = src.lower()
@@ -221,19 +226,15 @@ class ATSAutoFixer:
             val = clean.get(field) or ""
             if val and str(val) not in src:
                 warnings.append(
-                    f"Consistency risk: {field} '{val}' not found verbatim in source."
+                    render(msgs["consistency_field"], field=field, value=val)
                 )
         for exp in clean.get("experience", []):
             for key in ("company", "dates"):
                 val = (exp.get(key) or "").strip()
                 if val and val.lower() not in src_low:
-                    warnings.append(
-                        f"Consistency risk: experience {key} '{val}' not in source; cleared."
-                    )
+                    warnings.append(render(msgs["consistency_exp"], key=key, value=val))
                     exp[key] = ""
             for bullet in exp.get("bullets", []):
                 for m in _METRIC_RE.findall(bullet):
                     if m not in src:
-                        warnings.append(
-                            f"Consistency risk: metric '{m}' in transformed bullet absent from source."
-                        )
+                        warnings.append(render(msgs["consistency_metric"], value=m))

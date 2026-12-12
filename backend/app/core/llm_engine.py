@@ -27,6 +27,23 @@ logger = logging.getLogger(__name__)
 
 SUPPORTED_PROVIDERS = ("gemini", "heuristic", "local_hf")
 
+_LANGUAGE_NAMES = {
+    "es": "Spanish",
+    "en": "English",
+    "de": "German",
+    "fr": "French",
+    "it": "Italian",
+    "zh": "Simplified Chinese",
+}
+
+
+def _language_instruction(locale: str | None) -> str:
+    from app.core.messages import normalize_locale
+
+    name = _LANGUAGE_NAMES[normalize_locale(locale)]
+    return f"Write all generated text in {name}.\n"
+
+
 # Default on-device/server model (<=3B, Hugging Face). Qwen3-1.7B is the
 # default by user preference: newest small multilingual, ES/EN capable.
 DEFAULT_LOCAL_HF_MODEL = os.getenv("LOCAL_HF_MODEL_ID", "Qwen/Qwen3-1.7B")
@@ -149,6 +166,7 @@ class LLMEngine:
         role_context: str = "",
         target_keywords: list[str] | None = None,
         provider: str = "gemini",
+        locale: str = "es",
     ) -> dict[str, Any]:
         if provider not in SUPPORTED_PROVIDERS:
             raise ValueError(
@@ -157,8 +175,11 @@ class LLMEngine:
         keywords_str = ", ".join(target_keywords or [])
         prompt = (
             "You are an expert resume editor. Rewrite one work bullet for clarity using a "
-            "strong action verb.\n" + FACTUALITY_RULES + "\n"
-            f"Role context: {role_context or 'Professional'}\n"
+            "strong action verb.\n"
+            + FACTUALITY_RULES
+            + "\n"
+            + _language_instruction(locale)
+            + f"Role context: {role_context or 'Professional'}\n"
             f"Keywords to include naturally ONLY if already implied: {keywords_str}\n"
             f'Original bullet: "{bullet}"\n'
             'Return ONLY valid JSON: {"original": str, "improved_star": str, '
@@ -194,6 +215,7 @@ class LLMEngine:
         job_description: str,
         key_skills: list[str] | None = None,
         provider: str = "gemini",
+        locale: str = "es",
     ) -> dict[str, Any]:
         if provider not in SUPPORTED_PROVIDERS:
             raise ValueError(
@@ -203,7 +225,8 @@ class LLMEngine:
             "You are a senior recruiting advisor. Draft a 3-4 line professional summary.\n"
             + FACTUALITY_RULES
             + "\n"
-            f"Current summary: {current_summary}\nJob description: {job_description[:4000]}\n"
+            + _language_instruction(locale)
+            + f"Current summary: {current_summary}\nJob description: {job_description[:4000]}\n"
             f"Key skills: {', '.join(key_skills or [])}\n"
             'Return ONLY valid JSON: {"tailored_summary": str, '
             '"keywords_included": [str], "tips": [str]}'
@@ -246,6 +269,7 @@ class LLMEngine:
         job_text: str = "",
         audit_summary: str = "",
         provider: str = "local_hf",
+        locale: str = "es",
     ) -> dict[str, Any]:
         """General resume assistant under the same factuality contract.
 
@@ -258,7 +282,8 @@ class LLMEngine:
             )
         prompt = (
             "You are a helpful resume assistant inside an ATS-readability tool. "
-            "Answer concisely in the user's language (Spanish or English). "
+            "Answer concisely in the user's language. "
+            + _language_instruction(locale)
             + FACTUALITY_RULES
             + " Never invent employers, dates, metrics or contact "
             "details. Ground every claim in the CV excerpt below. If the answer is not "

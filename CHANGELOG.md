@@ -7,6 +7,21 @@ pre-releases until they have been personally tested by the maintainer.
 
 ### Added
 
+- **Engine output and demo content internationalization**: the analysis
+  output of both engines (parser issue messages, scorer explanations,
+  penalties, recommendations, auto-fix warnings) is now localized in the
+  six locales of the closed set via a single shared catalog
+  (`frontend/src/lib/i18n/engine_messages.json`, loaded verbatim by the
+  Python backend and the TS standalone engine, so parity holds by
+  construction and is guardrail-tested per locale). Formatting issues are
+  stored with type + params and re-rendered in the requested locale at
+  audit time; the audit/auto-fix/LLM endpoints accept a `locale`, and LLM
+  prompts carry an output-language instruction. Demo content (job
+  templates, sample CV, builder sample data, standalone demo profiles) is
+  localized per locale in `frontend/src/lib/i18n/demo.ts`. Exporter
+  document headers stay canonical English, as product format. Note: the
+  auto-fix endpoint keeps its legacy English default when no locale is
+  sent; the UI always sends its locale.
 - **UI internationalization, phase 2 (DE/FR/IT/ZH-CN)**: the closed locale
   set is now complete — German, French, Italian and Simplified Chinese join
   the same typed dictionaries, so the header selector offers all six

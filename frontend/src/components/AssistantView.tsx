@@ -18,7 +18,7 @@ interface Msg {
 }
 
 export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", jobText = "", auditResult = null }) => {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const [messages, setMessages] = useState<Msg[]>([]);
   const [input, setInput] = useState("");
   const [busy, setBusy] = useState(false);
@@ -44,6 +44,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
         jobText,
         auditSummary,
         provider: "local",
+        locale,
       });
       setMessages((m) => [...m, { role: "assistant", text: res.answer, engine: res.engine }]);
     } catch {

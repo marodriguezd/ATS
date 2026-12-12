@@ -53,6 +53,32 @@ describe("repo guardrails", () => {
     }
   });
 
+  it("engine catalog + demo content: closed set, key parity, nothing empty", async () => {
+    const catalog = (await import("../src/lib/i18n/engine_messages.json")).default;
+    const { demoContent } = await import("../src/lib/i18n/demo");
+    const locales = ["de", "en", "es", "fr", "it", "zh"];
+    expect(Object.keys(catalog).sort()).toEqual(locales);
+    expect(Object.keys(demoContent).sort()).toEqual(locales);
+    const keys = (obj: unknown, prefix = ""): string[] =>
+      Object.entries(obj as Record<string, unknown>).flatMap(([k, v]) =>
+        v !== null && typeof v === "object" && !Array.isArray(v)
+          ? keys(v, `${prefix}${k}.`)
+          : [`${prefix}${k}`]
+      );
+    const esKeys = keys(catalog.es).sort();
+    for (const locale of locales) {
+      expect(keys(catalog[locale as keyof typeof catalog]).sort(), locale).toEqual(esKeys);
+      const demo = demoContent[locale as keyof typeof demoContent];
+      expect(demo.jobTemplates, locale).toHaveLength(6);
+      expect(demo.profiles, locale).toHaveLength(2);
+      expect(demo.sampleCvText.trim().length, locale).toBeGreaterThan(100);
+      for (const tpl of demo.jobTemplates) {
+        expect(tpl.name.trim().length).toBeGreaterThan(0);
+        expect(tpl.text.trim().length).toBeGreaterThan(0);
+      }
+    }
+  });
+
   it("public face present, no internal diaries at the root", () => {
     for (const f of ["README.md", "ABOUT.md", "AGENTS.md", "CHANGELOG.md", "LICENSE"]) {
       expect(existsSync(join(root, f)), f).toBe(true);
