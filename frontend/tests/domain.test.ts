@@ -20,8 +20,7 @@ describe("cross-engine conformance fixture", () => {
     if (!c.keyword) continue;
     it(c.id, () => {
       const { matchClass } = classifyMatch(c.keyword!, c.text!);
-      if (c.expected_match === "ABSENT") expect(["ABSENT", "RELATED"]).toContain(matchClass);
-      else expect(matchClass).toBe(c.expected_match);
+      expect(matchClass).toBe(c.expected_match);
     });
   }
 });

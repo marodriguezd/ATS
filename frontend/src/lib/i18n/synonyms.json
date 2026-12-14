@@ -1,0 +1,177 @@
+{
+  "canonicals": {
+    "agile": [
+      "agile",
+      "metodologia agil",
+      "metodologias agiles"
+    ],
+    "artificial intelligence": [
+      "ai",
+      "artificial intelligence",
+      "ia",
+      "inteligencia artificial"
+    ],
+    "aws": [
+      "amazon web services",
+      "aws"
+    ],
+    "azure": [
+      "azure",
+      "microsoft azure"
+    ],
+    "bash": [
+      "bash"
+    ],
+    "ci/cd": [
+      "ci-cd",
+      "ci/cd",
+      "continuous delivery",
+      "continuous integration"
+    ],
+    "dam": [
+      "dam",
+      "desarrollo de aplicaciones multiplataforma"
+    ],
+    "daw": [
+      "daw",
+      "desarrollo de aplicaciones web"
+    ],
+    "deep learning": [
+      "aprendizaje profundo",
+      "deep learning",
+      "dl"
+    ],
+    "docker": [
+      "docker"
+    ],
+    "fastapi": [
+      "fast api",
+      "fastapi"
+    ],
+    "gcp": [
+      "gcp",
+      "google cloud",
+      "google cloud platform"
+    ],
+    "generative ai": [
+      "gen ai",
+      "genai",
+      "generative ai",
+      "ia generativa"
+    ],
+    "git": [
+      "control de versiones",
+      "git",
+      "version control"
+    ],
+    "github": [
+      "github"
+    ],
+    "gitlab": [
+      "gitlab"
+    ],
+    "javascript": [
+      "ecmascript",
+      "javascript",
+      "js"
+    ],
+    "kubernetes": [
+      "k8s",
+      "kube",
+      "kubernetes"
+    ],
+    "linux": [
+      "debian",
+      "gnu/linux",
+      "linux",
+      "ubuntu"
+    ],
+    "llm": [
+      "large language models",
+      "llm",
+      "llms",
+      "modelos de lenguaje"
+    ],
+    "machine learning": [
+      "aprendizaje automatico",
+      "machine learning",
+      "ml"
+    ],
+    "microservices": [
+      "microservices",
+      "microservicios"
+    ],
+    "mongodb": [
+      "mongo",
+      "mongodb"
+    ],
+    "node": [
+      "node",
+      "node.js",
+      "nodejs"
+    ],
+    "nosql": [
+      "nosql"
+    ],
+    "postgresql": [
+      "postgres",
+      "postgresql",
+      "psql"
+    ],
+    "python": [
+      "py",
+      "python"
+    ],
+    "react": [
+      "react",
+      "react.js",
+      "reactjs"
+    ],
+    "redis": [
+      "redis"
+    ],
+    "rest": [
+      "api rest",
+      "apis rest",
+      "rest",
+      "rest api",
+      "restful"
+    ],
+    "scrum": [
+      "kanban",
+      "scrum"
+    ],
+    "spring": [
+      "spring",
+      "spring boot",
+      "spring framework",
+      "springboot"
+    ],
+    "sql": [
+      "sql"
+    ],
+    "testing": [
+      "jest",
+      "pruebas unitarias",
+      "pytest",
+      "test",
+      "testing",
+      "tests",
+      "unit testing"
+    ],
+    "typescript": [
+      "ts",
+      "typescript"
+    ]
+  },
+  "related": {
+    "postgresql": [
+      "mysql",
+      "sql"
+    ],
+    "rest": [
+      "api",
+      "graphql"
+    ]
+  }
+}

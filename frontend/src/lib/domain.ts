@@ -103,42 +103,33 @@ export function extractSections(text: string): Partial<Record<SectionKey, string
 
 // --- keyword normalization (precision-first mirror of synonyms.py) --------
 function normalizeToken(t: string): string {
+  // Exact mirror of backend/app/core/synonyms.py normalize_tech_token.
   let s = t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  s = s.replace(/react\.js/g, "reactjs").replace(/node\.js/g, "nodejs").replace(/next\.js/g, "nextjs");
-  s = s.replace(/ci-cd/g, "ci/cd").replace(/restful apis?/g, "rest api").replace(/rest apis?/g, "rest api");
-  return s.trim();
+  s = s.replace(/\u2013|\u2014/g, "-").replace(/\s+/g, " ");
+  s = s
+    .replace(/react\.js/g, "reactjs")
+    .replace(/react js/g, "reactjs")
+    .replace(/node\.js/g, "nodejs")
+    .replace(/node js/g, "nodejs")
+    .replace(/next\.js/g, "nextjs")
+    .replace(/next js/g, "nextjs");
+  s = s.replace(/ci-cd/g, "ci/cd");
+  s = s.replace(/restful apis/g, "rest api").replace(/restful api/g, "rest api");
+  s = s.replace(/rest apis/g, "rest api");
+  return s.replace(/^[ .]+|[ .]+$/g, "");
 }
 
-export const TECH_SYNONYMS: Record<string, string[]> = {
-  kubernetes: ["kubernetes", "k8s", "kube"],
-  postgresql: ["postgresql", "postgres", "psql"],
-  javascript: ["javascript", "js", "ecmascript"],
-  typescript: ["typescript", "ts"],
-  python: ["python", "py"],
-  react: ["react", "reactjs"],
-  node: ["node", "nodejs"],
-  "ci/cd": ["ci/cd", "continuous integration", "continuous delivery"],
-  rest: ["rest", "rest api", "api rest", "apis rest", "restful"],
-  sql: ["sql"],
-  mongodb: ["mongodb", "mongo"],
-  "machine learning": ["machine learning", "ml"],
-  dam: ["dam", "desarrollo de aplicaciones multiplataforma"],
-  daw: ["daw", "desarrollo de aplicaciones web"],
-  git: ["git", "control de versiones", "version control"],
-  github: ["github"],
-  gitlab: ["gitlab"],
-  linux: ["linux", "ubuntu", "debian"],
-  bash: ["bash"],
-  docker: ["docker"],
-  aws: ["aws", "amazon web services"],
-};
+// SINGLE SOURCE OF TRUTH: ./i18n/synonyms.json, shared verbatim with
+// the Python backend (backend/app/core/synonyms.py loads the same file),
+// so both engines classify identically.
+import synonymsTable from "./i18n/synonyms.json";
 
-const RELATED: Record<string, string[]> = {
-  github: ["git"],
-  gitlab: ["git"],
-  "ci/cd": ["ci", "cd"],
-  postgresql: ["sql", "mysql"],
-};
+export const TECH_SYNONYMS: Record<string, string[]> = synonymsTable.canonicals;
+
+// Adjacent-but-not-equivalent canonicals (lower weight). Deliberately
+// small: git does NOT relate to github/gitlab and ci does NOT relate to
+// ci/cd — the conformance fixture pins those pairs as ABSENT.
+const RELATED: Record<string, string[]> = synonymsTable.related;
 
 const CANONICAL = new Map<string, string>();
 for (const [c, aliases] of Object.entries(TECH_SYNONYMS)) {
@@ -165,7 +156,10 @@ export function classifyMatch(keyword: string, text: string): { matchClass: Matc
   const kwNorm = normalizeToken(keyword);
   const aliases = TECH_SYNONYMS[canonical] ?? [keyword.toLowerCase()];
   if (tokenPresent(kwNorm, norm)) {
-    return { matchClass: kwNorm === canonical ? "EXACT" : "ALIAS", canonical };
+    if (kwNorm === canonical) return { matchClass: "EXACT", canonical };
+    const aliasNorms = new Set(aliases.map((a) => normalizeToken(a)));
+    if (aliasNorms.has(kwNorm)) return { matchClass: "ALIAS", canonical };
+    return { matchClass: "NORMALIZED", canonical };
   }
   for (const syn of aliases) {
     if (tokenPresent(syn, norm)) return { matchClass: "ALIAS", canonical };
