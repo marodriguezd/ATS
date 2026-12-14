@@ -530,9 +530,9 @@ export const api = {
     };
   },
 
-  async updateSettings(settings: { gemini_api_key?: string; openai_api_key?: string; default_provider?: string; api_url?: string; local_enabled?: boolean; local_model_id?: string }) {
+  async updateSettings(settings: { gemini_api_key?: string; default_provider?: string; api_url?: string; local_enabled?: boolean; local_model_id?: string }) {
+    // Local-only preferences always persist locally: that save is real.
     if (typeof window !== "undefined") {
-      if (settings.gemini_api_key) localStorage.setItem("ats_gemini_key", settings.gemini_api_key);
       if (settings.api_url) localStorage.setItem("ats_api_url", settings.api_url);
       if (typeof settings.local_enabled === "boolean")
         localStorage.setItem(LOCAL_ENABLED_KEY, settings.local_enabled ? "1" : "0");
@@ -540,15 +540,30 @@ export const api = {
     }
 
     const apiBase = getApiBase();
+    let res: Response | null = null;
     try {
-      const res = await fetch(`${apiBase}/settings/`, {
+      res = await fetch(`${apiBase}/settings/`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(settings)
       });
-      if (res.ok) return res.json();
-    } catch {}
-
-    return { status: "success" };
+    } catch {
+      res = null; // no backend reachable: standalone/offline mode
+    }
+    if (res?.ok) return res.json();
+    if (res) {
+      // The backend answered and rejected the save: surface it, never fake success.
+      let detail = `HTTP ${res.status}`;
+      try {
+        const body = await res.json();
+        if (typeof body?.detail === "string") detail = body.detail;
+      } catch {}
+      throw new Error(detail);
+    }
+    // Standalone mode: the local save is the real save.
+    if (typeof window !== "undefined" && settings.gemini_api_key) {
+      localStorage.setItem("ats_gemini_key", settings.gemini_api_key);
+    }
+    return { status: "success", mode: "local" };
   }
 };

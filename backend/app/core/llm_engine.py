@@ -67,6 +67,8 @@ class LLMEngine:
 
     @classmethod
     def get_api_key(cls, provider: str = "gemini") -> str | None:
+        """Environment fallback only. The API layer resolves the key saved
+        in Settings (the source of truth) and passes it explicitly."""
         if provider == "gemini":
             return os.getenv("GEMINI_API_KEY") or settings.GEMINI_API_KEY
         return None
@@ -167,6 +169,7 @@ class LLMEngine:
         target_keywords: list[str] | None = None,
         provider: str = "gemini",
         locale: str = "es",
+        api_key: str | None = None,
     ) -> dict[str, Any]:
         if provider not in SUPPORTED_PROVIDERS:
             raise ValueError(
@@ -187,7 +190,7 @@ class LLMEngine:
             '"measurement_y": str, "method_z": str}, "why_ats_loves_it": str}'
         )
         if provider == "gemini":
-            key = cls.get_api_key("gemini")
+            key = api_key or cls.get_api_key("gemini")
             if key:
                 try:
                     result = await cls._call_gemini(prompt, key)
@@ -216,6 +219,7 @@ class LLMEngine:
         key_skills: list[str] | None = None,
         provider: str = "gemini",
         locale: str = "es",
+        api_key: str | None = None,
     ) -> dict[str, Any]:
         if provider not in SUPPORTED_PROVIDERS:
             raise ValueError(
@@ -232,7 +236,7 @@ class LLMEngine:
             '"keywords_included": [str], "tips": [str]}'
         )
         if provider == "gemini":
-            key = cls.get_api_key("gemini")
+            key = api_key or cls.get_api_key("gemini")
             if key:
                 try:
                     result = await cls._call_gemini(prompt, key)
@@ -270,6 +274,7 @@ class LLMEngine:
         audit_summary: str = "",
         provider: str = "local_hf",
         locale: str = "es",
+        api_key: str | None = None,
     ) -> dict[str, Any]:
         """General resume assistant under the same factuality contract.
 
@@ -300,7 +305,7 @@ class LLMEngine:
         )
         text: str | None = None
         if provider == "gemini":
-            key = cls.get_api_key("gemini")
+            key = api_key or cls.get_api_key("gemini")
             if key:
                 try:
                     result = await cls._call_gemini(prompt, key)

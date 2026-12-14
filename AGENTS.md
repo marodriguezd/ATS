@@ -38,7 +38,9 @@ suites). Dual-engine parity is therefore a test result, not a promise.
   the repo owner every time, even with a green Gauntlet.
 - Releases are pre-releases until the owner has personally tested them
   (v1.0.0 is, at the time of writing, exactly that).
-- No logging of secrets; keys travel via header/env only. (The settings API
-  surface itself is test-covered; the logging half cannot be.)
+- No logging of secrets; the key saved in Settings is the source of truth
+  for the LLM engine (environment variable only as fallback), and the API
+  never returns key material. (The settings flow is test-covered in
+  `backend/tests/test_settings.py`; the logging half cannot be.)
 - A behavior change in one engine that the conformance fixtures cannot
   express still owes the other engine the same change, fixtures first.

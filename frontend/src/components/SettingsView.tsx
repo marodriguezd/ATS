@@ -11,18 +11,15 @@ interface SettingsViewProps {
 export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) => {
   const { t } = useI18n();
   const [geminiKey, setGeminiKey] = useState("");
-  const [openaiKey, setOpenaiKey] = useState("");
   const [provider, setProvider] = useState("gemini");
   const [localEnabled, setLocalEnabled] = useState(false);
   const [localModelId, setLocalModelId] = useState(DEFAULT_LOCAL_MODEL_ID);
   const [maskedGemini, setMaskedGemini] = useState("");
-  const [maskedOpenai, setMaskedOpenai] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [savedSuccess, setSavedSuccess] = useState(false);
 
   const applySettings = (data: Awaited<ReturnType<typeof api.getSettings>>) => {
     setMaskedGemini(data.gemini_api_key_masked || "");
-    setMaskedOpenai(data.openai_api_key_masked || "");
     setProvider(data.default_provider || "gemini");
     setLocalEnabled(Boolean(data.local_enabled));
     if (data.local_model_id) setLocalModelId(data.local_model_id);
@@ -62,12 +59,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
         local_model_id: localModelId,
       };
       if (geminiKey.trim()) updatePayload.gemini_api_key = geminiKey.trim();
-      if (openaiKey.trim()) updatePayload.openai_api_key = openaiKey.trim();
 
       await api.updateSettings(updatePayload);
       setSavedSuccess(true);
       setGeminiKey("");
-      setOpenaiKey("");
       await loadSettings();
       if (onSettingsSaved) onSettingsSaved();
       setTimeout(() => setSavedSuccess(false), 3000);
@@ -101,7 +96,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             <label className="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-1.5">
               {t.settings.providerLabel}
             </label>
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-3 gap-3">
               <button
                 type="button"
                 onClick={() => setProvider("gemini")}
@@ -119,16 +114,31 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
 
               <button
                 type="button"
-                onClick={() => setProvider("openai")}
+                onClick={() => setProvider("local_hf")}
                 className={`p-3 rounded-xl border text-left transition-all ${
-                  provider === "openai"
+                  provider === "local_hf"
                     ? "border-emerald-500 bg-emerald-50 text-emerald-950 font-bold shadow-2xs"
                     : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
                 }`}
               >
-                <div className="text-xs font-bold">OpenAI</div>
+                <div className="text-xs font-bold">Local HF</div>
                 <div className="text-[11px] text-slate-500 mt-0.5">
-                  {t.settings.openaiDesc}
+                  {t.settings.localHfDesc}
+                </div>
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setProvider("heuristic")}
+                className={`p-3 rounded-xl border text-left transition-all ${
+                  provider === "heuristic"
+                    ? "border-emerald-500 bg-emerald-50 text-emerald-950 font-bold shadow-2xs"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                <div className="text-xs font-bold">Heuristic</div>
+                <div className="text-[11px] text-slate-500 mt-0.5">
+                  {t.settings.heuristicDesc}
                 </div>
               </button>
             </div>
@@ -155,26 +165,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             <p className="text-[11px] text-slate-500 mt-1">
               {t.settings.geminiHint}
             </p>
-          </div>
-
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
-                {t.settings.openaiKeyLabel}
-              </label>
-              {maskedOpenai && (
-                <span className="text-[11px] text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded-md">
-                  {t.settings.activeKey(maskedOpenai)}
-                </span>
-              )}
-            </div>
-            <input
-              type="password"
-              value={openaiKey}
-              onChange={(e) => setOpenaiKey(e.target.value)}
-              placeholder={maskedOpenai ? t.settings.replaceKeyPlaceholder : "sk-..."}
-              className="w-full text-xs p-3 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
-            />
           </div>
 
           <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3">

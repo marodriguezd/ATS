@@ -1,4 +1,11 @@
 import os
+from pathlib import Path
+
+from dotenv import load_dotenv
+
+# The documented backend/.env is loaded for real. Real environment
+# variables win (override=False): the file is the fallback, not the master.
+load_dotenv(Path(__file__).resolve().parent.parent / ".env", override=False)
 
 
 def _csv_env(name: str, default: str) -> list[str]:
