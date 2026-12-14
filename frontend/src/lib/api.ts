@@ -117,6 +117,40 @@ function getLocalResumes(): StandaloneResume[] {
   return getStandaloneProfiles(currentLocale());
 }
 
+export interface AnalysisSummary {
+  id: number;
+  resume_id: number;
+  resume_title: string;
+  job_id: number | null;
+  overall_score: number;
+  created_at: string | null;
+}
+
+const LOCAL_ANALYSES_KEY = "ats_analyses_v1";
+
+export function getLocalAnalyses(): AnalysisSummary[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const parsed = JSON.parse(localStorage.getItem(LOCAL_ANALYSES_KEY) || "[]");
+    return Array.isArray(parsed) ? (parsed as AnalysisSummary[]) : [];
+  } catch {
+    return [];
+  }
+}
+
+export function saveLocalAnalyses(list: AnalysisSummary[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    localStorage.setItem(LOCAL_ANALYSES_KEY, JSON.stringify(list.slice(0, 50)));
+  } catch {
+    // quota/corruption: keep in-memory only, do not crash the app
+  }
+}
+
+function recordLocalAnalysis(entry: AnalysisSummary): void {
+  saveLocalAnalyses([entry, ...getLocalAnalyses()]);
+}
+
 function saveLocalResumes(resumes: StandaloneResume[]) {
   if (typeof window === "undefined") return;
   try {
@@ -356,7 +390,16 @@ export const api = {
     if (!found) {
       throw new Error(`Resume ${payload.resume_id} not found locally and backend is unavailable.`);
     }
-    return { ...standaloneAudit(found, payload.job_text || "", payload.locale ?? currentLocale()), engine: "standalone" as const } as unknown as { result: AuditResult; raw_ats_view: string; untangled_view?: string; engine?: string };
+    const outcome = standaloneAudit(found, payload.job_text || "", payload.locale ?? currentLocale());
+    recordLocalAnalysis({
+      id: Date.now(),
+      resume_id: found.id,
+      resume_title: found.title,
+      job_id: null,
+      overall_score: outcome.result.overall_score,
+      created_at: new Date().toISOString(),
+    });
+    return { ...outcome, engine: "standalone" as const } as unknown as { result: AuditResult; raw_ats_view: string; untangled_view?: string; engine?: string };
   },
 
   async autoFix(resume_id: number, job_text?: string, locale?: Locale): Promise<{ new_resume_id: number; perfected_score: AuditResult; raw_ats_view: string; untangled_view: string; warnings?: string[] }> {
@@ -565,5 +608,59 @@ export const api = {
       localStorage.setItem("ats_gemini_key", settings.gemini_api_key);
     }
     return { status: "success", mode: "local" };
+  },
+
+  // Real deletion (audit X-17), same honesty rule as updateSettings: an
+  // HTTP error from the backend surfaces; only a network failure means
+  // standalone mode, where the local deletion is the real deletion.
+  async deleteWithFallback(url: string, localDelete: () => void) {
+    let res: Response | null = null;
+    try {
+      res = await fetch(url, { method: "DELETE" });
+    } catch {
+      res = null;
+    }
+    if (res?.ok) return res.json();
+    if (res) {
+      let detail = `HTTP ${res.status}`;
+      try {
+        const body = await res.json();
+        if (typeof body?.detail === "string") detail = body.detail;
+      } catch {}
+      throw new Error(detail);
+    }
+    localDelete();
+    return { status: "deleted", mode: "local" };
+  },
+
+  async listAnalyses(): Promise<AnalysisSummary[]> {
+    const apiBase = getApiBase();
+    try {
+      const res = await fetch(`${apiBase}/audit/analyses`, {
+        signal: AbortSignal.timeout(2000),
+      });
+      if (res.ok) return res.json();
+    } catch {}
+    return getLocalAnalyses();
+  },
+
+  async deleteAnalysis(id: number) {
+    return this.deleteWithFallback(`${getApiBase()}/audit/analyses/${id}`, () => {
+      saveLocalAnalyses(getLocalAnalyses().filter((a) => a.id !== id));
+    });
+  },
+
+  async deleteResume(id: number) {
+    return this.deleteWithFallback(`${getApiBase()}/resumes/${id}`, () => {
+      saveLocalResumes(getLocalResumes().filter((r) => r.id !== id));
+      saveLocalAnalyses(getLocalAnalyses().filter((a) => a.resume_id !== id));
+    });
+  },
+
+  async wipeAllData() {
+    return this.deleteWithFallback(`${getApiBase()}/settings/data`, () => {
+      saveLocalResumes([]);
+      saveLocalAnalyses([]);
+    });
   }
 };

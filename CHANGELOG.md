@@ -5,6 +5,23 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Added
+
+- **Real deletion, backend and UI** (audit X-17/BE-13): the analyses
+  table is no longer write-only. New endpoints list and delete analyses
+  (`GET/DELETE /audit/analyses`), delete a resume with its analyses
+  (`DELETE /resumes/{id}`), delete a job offer without deleting its
+  analyses (`DELETE /jobs/{id}`, the link is nulled), and wipe all user
+  content (`DELETE /settings/data`: analyses, resumes, job offers;
+  app settings are configuration and stay). The audit screen gains an
+  analysis-history card with per-analysis deletion, a delete button for
+  the selected saved resume, and a confirmed delete-all action. The
+  standalone mode keeps the same contract locally: audits are recorded
+  in a local history and deletions apply to local storage, and — like
+  settings saves — a deletion the backend refuses is surfaced, never
+  faked. Tests: `backend/tests/test_deletion.py`, plus deletion cases
+  in `frontend/tests/api.test.ts`.
+
 ### Fixed
 
 - **Settings is now the source of truth for the LLM engine** (audit
