@@ -5,7 +5,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.core.scorer import ATSScorer
-from app.db.models import JobDescription
+from app.db.models import Analysis, JobDescription
 from app.db.session import get_db
 
 router = APIRouter(prefix="/jobs", tags=["Jobs"])
@@ -69,3 +69,15 @@ def get_job(job_id: int, db: Session = Depends(get_db)):
         "raw_text": job.raw_text,
         "keywords": json.loads(job.keywords_json) if job.keywords_json else None,
     }
+
+
+@router.delete("/{job_id}")
+def delete_job(job_id: int, db: Session = Depends(get_db)):
+    job = db.query(JobDescription).filter(JobDescription.id == job_id).first()
+    if not job:
+        raise HTTPException(status_code=404, detail="Oferta no encontrada")
+    # Analyses keep their scores; they just lose the job link.
+    db.query(Analysis).filter(Analysis.job_id == job_id).update({"job_id": None})
+    db.delete(job)
+    db.commit()
+    return {"status": "deleted", "id": job_id}

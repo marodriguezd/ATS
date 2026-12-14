@@ -5,7 +5,7 @@ from pydantic import BaseModel, field_validator
 from sqlalchemy.orm import Session
 
 from app.config import settings
-from app.db.models import AppSetting
+from app.db.models import Analysis, AppSetting, JobDescription, Resume
 from app.db.session import get_db
 
 router = APIRouter(prefix="/settings", tags=["Settings"])
@@ -108,3 +108,22 @@ def update_settings(payload: SettingsUpdate, db: Session = Depends(get_db)):
 
     db.commit()
     return {"status": "success"}
+
+
+@router.delete("/data")
+def wipe_data(db: Session = Depends(get_db)):
+    """Total deletion of user content: analyses, resumes and job offers.
+
+    App settings (provider, stored key) are configuration, not content,
+    and are kept; saving an empty key clears it.
+    """
+    counts = {
+        "analyses": db.query(Analysis).count(),
+        "resumes": db.query(Resume).count(),
+        "jobs": db.query(JobDescription).count(),
+    }
+    db.query(Analysis).delete()
+    db.query(Resume).delete()
+    db.query(JobDescription).delete()
+    db.commit()
+    return {"status": "wiped", **counts}

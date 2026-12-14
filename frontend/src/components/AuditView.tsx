@@ -16,8 +16,9 @@ import {
   CheckCircle2,
   Code2,
   Smartphone,
+  Trash2,
 } from "lucide-react";
-import { api, AuditResult } from "@/lib/api";
+import { api, AnalysisSummary, AuditResult } from "@/lib/api";
 import { downloadClientPdf, downloadClientDocx, downloadClientTxt } from "@/lib/clientExporter";
 import { ScoreGauge } from "./ScoreGauge";
 import { RawAtsView } from "./RawAtsView";
@@ -122,9 +123,87 @@ export const AuditView: React.FC = () => {
     }
   };
 
+  const [analyses, setAnalyses] = useState<AnalysisSummary[]>([]);
+
+  const fetchAnalyses = async () => {
+    try {
+      setAnalyses(await api.listAnalyses());
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
   useEffect(() => {
-    fetchSavedResumes();
+    let cancelled = false;
+    api
+      .listResumes()
+      .then((list) => {
+        if (!cancelled) setSavedResumes(list);
+      })
+      .catch((e) => console.error(e));
+    api
+      .listAnalyses()
+      .then((rows) => {
+        if (!cancelled) setAnalyses(rows);
+      })
+      .catch((e) => console.error(e));
+    return () => {
+      cancelled = true;
+    };
   }, []);
+
+  useEffect(() => {
+    if (!auditResult) return;
+    let cancelled = false;
+    api
+      .listAnalyses()
+      .then((rows) => {
+        if (!cancelled) setAnalyses(rows);
+      })
+      .catch((e) => console.error(e));
+    return () => {
+      cancelled = true;
+    };
+  }, [auditResult]);
+
+  const handleDeleteResume = async () => {
+    if (!resumeId) return;
+    if (!window.confirm(t.audit.deleteResumeConfirm)) return;
+    try {
+      await api.deleteResume(resumeId);
+      setResumeId(null);
+      setAuditResult(null);
+      await fetchSavedResumes();
+      await fetchAnalyses();
+    } catch (e) {
+      console.error(e);
+      alert(t.audit.deleteError);
+    }
+  };
+
+  const handleDeleteAnalysis = async (id: number) => {
+    try {
+      await api.deleteAnalysis(id);
+      setAnalyses((prev) => prev.filter((a) => a.id !== id));
+    } catch (e) {
+      console.error(e);
+      alert(t.audit.deleteError);
+    }
+  };
+
+  const handleWipeAll = async () => {
+    if (!window.confirm(t.audit.wipeConfirm)) return;
+    try {
+      await api.wipeAllData();
+      setResumeId(null);
+      setAuditResult(null);
+      await fetchSavedResumes();
+      await fetchAnalyses();
+    } catch (e) {
+      console.error(e);
+      alert(t.audit.deleteError);
+    }
+  };
 
   const handleSelectSaved = async (id: number) => {
     setResumeId(id);
@@ -355,6 +434,16 @@ export const AuditView: React.FC = () => {
                     </option>
                   ))}
                 </select>
+                {resumeId !== null && (
+                  <button
+                    type="button"
+                    onClick={handleDeleteResume}
+                    className="mt-2 inline-flex items-center space-x-1 text-[11px] font-semibold text-red-600 hover:text-red-800 cursor-pointer"
+                  >
+                    <Trash2 className="w-3.5 h-3.5" />
+                    <span>{t.audit.deleteResume}</span>
+                  </button>
+                )}
               </div>
             )}
 
@@ -373,6 +462,47 @@ export const AuditView: React.FC = () => {
                 {t.audit.dropHint}
               </div>
             </div>
+          </div>
+
+          <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xs font-bold text-slate-800 uppercase tracking-wide">
+                {t.audit.historyTitle}
+              </span>
+              <button
+                type="button"
+                onClick={handleWipeAll}
+                className="text-[11px] font-semibold text-red-600 hover:text-red-800 cursor-pointer"
+              >
+                {t.audit.wipeAll}
+              </button>
+            </div>
+            {analyses.length === 0 ? (
+              <p className="text-[11px] text-slate-500">{t.audit.noHistory}</p>
+            ) : (
+              <ul className="divide-y divide-slate-100">
+                {analyses.slice(0, 10).map((a) => (
+                  <li key={a.id} className="flex items-center justify-between py-1.5">
+                    <span className="text-[11px] text-slate-700 truncate mr-2">
+                      {a.resume_title || `#${a.resume_id}`}
+                      <span className="text-slate-400">
+                        {" "}
+                        · {a.overall_score}/100
+                        {a.created_at ? ` · ${a.created_at.slice(0, 10)}` : ""}
+                      </span>
+                    </span>
+                    <button
+                      type="button"
+                      title={t.audit.deleteAnalysis}
+                      onClick={() => handleDeleteAnalysis(a.id)}
+                      className="text-slate-400 hover:text-red-600 cursor-pointer shrink-0"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
 
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">

@@ -169,6 +169,16 @@ def get_resume(resume_id: int, db: Session = Depends(get_db)):
     }
 
 
+@router.delete("/{resume_id}")
+def delete_resume(resume_id: int, db: Session = Depends(get_db)):
+    resume = db.query(Resume).filter(Resume.id == resume_id).first()
+    if not resume:
+        raise HTTPException(status_code=404, detail="CV no encontrado")
+    db.delete(resume)  # its analyses go with it (delete-orphan cascade)
+    db.commit()
+    return {"status": "deleted", "id": resume_id}
+
+
 @router.get("/{resume_id}/export/{format_type}")
 def export_resume(resume_id: int, format_type: str, db: Session = Depends(get_db)):
     resume = db.query(Resume).filter(Resume.id == resume_id).first()

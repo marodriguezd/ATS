@@ -168,6 +168,38 @@ async def assistant(payload: AssistantRequest, db: Session = Depends(get_db)):
     return result
 
 
+@router.get("/analyses")
+def list_analyses(db: Session = Depends(get_db)):
+    rows = (
+        db.query(Analysis, Resume.title)
+        .outerjoin(Resume, Resume.id == Analysis.resume_id)
+        .order_by(Analysis.created_at.desc(), Analysis.id.desc())
+        .limit(200)
+        .all()
+    )
+    return [
+        {
+            "id": a.id,
+            "resume_id": a.resume_id,
+            "resume_title": title or "",
+            "job_id": a.job_id,
+            "overall_score": a.overall_score,
+            "created_at": a.created_at.isoformat() if a.created_at else None,
+        }
+        for a, title in rows
+    ]
+
+
+@router.delete("/analyses/{analysis_id}")
+def delete_analysis(analysis_id: int, db: Session = Depends(get_db)):
+    row = db.query(Analysis).filter(Analysis.id == analysis_id).first()
+    if not row:
+        raise HTTPException(status_code=404, detail="Análisis no encontrado")
+    db.delete(row)
+    db.commit()
+    return {"status": "deleted", "id": analysis_id}
+
+
 @router.post("/auto-fix")
 async def auto_fix_resume(payload: AutoFixRequest, db: Session = Depends(get_db)):
     resume = db.query(Resume).filter(Resume.id == payload.resume_id).first()
