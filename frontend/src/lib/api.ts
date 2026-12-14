@@ -188,22 +188,40 @@ export const api = {
 
     const resumeTitle = title || file.name;
     let text = "";
+    const isPdf = file.name.endsWith(".pdf") || file.type === "application/pdf";
+    const isDocx =
+      file.name.endsWith(".docx") ||
+      file.type === "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
 
-    if (file.name.endsWith(".pdf") || file.type === "application/pdf") {
+    // Real client-side extraction per format, with layout signals so the
+    // standalone engine can fire the same penalties as the backend.
+    const { extractPdfDocument, extractTextFromDocx, parseRawResumeText, SINGLE_PAGE_LAYOUT } =
+      await import("./pdfTextExtractor");
+    let layout = SINGLE_PAGE_LAYOUT;
+    let layoutIssues: { type: string; severity: "high" | "medium" | "low"; message: string; page?: number }[] = [];
+    if (isPdf) {
       try {
-        const { extractTextFromPdf } = await import("./pdfTextExtractor");
-        text = await extractTextFromPdf(file);
+        const extracted = await extractPdfDocument(file);
+        text = extracted.text;
+        layout = extracted.layout;
+        layoutIssues = extracted.issues;
       } catch (err) {
         console.error("Error al extraer texto del PDF en cliente:", err);
       }
-    }
-
-    if (!text && !file.name.endsWith(".pdf") && file.type !== "application/pdf") {
+    } else if (isDocx) {
+      try {
+        const extracted = await extractTextFromDocx(file);
+        text = extracted.text;
+        layout = extracted.layout;
+        layoutIssues = extracted.issues;
+      } catch (err) {
+        console.error("Error al extraer texto del DOCX en cliente:", err);
+      }
+    } else {
       text = await file.text().catch(() => "");
     }
 
-    const { parseRawResumeText } = await import("./pdfTextExtractor");
-    const parsedData = parseRawResumeText(text, resumeTitle);
+    const parsedData = parseRawResumeText(text, resumeTitle, layout);
 
     const localList = getLocalResumes();
     const newId = localList.reduce((m, r) => Math.max(m, r.id), 20) + 1;
@@ -231,7 +249,7 @@ export const api = {
     const newResume: StandaloneResume = {
       id: newId,
       title: resumeTitle,
-      file_type: file.name.endsWith(".pdf") ? "pdf" : "txt",
+      file_type: isPdf ? "pdf" : isDocx ? "docx" : "txt",
       created_at: new Date().toISOString(),
       origin: "user",
       engine: "standalone",
@@ -239,12 +257,12 @@ export const api = {
       parsed: {
         raw_text: text || parsedData.raw_text || "",
         raw_ats_view: (text || "").trim(),
-        total_pages: 1,
-        is_multi_column: false,
-        has_tables: false,
+        total_pages: parsedData.total_pages,
+        is_multi_column: parsedData.is_multi_column,
+        has_tables: parsedData.has_tables,
         contact_info: { email: parsedData.email, phone: parsedData.phone, linkedin: parsedData.linkedin, github: parsedData.github },
         sections: canonicalSections as StandaloneResume["parsed"]["sections"],
-        formatting_issues: [],
+        formatting_issues: layoutIssues,
         full_name: parsedData.full_name,
         summary: parsedData.summary,
       },
