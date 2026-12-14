@@ -15,7 +15,7 @@ class Resume(Base):
 
     id = Column(Integer, primary_key=True, index=True)
     title = Column(String(255), nullable=False)
-    file_type = Column(String(50), default="json")  # pdf, docx, json
+    file_type = Column(String(50), default="json")
     raw_text = Column(Text, nullable=False)
     parsed_json = Column(Text, nullable=True)  # JSON with structured fields
     created_at = Column(DateTime, default=_utcnow)
@@ -33,7 +33,7 @@ class JobDescription(Base):
     title = Column(String(255), nullable=False)
     company = Column(String(255), nullable=True)
     raw_text = Column(Text, nullable=False)
-    keywords_json = Column(Text, nullable=True)  # Extracted keywords
+    keywords_json = Column(Text, nullable=True)
     created_at = Column(DateTime, default=_utcnow)
 
     analyses = relationship(
@@ -55,9 +55,7 @@ class Analysis(Base):
     format_score = Column(Integer, default=0)
 
     raw_ats_view = Column(Text, nullable=True)
-    analysis_details_json = Column(
-        Text, nullable=True
-    )  # detailed breakdowns & suggestions
+    analysis_details_json = Column(Text, nullable=True)
     created_at = Column(DateTime, default=_utcnow)
 
     resume = relationship("Resume", back_populates="analyses")

@@ -50,7 +50,6 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
   return (
     <div className="bg-white border border-slate-200 rounded-2xl p-6 shadow-xs">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-100">
-        {/* Main circular score */}
         <div className="flex items-center space-x-6">
           <div className="relative flex items-center justify-center w-28 h-28 rounded-full border-8 border-slate-100">
             <div
@@ -75,7 +74,6 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
           </div>
         </div>
 
-        {/* Quick summary status */}
         <div className="grid grid-cols-2 gap-3 w-full sm:w-auto">
           {subMetrics.map((m, idx) => (
             <div key={idx} className="bg-slate-50 border border-slate-200 rounded-xl p-3 min-w-[130px]">

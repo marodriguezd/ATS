@@ -1,6 +1,6 @@
 import io
 import re
-from typing import Any, ClassVar
+from typing import Any
 
 import docx
 import pdfplumber
@@ -16,10 +16,6 @@ class ATSParser:
 
     # Canonical section detection lives in sections.py (exact normalized
     # headers; experience and projects are disjoint).
-
-    STANDARD_SECTION_PATTERNS: ClassVar[
-        dict
-    ] = {}  # legacy placeholder; see sections.py
 
     EMAIL_REGEX = r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+"
     # Require 8+ digits with separators; avoids matching years like 2023.
@@ -61,7 +57,6 @@ class ATSParser:
                             }
                         )
 
-                    # Run spatial column untangler
                     p_naive, p_untangled, p_is_multi, _ = ColumnUntangler.untangle_page(
                         page
                     )
@@ -126,7 +121,6 @@ class ATSParser:
         full_untangled_text = "\n\n".join(untangled_text_pages)
         effective_text = full_untangled_text if is_multi_column else full_naive_text
 
-        # Check total pages length
         if total_pages > 2:
             formatting_issues.append(
                 {
@@ -138,11 +132,9 @@ class ATSParser:
                 }
             )
 
-        # Structured parsing using spatially untangled text
         parsed_sections = cls._extract_sections(effective_text)
         contact_info = cls._extract_contact_info(effective_text)
 
-        # Contact check
         if not contact_info.get("email"):
             formatting_issues.append(
                 {
@@ -189,7 +181,6 @@ class ATSParser:
                     "message": "El documento contiene tablas de Word. Aunque DOCX es legible por ATS, las tablas complejas pueden perder jerarquía.",
                 }
             )
-            # Also extract table text into raw text
             for table in doc.tables:
                 for row in table.rows:
                     row_text = " | ".join(

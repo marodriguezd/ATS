@@ -43,7 +43,7 @@ With a job description: keyword 0.40 / evidence 0.25 / parseability 0.20 / forma
 
 1. Auto-fix and LLM paths never introduce emails, phones, companies, dates, degrees, or metrics absent from the source document.
 2. LLM prompts forbid invention; outputs are schema-validated and metric-gated (unsupported metrics are rejected in favor of the truthful fallback).
-3. Only implemented providers are advertised (`gemini`, `heuristic`), and `provider` genuinely selects behavior.
+3. Only implemented providers are advertised (`gemini`, `heuristic`, `local_hf`), and `provider` genuinely selects behavior.
 4. Covered by `backend/tests/test_factuality.py` (5 invariant tests) that fail loudly on regression.
 
 ## Security model

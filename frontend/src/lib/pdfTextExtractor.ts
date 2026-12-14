@@ -1,4 +1,3 @@
-// Pure client-side PDF text extractor and resume parser for standalone web usage
 
 export interface ParsedResumeResult {
   full_name: string;
@@ -43,7 +42,6 @@ export async function extractTextFromPdf(file: File | ArrayBuffer): Promise<stri
     const page = await doc.getPage(i);
     const content = await page.getTextContent();
 
-    // Map items with spatial coordinates
     interface PdfTextItem { str: string; transform: [number, number, number, number, number, number] }
     const isTextItem = (it: unknown): it is PdfTextItem => {
       if (typeof it !== "object" || it === null) return false;
@@ -113,7 +111,6 @@ export function parseRawResumeText(rawText: string, fallbackTitle?: string): Par
   const linkedinRegex = /(?:https?:\/\/)?(?:www\.)?linkedin\.com\/in\/([a-zA-Z0-9_-]+)/i;
   const githubRegex = /(?:https?:\/\/)?(?:www\.)?github\.com\/([a-zA-Z0-9_-]+)/i;
 
-  // 1. Contact Info Extraction (scan header lines first, then entire doc)
   for (let i = 0; i < Math.min(rawLines.length, 12); i++) {
     const line = rawLines[i];
 
@@ -173,7 +170,6 @@ export function parseRawResumeText(rawText: string, fallbackTitle?: string): Par
     }
   }
 
-  // Fallback scan for phone and email in the rest of document if not in header
   if (!email) {
     const em = sanitizedText.match(emailRegex);
     if (em) email = em[0];
@@ -183,7 +179,6 @@ export function parseRawResumeText(rawText: string, fallbackTitle?: string): Par
     if (ph) phone = ph[0].replace(/\s+/g, " ");
   }
 
-  // Fallback for name from "Soy [Nombre]..." or fallback title
   if (!fullName) {
     const soyMatch = sanitizedText.match(/Soy\s+([A-ZÁÉÍÓÚÑ][a-záéíóúñ]+(?:\s+[A-ZÁÉÍÓÚÑ][a-záéíóúñ]+)*)/i);
     if (soyMatch) {
@@ -198,7 +193,6 @@ export function parseRawResumeText(rawText: string, fallbackTitle?: string): Par
     }
   }
 
-  // 2. Structured Section Headers Parser
   const sectionHeaderMap: Record<string, string[]> = {
     "PERFIL PROFESIONAL": ["PERFIL", "PERFIL PROFESIONAL", "RESUMEN", "RESUMEN PROFESIONAL", "SOBRE MÍ", "EXTRACTO"],
     "EXPERIENCIA": ["EXPERIENCIA", "EXPERIENCIA LABORAL", "EXPERIENCIA PROFESIONAL", "HISTORIAL LABORAL", "TRAYECTORIA PROFESIONAL"],
@@ -213,7 +207,6 @@ export function parseRawResumeText(rawText: string, fallbackTitle?: string): Par
   const summaryLines: string[] = [];
 
   for (const line of rawLines) {
-    // Skip candidate header lines
     if (fullName && line.includes(fullName)) continue;
     if (email && line.includes(email)) continue;
     if (phone && line.includes(phone)) continue;
@@ -243,7 +236,6 @@ export function parseRawResumeText(rawText: string, fallbackTitle?: string): Par
       const items = line.split("  |  ").map((s) => s.trim()).filter(Boolean);
       sections[currentSection].push(...items);
     } else {
-      // Content before any recognized section header
       if (line.toLowerCase().startsWith("soy ") || line.toLowerCase().includes("perfil")) {
         summaryLines.push(line);
       }

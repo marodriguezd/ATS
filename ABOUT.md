@@ -26,7 +26,7 @@ A transparent, heuristic **ATS-readability analyzer**: it examines document stru
 
 ## LLM behavior
 
-Optional Gemini-assisted rewriting under strict prompts (no invented metrics, employers, dates, technologies). Responses are schema-validated; outputs introducing unsupported metrics are rejected in favor of a deterministic fallback that only improves wording and marks missing evidence as `[missing …]`. Only `gemini` and `heuristic` providers exist; `provider` genuinely selects behavior. Keys travel via header (not URL) and are never logged; the server never returns key material.
+Optional Gemini-assisted rewriting under strict prompts (no invented metrics, employers, dates, technologies). Responses are schema-validated; outputs introducing unsupported metrics are rejected in favor of a deterministic fallback that only improves wording and marks missing evidence as `[missing …]`. Only `gemini`, `heuristic` and `local_hf` providers exist; `provider` genuinely selects behavior. Keys travel via header (not URL) and are never logged; the server never returns key material.
 
 ## Security model
 

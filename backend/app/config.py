@@ -10,7 +10,6 @@ class Settings:
     PROJECT_NAME: str = "ATS Resume Suite"
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./ats_suite.db")
     GEMINI_API_KEY: str | None = os.getenv("GEMINI_API_KEY", None)
-    OPENAI_API_KEY: str | None = os.getenv("OPENAI_API_KEY", None)
     DEFAULT_LLM_PROVIDER: str = os.getenv("DEFAULT_LLM_PROVIDER", "gemini")
     DEFAULT_MODEL: str = os.getenv("DEFAULT_MODEL", "gemini-2.5-flash")
     # Local Hugging Face model (<=3B). Default honors the user's pick: Qwen3-1.7B.

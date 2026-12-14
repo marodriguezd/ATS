@@ -5,6 +5,16 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Removed
+
+- **Mechanical purge from the 2026-12-14 full audit**: narration-only
+  comments in backend and frontend, the unused legacy
+  `STANDARD_SECTION_PATTERNS` placeholder and the unused `OPENAI_API_KEY`
+  config field, and the five unreferenced Next.js template SVGs in
+  `frontend/public`. Docs corrected where they had drifted from the code
+  (implemented providers now list `local_hf`; a stale phase-2 note was
+  removed). No behavior changes.
+
 ### Added
 
 - **Engine output and demo content internationalization**: the analysis
@@ -27,7 +37,6 @@ pre-releases until they have been personally tested by the maintainer.
   the same typed dictionaries, so the header selector offers all six
   locales (ES, EN, DE, FR, IT, ZH-CN) and the parity guardrail covers every
   one of them. `document.documentElement.lang` maps the `zh` id to `zh-CN`.
-  Demo content and engine analysis output remain as in phase 1.
 - **UI internationalization, phase 1 (ES/EN)** toward the closed locale set
   (ES, EN, DE, FR, IT, ZH-CN): dependency-free dictionary + context in
   `frontend/src/lib/i18n/`, Spanish as the source-of-truth shape (any missing

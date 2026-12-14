@@ -152,7 +152,6 @@ export const api = {
       console.warn("Backend no disponible, procesando en modo cliente standalone.");
     }
 
-    // Client-side fallback with real PDF extraction
     const resumeTitle = title || file.name;
     let text = "";
 
@@ -281,7 +280,6 @@ export const api = {
         if (Array.isArray(list) && list.length > 0) return list;
       }
     } catch {
-      // Backend offline
     }
     return getLocalResumes().map((r) => ({
       id: r.id,
@@ -301,7 +299,6 @@ export const api = {
       clearTimeout(timeoutId);
       if (res.ok) return res.json();
     } catch {
-      // Backend offline
     }
 
     const found = getLocalResumes().find((r) => r.id === id);
@@ -355,7 +352,6 @@ export const api = {
       console.warn("Calculando auditoría en motor cliente local.");
     }
 
-    // Client-side standalone audit execution (explicit engine marker)
     const found = getLocalResumes().find((r) => r.id === payload.resume_id);
     if (!found) {
       throw new Error(`Resume ${payload.resume_id} not found locally and backend is unavailable.`);
@@ -390,7 +386,6 @@ export const api = {
   },
 
   async rewriteBullet(bullet: string, role_context?: string, target_keywords?: string[], provider?: string, locale?: Locale) {
-    // 1) On-device local LLM (WebGPU) when enabled or explicitly requested.
     if (provider === "local" || (isLocalLlmEnabled() && provider !== "gemini")) {
       try {
         const [{ buildBulletPrompt }, { localRewriteBullet }] = await Promise.all([
@@ -407,7 +402,6 @@ export const api = {
         // localAttempted + fallback => model unavailable: keep trying backend below
         if (!(local as { fallback?: boolean }).fallback) return local;
       } catch {
-        // fall through to backend/heuristic
       }
     }
     const apiBase = getApiBase();
@@ -456,7 +450,6 @@ export const api = {
         );
         if (!(local as { fallback?: boolean }).fallback) return local;
       } catch {
-        // fall through
       }
     }
     const apiBase = getApiBase();
@@ -494,10 +487,11 @@ export const api = {
         const res = await localChat(prompt, getLocalModelId());
         return { answer: res.text, engine: res.engine, fallback: res.fallback, model: getLocalModelId() };
       } catch {
-        // fall through to backend attempt below
+        // fall through to the grounded heuristic answer below
       }
     }
-    // Backend has no generic chat endpoint: return a grounded heuristic answer.
+    // The backend does expose an assistant endpoint, but this client never calls it:
+    // return a grounded heuristic answer instead.
     const tips: string[] = [];
     if (context.auditSummary) tips.push(context.auditSummary.slice(0, 800));
     if (context.jobText) tips.push("Compara tus viñetas con la oferta y añade solo keywords que ya puedas acreditar.");
