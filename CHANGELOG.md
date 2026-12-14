@@ -5,6 +5,21 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Fixed
+
+- **Settings is now the source of truth for the LLM engine** (audit
+  BE-01/X-12): a Gemini key saved in the app is the key the engine is
+  called with, and the saved default provider governs LLM requests that
+  do not name one; the environment variable remains as fallback only.
+  The settings client no longer reports success when the backend rejects
+  a save (it surfaces the backend's error instead), and the key is only
+  persisted in the browser when no backend answers (standalone mode).
+  The Settings screen only offers providers the backend actually accepts
+  (Gemini, Local HF, Heuristic) — the OpenAI option and key field are
+  gone. The documented `backend/.env` is now actually loaded (real
+  environment variables still win). New tests pin the whole flow
+  (`backend/tests/test_settings.py`, `frontend/tests/api.test.ts`).
+
 ### Removed
 
 - **Mechanical purge from the 2026-12-14 full audit**: narration-only

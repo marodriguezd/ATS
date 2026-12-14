@@ -65,9 +65,9 @@ export const es = {
       "Personaliza el motor de IA para las sugerencias de redacción STAR y adaptación de palabras clave.",
     providerLabel: "Proveedor Principal de IA",
     geminiDesc: "Recomendado (Gemini 2.5 Flash, ultrarrápido y económico)",
-    openaiDesc: "GPT-4o y GPT-4o-mini",
+    localHfDesc: "Modelo local en el servidor (Hugging Face, ≤3B)",
+    heuristicDesc: "Sin IA: reescritura determinista y segura",
     geminiKeyLabel: "Google Gemini API Key",
-    openaiKeyLabel: "OpenAI API Key (Opcional)",
     activeKey: (masked: string) => `Activa: ${masked}`,
     replaceKeyPlaceholder: "Introduce nueva clave para reemplazar...",
     geminiHint:
@@ -80,7 +80,7 @@ export const es = {
     localWebgpuNote:
       "WebGPU: Chrome/Edge 113+. Sin WebGPU verás un aviso y se usará el fallback heuristic sin inventar datos.",
     securityNote:
-      "Modo navegador: la clave se guarda en localStorage (legible por cualquier script de la pagina). Evita claves con permisos amplios; prefiere el modo servidor con variables de entorno. El servidor nunca devuelve claves completas ni parciales.",
+      "Modo servidor: la clave que guardes aquí es la que usa el motor (la variable de entorno es solo un respaldo) y el servidor nunca devuelve claves. Modo navegador (sin servidor): la clave se guarda en localStorage, legible por cualquier script de la página; evita claves con permisos amplios.",
     saved: "Ajustes guardados correctamente",
     saving: "Guardando...",
     save: "Guardar Ajustes",
@@ -307,9 +307,9 @@ export const en: Dictionary = {
       "Customize the AI engine behind the STAR writing suggestions and keyword tailoring.",
     providerLabel: "Main AI Provider",
     geminiDesc: "Recommended (Gemini 2.5 Flash, ultra-fast and inexpensive)",
-    openaiDesc: "GPT-4o and GPT-4o-mini",
+    localHfDesc: "Local model on the server (Hugging Face, ≤3B)",
+    heuristicDesc: "No AI: deterministic, safe rewriting",
     geminiKeyLabel: "Google Gemini API Key",
-    openaiKeyLabel: "OpenAI API Key (Optional)",
     activeKey: (masked: string) => `Active: ${masked}`,
     replaceKeyPlaceholder: "Enter a new key to replace...",
     geminiHint: "You can get a free key at Google AI Studio (aistudio.google.com).",
@@ -321,7 +321,7 @@ export const en: Dictionary = {
     localWebgpuNote:
       "WebGPU: Chrome/Edge 113+. Without WebGPU you will see a warning and the heuristic fallback will be used, without inventing data.",
     securityNote:
-      "Browser mode: the key is stored in localStorage (readable by any script on the page). Avoid keys with broad permissions; prefer server mode with environment variables. The server never returns full or partial keys.",
+      "Server mode: the key you save here is the one the engine uses (the environment variable is only a fallback) and the server never returns keys. Browser mode (no server): the key is stored in localStorage, readable by any script on the page; avoid keys with broad permissions.",
     saved: "Settings saved successfully",
     saving: "Saving...",
     save: "Save Settings",
@@ -546,9 +546,9 @@ export const de: Dictionary = {
       "Passe die KI-Engine für die STAR-Formulierungsvorschläge und die Keyword-Anpassung an.",
     providerLabel: "Haupt-KI-Anbieter",
     geminiDesc: "Empfohlen (Gemini 2.5 Flash, ultraschnell und günstig)",
-    openaiDesc: "GPT-4o und GPT-4o-mini",
+    localHfDesc: "Lokales Modell auf dem Server (Hugging Face, ≤3B)",
+    heuristicDesc: "Ohne KI: deterministisches, sicheres Umschreiben",
     geminiKeyLabel: "Google Gemini API Key",
-    openaiKeyLabel: "OpenAI API Key (Optional)",
     activeKey: (masked: string) => `Aktiv: ${masked}`,
     replaceKeyPlaceholder: "Neuen Schlüssel zum Ersetzen eingeben...",
     geminiHint:
@@ -561,7 +561,7 @@ export const de: Dictionary = {
     localWebgpuNote:
       "WebGPU: Chrome/Edge 113+. Ohne WebGPU siehst du einen Hinweis und es wird der heuristische Fallback verwendet, ohne Daten zu erfinden.",
     securityNote:
-      "Browsermodus: Der Schlüssel wird in localStorage gespeichert (von jedem Skript der Seite lesbar). Vermeide Schlüssel mit weitreichenden Berechtigungen; bevorzuge den Servermodus mit Umgebungsvariablen. Der Server gibt niemals vollständige oder teilweise Schlüssel zurück.",
+      "Servermodus: Der hier gespeicherte Schlüssel ist der, den die Engine verwendet (die Umgebungsvariable ist nur ein Fallback), und der Server gibt niemals Schlüssel zurück. Browsermodus (ohne Server): Der Schlüssel wird in localStorage gespeichert, von jedem Skript der Seite lesbar; vermeide Schlüssel mit weitreichenden Berechtigungen.",
     saved: "Einstellungen erfolgreich gespeichert",
     saving: "Speichern...",
     save: "Einstellungen speichern",
@@ -786,9 +786,9 @@ export const fr: Dictionary = {
       "Personnalise le moteur d'IA pour les suggestions de rédaction STAR et l'adaptation des mots-clés.",
     providerLabel: "Fournisseur d'IA principal",
     geminiDesc: "Recommandé (Gemini 2.5 Flash, ultra-rapide et économique)",
-    openaiDesc: "GPT-4o et GPT-4o-mini",
+    localHfDesc: "Modèle local sur le serveur (Hugging Face, ≤3B)",
+    heuristicDesc: "Sans IA : réécriture déterministe et sûre",
     geminiKeyLabel: "Clé API Google Gemini",
-    openaiKeyLabel: "Clé API OpenAI (Optionnelle)",
     activeKey: (masked: string) => `Active : ${masked}`,
     replaceKeyPlaceholder: "Saisis une nouvelle clé pour la remplacer...",
     geminiHint:
@@ -801,7 +801,7 @@ export const fr: Dictionary = {
     localWebgpuNote:
       "WebGPU : Chrome/Edge 113+. Sans WebGPU, tu verras un avertissement et le repli heuristique sera utilisé, sans inventer de données.",
     securityNote:
-      "Mode navigateur : la clé est conservée dans localStorage (lisible par tout script de la page). Évite les clés à permissions larges ; préfère le mode serveur avec variables d'environnement. Le serveur ne renvoie jamais de clés complètes ni partielles.",
+      "Mode serveur : la clé enregistrée ici est celle qu'utilise le moteur (la variable d'environnement n'est qu'un repli) et le serveur ne renvoie jamais de clés. Mode navigateur (sans serveur) : la clé est conservée dans localStorage, lisible par tout script de la page ; évite les clés à permissions larges.",
     saved: "Réglages enregistrés correctement",
     saving: "Enregistrement...",
     save: "Enregistrer les réglages",
@@ -1026,9 +1026,9 @@ export const it: Dictionary = {
       "Personalizza il motore di IA per i suggerimenti di redazione STAR e l'adattamento delle parole chiave.",
     providerLabel: "Fornitore principale di IA",
     geminiDesc: "Consigliato (Gemini 2.5 Flash, ultraveloce ed economico)",
-    openaiDesc: "GPT-4o e GPT-4o-mini",
+    localHfDesc: "Modello locale sul server (Hugging Face, ≤3B)",
+    heuristicDesc: "Senza IA: riscrittura deterministica e sicura",
     geminiKeyLabel: "Google Gemini API Key",
-    openaiKeyLabel: "OpenAI API Key (Opzionale)",
     activeKey: (masked: string) => `Attiva: ${masked}`,
     replaceKeyPlaceholder: "Inserisci una nuova chiave per sostituirla...",
     geminiHint:
@@ -1041,7 +1041,7 @@ export const it: Dictionary = {
     localWebgpuNote:
       "WebGPU: Chrome/Edge 113+. Senza WebGPU vedrai un avviso e verrà usato il fallback euristico, senza inventare dati.",
     securityNote:
-      "Modalità browser: la chiave viene salvata in localStorage (leggibile da qualsiasi script della pagina). Evita chiavi con permessi ampi; preferisci la modalità server con variabili d'ambiente. Il server non restituisce mai chiavi complete né parziali.",
+      "Modalità server: la chiave salvata qui è quella che usa il motore (la variabile d'ambiente è solo un ripiego) e il server non restituisce mai chiavi. Modalità browser (senza server): la chiave viene salvata in localStorage, leggibile da qualsiasi script della pagina; evita chiavi con permessi ampi.",
     saved: "Impostazioni salvate correttamente",
     saving: "Salvataggio...",
     save: "Salva impostazioni",
@@ -1263,9 +1263,9 @@ export const zh: Dictionary = {
     subtitle: "自定义用于 STAR 写作建议和关键词适配的 AI 引擎。",
     providerLabel: "主要 AI 提供商",
     geminiDesc: "推荐（Gemini 2.5 Flash，超快且便宜）",
-    openaiDesc: "GPT-4o 和 GPT-4o-mini",
+    localHfDesc: "服务器上的本地模型 (Hugging Face, ≤3B)",
+    heuristicDesc: "无 AI：确定性、安全改写",
     geminiKeyLabel: "Google Gemini API Key",
-    openaiKeyLabel: "OpenAI API Key（可选）",
     activeKey: (masked: string) => `当前：${masked}`,
     replaceKeyPlaceholder: "输入新密钥以替换...",
     geminiHint: "你可以在 Google AI Studio (aistudio.google.com) 获取免费密钥。",
@@ -1277,7 +1277,7 @@ export const zh: Dictionary = {
     localWebgpuNote:
       "WebGPU：Chrome/Edge 113+。没有 WebGPU 时你会看到警告，并使用启发式回退，不会编造数据。",
     securityNote:
-      "浏览器模式：密钥保存在 localStorage 中（页面上的任何脚本都可读取）。避免使用权限广泛的密钥；优先使用带环境变量的服务器模式。服务器从不返回完整或部分密钥。",
+      "服务器模式：在此保存的密钥就是引擎使用的密钥（环境变量只是备用），服务器从不返回密钥。浏览器模式（无服务器）：密钥保存在 localStorage 中，页面上的任何脚本都可读取；避免使用权限广泛的密钥。",
     saved: "设置已成功保存",
     saving: "保存中...",
     save: "保存设置",

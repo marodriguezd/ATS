@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
+from app.api.settings import effective_gemini_key, effective_provider
 from app.config import settings
 from app.core.auto_fixer import ATSAutoFixer
 from app.core.exporter import ATSExporter
@@ -34,7 +35,7 @@ class BulletRewriteRequest(BaseModel):
     bullet: str = Field(min_length=1, max_length=2000)
     role_context: str | None = Field(default="Experiencia laboral", max_length=500)
     target_keywords: list[str] | None = Field(default_factory=list, max_length=20)
-    provider: str | None = "gemini"
+    provider: str | None = None
     locale: str | None = Field(default="es", max_length=10)
 
 
@@ -42,7 +43,7 @@ class SummaryOptimizeRequest(BaseModel):
     current_summary: str = Field(min_length=1, max_length=5000)
     job_text: str = Field(min_length=1, max_length=20000)
     key_skills: list[str] | None = Field(default_factory=list, max_length=30)
-    provider: str | None = "gemini"
+    provider: str | None = None
     locale: str | None = Field(default="es", max_length=10)
 
 
@@ -51,7 +52,7 @@ class AssistantRequest(BaseModel):
     resume_text: str | None = Field(default="", max_length=8000)
     job_text: str | None = Field(default="", max_length=20000)
     audit_summary: str | None = Field(default="", max_length=3000)
-    provider: str | None = "local_hf"
+    provider: str | None = None
     locale: str | None = Field(default="es", max_length=10)
 
 
@@ -117,14 +118,15 @@ def run_audit(payload: AuditRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/rewrite-bullet")
-async def rewrite_bullet(payload: BulletRewriteRequest):
+async def rewrite_bullet(payload: BulletRewriteRequest, db: Session = Depends(get_db)):
     try:
         result = await LLMEngine.rewrite_bullet(
             bullet=payload.bullet,
             role_context=payload.role_context,
             target_keywords=payload.target_keywords,
-            provider=payload.provider or "gemini",
+            provider=effective_provider(db, payload.provider, "gemini"),
             locale=payload.locale or "es",
+            api_key=effective_gemini_key(db),
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
@@ -132,14 +134,17 @@ async def rewrite_bullet(payload: BulletRewriteRequest):
 
 
 @router.post("/optimize-summary")
-async def optimize_summary(payload: SummaryOptimizeRequest):
+async def optimize_summary(
+    payload: SummaryOptimizeRequest, db: Session = Depends(get_db)
+):
     try:
         result = await LLMEngine.generate_tailored_summary(
             current_summary=payload.current_summary,
             job_description=payload.job_text,
             key_skills=payload.key_skills,
-            provider=payload.provider or "gemini",
+            provider=effective_provider(db, payload.provider, "gemini"),
             locale=payload.locale or "es",
+            api_key=effective_gemini_key(db),
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e
@@ -147,15 +152,16 @@ async def optimize_summary(payload: SummaryOptimizeRequest):
 
 
 @router.post("/assistant")
-async def assistant(payload: AssistantRequest):
+async def assistant(payload: AssistantRequest, db: Session = Depends(get_db)):
     try:
         result = await LLMEngine.generate_assistant_answer(
             question=payload.question,
             resume_text=payload.resume_text or "",
             job_text=payload.job_text or "",
             audit_summary=payload.audit_summary or "",
-            provider=payload.provider or "local_hf",
+            provider=effective_provider(db, payload.provider, "local_hf"),
             locale=payload.locale or "es",
+            api_key=effective_gemini_key(db),
         )
     except ValueError as e:
         raise HTTPException(status_code=400, detail=str(e)) from e

@@ -13,6 +13,25 @@ router = APIRouter(prefix="/settings", tags=["Settings"])
 ALLOWED_PROVIDERS = ("gemini", "heuristic", "local_hf")
 
 
+def read_setting(db: Session, key: str) -> str | None:
+    rec = db.query(AppSetting).filter(AppSetting.key == key).first()
+    value = (rec.value or "").strip() if rec else ""
+    return value or None
+
+
+def effective_gemini_key(db: Session) -> str | None:
+    """Settings is the source of truth; the environment is the fallback."""
+    return read_setting(db, "gemini_api_key") or settings.GEMINI_API_KEY
+
+
+def effective_provider(db: Session, requested: str | None, fallback: str) -> str:
+    """An explicit request wins; otherwise the saved default provider."""
+    if requested:
+        return requested
+    saved = read_setting(db, "default_provider")
+    return saved if saved in ALLOWED_PROVIDERS else fallback
+
+
 class SettingsUpdate(BaseModel):
     gemini_api_key: str | None = None
     openai_api_key: str | None = None
@@ -54,8 +73,9 @@ def get_settings(db: Session = Depends(get_db)):
         "local_hf_supported": local_supported,
         "local_hf_model": settings.LOCAL_HF_MODEL_ID,
         "security_note": (
-            "Server mode: keys are read from environment variables when available. "
-            "Keys sent here are stored server-side; prefer environment/secret management."
+            "Settings saved here are the source of truth for the LLM engine; "
+            "the GEMINI_API_KEY environment variable is only a fallback. "
+            "Keys are stored server-side and never returned by the API."
         ),
     }
 
