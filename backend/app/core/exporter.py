@@ -44,7 +44,6 @@ class ATSExporter:
 
         styles = getSampleStyleSheet()
 
-        # ATS Safe Styles
         name_style = ParagraphStyle(
             "ATS_Name",
             parent=styles["Normal"],
@@ -115,7 +114,6 @@ class ATSExporter:
 
         story = []
 
-        # 1. Name
         full_name = cv_data.get("full_name", "Nombre Completo")
         story.append(Paragraph(_esc(full_name), name_style))
 
@@ -144,14 +142,12 @@ class ATSExporter:
             )
         )
 
-        # 3. Professional Summary
         summary = cv_data.get("summary", "")
         if summary:
             story.append(Paragraph(EXPORT_HEADINGS["summary"], heading_style))
             story.append(Paragraph(_esc(summary), body_style))
             story.append(Spacer(1, 4))
 
-        # 4. Work Experience
         experiences = cv_data.get("experience", [])
         if experiences:
             story.append(Paragraph(EXPORT_HEADINGS["experience"], heading_style))
@@ -179,7 +175,6 @@ class ATSExporter:
                     story.append(Paragraph(f"&bull; {_esc(b)}", bullet_style))
                 story.append(Spacer(1, 4))
 
-        # 5. Skills
         skills = cv_data.get("skills", [])
         if skills:
             story.append(Paragraph(EXPORT_HEADINGS["skills"], heading_style))
@@ -190,7 +185,6 @@ class ATSExporter:
             story.append(Paragraph(_esc(skills_text), body_style))
             story.append(Spacer(1, 4))
 
-        # 6. Education
         education = cv_data.get("education", [])
         if education:
             story.append(Paragraph(EXPORT_HEADINGS["education"], heading_style))
@@ -213,7 +207,6 @@ class ATSExporter:
                     )
             story.append(Spacer(1, 4))
 
-        # 7. Certifications (if any)
         certs = cv_data.get("certifications", [])
         if certs:
             story.append(Paragraph(EXPORT_HEADINGS["certifications"], heading_style))
@@ -235,7 +228,6 @@ class ATSExporter:
             section.left_margin = Inches(0.5)
             section.right_margin = Inches(0.5)
 
-        # Name
         h1 = doc.add_paragraph()
         run = h1.add_run(cv_data.get("full_name", "Nombre Completo"))
         run.font.name = "Arial"
@@ -243,7 +235,6 @@ class ATSExporter:
         run.font.bold = True
         run.font.color.rgb = RGBColor(26, 26, 26)
 
-        # Contact
         contact_items = []
         for field in ["email", "phone", "location", "linkedin", "github"]:
             if cv_data.get(field):
@@ -256,7 +247,6 @@ class ATSExporter:
                 p_contact.runs[0].font.size = Pt(9.5)
                 p_contact.runs[0].font.color.rgb = RGBColor(80, 80, 80)
 
-        # Summary
         if cv_data.get("summary"):
             cls._add_docx_section_heading(doc, EXPORT_HEADINGS["summary"])
             p = doc.add_paragraph(cv_data["summary"])
@@ -264,7 +254,6 @@ class ATSExporter:
                 p.runs[0].font.name = "Arial"
                 p.runs[0].font.size = Pt(10)
 
-        # Experience
         if cv_data.get("experience"):
             cls._add_docx_section_heading(doc, EXPORT_HEADINGS["experience"])
             for exp in cv_data["experience"]:
@@ -287,7 +276,6 @@ class ATSExporter:
                         bp.runs[0].font.name = "Arial"
                         bp.runs[0].font.size = Pt(9.5)
 
-        # Skills
         if cv_data.get("skills"):
             cls._add_docx_section_heading(doc, EXPORT_HEADINGS["skills"])
             skills_val = cv_data["skills"]
@@ -301,7 +289,6 @@ class ATSExporter:
                 p.runs[0].font.name = "Arial"
                 p.runs[0].font.size = Pt(10)
 
-        # Education
         if cv_data.get("education"):
             cls._add_docx_section_heading(doc, EXPORT_HEADINGS["education"])
             for edu in cv_data["education"]:

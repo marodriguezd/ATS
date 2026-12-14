@@ -22,7 +22,6 @@ class ColumnUntangler:
         page_height = page.height
         mid_x = page_width / 2
 
-        # 1. Naive extraction: standard line-by-line reading
         naive_text = (page.extract_text(layout=False) or "").replace("(cid:127)", "• ")
 
         # 2. Check if page has header spanning across width (e.g. Name, title)
@@ -35,7 +34,6 @@ class ColumnUntangler:
         ]
         footer_words = [w for w in words if w["top"] > footer_y_threshold]
 
-        # Analyze body for columns
         left_body = [w for w in body_words if w["x1"] < mid_x - 15]
         right_body = [w for w in body_words if w["x0"] > mid_x + 15]
         center_crossing_body = [w for w in body_words if w["x0"] < mid_x < w["x1"]]
@@ -53,10 +51,8 @@ class ColumnUntangler:
         )
 
         if not is_multi_column:
-            # Single column layout: return standard extraction
             return naive_text, naive_text, False, [{"x0": 0, "x1": page_width}]
 
-        # It IS multi-column! Perform spatial untangling:
         # Group words by region:
         # Region 0: Header (full width)
         # Region 1: Left Column (or sidebar)
@@ -89,7 +85,6 @@ class ColumnUntangler:
         right_str = sort_words_vertically(right_body)
         footer_str = sort_words_vertically(footer_words)
 
-        # Assemble untangled text logically
         # If right column has significantly more words, it's typically the main content (Experience/Summary)
         # We put Header -> Left Column -> Right Column -> Footer
         sections = [

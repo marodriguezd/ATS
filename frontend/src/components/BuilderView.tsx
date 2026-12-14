@@ -40,7 +40,6 @@ export const BuilderView: React.FC = () => {
   const [isSaving, setIsSaving] = useState(false);
   const [createdId, setCreatedId] = useState<number | null>(null);
 
-  // Experience handlers
   const handleAddExperience = () => {
     setExperience([
       ...experience,
@@ -82,7 +81,6 @@ export const BuilderView: React.FC = () => {
     setExperience(updated);
   };
 
-  // Education handlers
   const handleAddEducation = () => {
     setEducation([
       ...education,
@@ -139,7 +137,6 @@ export const BuilderView: React.FC = () => {
     }
   };
 
-  // Save to DB and export locally
   const handleSaveAndPrepareExport = async () => {
     setIsSaving(true);
     try {
@@ -193,7 +190,6 @@ export const BuilderView: React.FC = () => {
         </div>
       </div>
 
-      {/* Export Bar if saved */}
       {createdId && (
         <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
           <div className="text-xs text-emerald-900 font-semibold flex items-center space-x-2">
@@ -225,11 +221,8 @@ export const BuilderView: React.FC = () => {
         </div>
       )}
 
-      {/* Main Builder Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Editor Form (7 cols) */}
         <div className="lg:col-span-7 space-y-6">
-          {/* 1. Contact Information */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
               <User className="w-4 h-4 text-emerald-600" />
@@ -299,7 +292,6 @@ export const BuilderView: React.FC = () => {
             </div>
           </div>
 
-          {/* 2. Professional Summary */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
@@ -317,7 +309,6 @@ export const BuilderView: React.FC = () => {
             />
           </div>
 
-          {/* 3. Work Experience */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
@@ -370,7 +361,6 @@ export const BuilderView: React.FC = () => {
                     />
                   </div>
 
-                  {/* Bullets */}
                   <div className="space-y-2 pt-1">
                     <label className="text-[11px] font-bold text-slate-600 block">
                       {t.builder.bulletsLabel}
@@ -406,7 +396,6 @@ export const BuilderView: React.FC = () => {
             </div>
           </div>
 
-          {/* 4. Skills */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-3">
             <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
               <Sparkles className="w-4 h-4 text-emerald-600" />
@@ -423,7 +412,6 @@ export const BuilderView: React.FC = () => {
             />
           </div>
 
-          {/* 5. Education */}
           <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
@@ -481,7 +469,6 @@ export const BuilderView: React.FC = () => {
           </div>
         </div>
 
-        {/* Live Clean Preview (5 cols) */}
         <div className="lg:col-span-5">
           <div className="sticky top-24 bg-white border border-slate-200 rounded-2xl p-6 shadow-xs space-y-4">
             <div className="flex items-center justify-between border-b border-slate-100 pb-3">
@@ -494,7 +481,6 @@ export const BuilderView: React.FC = () => {
             </div>
 
             <div className="font-sans text-slate-900 space-y-4 text-xs leading-relaxed max-h-[700px] overflow-y-auto pr-1">
-              {/* Header */}
               <div className="text-center pb-2 border-b border-slate-200">
                 <div className="text-lg font-bold tracking-tight text-slate-900 uppercase">
                   {fullName || t.builder.fullName}
@@ -510,7 +496,6 @@ export const BuilderView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Summary */}
               {summary && (
                 <div>
                   <div className="font-bold text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-0.5 mb-1.5">
@@ -520,7 +505,6 @@ export const BuilderView: React.FC = () => {
                 </div>
               )}
 
-              {/* Experience */}
               {experience.length > 0 && (
                 <div>
                   <div className="font-bold text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-0.5 mb-1.5">
@@ -544,7 +528,6 @@ export const BuilderView: React.FC = () => {
                 </div>
               )}
 
-              {/* Skills */}
               {skills && (
                 <div>
                   <div className="font-bold text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-0.5 mb-1.5">
@@ -554,7 +537,6 @@ export const BuilderView: React.FC = () => {
                 </div>
               )}
 
-              {/* Education */}
               {education.length > 0 && (
                 <div>
                   <div className="font-bold text-[11px] uppercase tracking-wider text-slate-900 border-b border-slate-100 pb-0.5 mb-1.5">

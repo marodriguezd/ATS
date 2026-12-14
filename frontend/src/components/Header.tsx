@@ -32,7 +32,6 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        {/* Navigation Tabs */}
         <nav className="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl">
           <button
             onClick={() => setActiveTab("audit")}
@@ -74,7 +73,6 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </nav>
 
-        {/* Language selector */}
         <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg" role="group" aria-label={t.header.language}>
           {LOCALES.map((l) => (
             <button
@@ -89,7 +87,6 @@ export const Header: React.FC<HeaderProps> = ({
           ))}
         </div>
 
-        {/* Right side: Docs / About link & GitHub */}
         <div className="flex items-center space-x-2">
           <a
             href="https://github.com/marodriguezd/ATS/blob/main/ABOUT.md"

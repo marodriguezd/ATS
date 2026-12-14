@@ -29,7 +29,6 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
 
   return (
     <div className="space-y-4">
-      {/* Alert banner if design issues detected */}
       {(isMultiColumn || hasTables) && (
         <div className="bg-amber-50 border border-amber-200 rounded-xl p-4 flex items-start space-x-3">
           <AlertTriangle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
@@ -49,7 +48,6 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
         </div>
       )}
 
-      {/* Mode Selector if multi-column */}
       {isMultiColumn && untangledText && (
         <div className="flex items-center space-x-2 bg-slate-100 p-1 rounded-xl self-start">
           <button

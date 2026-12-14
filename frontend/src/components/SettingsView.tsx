@@ -97,7 +97,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
         </div>
 
         <form onSubmit={handleSave} className="space-y-5 pt-5">
-          {/* Provider selector */}
           <div>
             <label className="text-xs font-bold text-slate-700 uppercase tracking-wide block mb-1.5">
               {t.settings.providerLabel}
@@ -135,7 +134,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             </div>
           </div>
 
-          {/* Gemini API Key */}
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
@@ -159,7 +157,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             </p>
           </div>
 
-          {/* OpenAI API Key */}
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className="text-xs font-bold text-slate-700 uppercase tracking-wide">
@@ -180,7 +177,6 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             />
           </div>
 
-          {/* Local on-device LLM */}
           <div className="bg-emerald-50/60 border border-emerald-200 rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between">
               <label className="text-xs font-bold text-emerald-900 uppercase tracking-wide flex items-center space-x-1.5">

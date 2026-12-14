@@ -18,7 +18,6 @@ function Shell() {
       const data = await api.getSettings();
       setGeminiConfigured(Boolean(data.gemini_api_key_configured));
     } catch {
-      // Backend might be offline during initial render
     }
   };
 
@@ -30,7 +29,6 @@ function Shell() {
         if (!cancelled) setGeminiConfigured(Boolean(data.gemini_api_key_configured));
       })
       .catch(() => {
-        // Backend might be offline during initial render
       });
     return () => {
       cancelled = true;

@@ -177,7 +177,8 @@ export function classifyMatch(keyword: string, text: string): { matchClass: Matc
 }
 
 // --- contact extraction ----------------------------------------------------
-export function extractContact(text: string): ContactInfo {  const email = text.match(/[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+/)?.[0] ?? null;
+export function extractContact(text: string): ContactInfo {
+  const email = text.match(/[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+/)?.[0] ?? null;
   let phone: string | null = null;
   const candidates = text.match(/(?:\+\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?){2,4}\d{2,4}/g) ?? [];
   for (const c of candidates) {
@@ -260,7 +261,6 @@ export function auditResume(parsed: ParsedResume, jobText = "", locale: Locale =
   const issues = parsed.formatting_issues.map((i) => localizeIssue(i, locale));
   const sections = parsed.sections ?? {};
   const contact = parsed.contact_info;
-  // parseability
   let pScore = 100;
   const penalties: string[] = [];
   const missing = ["experience", "education", "skills"].filter((s) => !(s in sections));
@@ -271,7 +271,6 @@ export function auditResume(parsed: ParsedResume, jobText = "", locale: Locale =
   if (!contact.phone) { pScore -= 10; penalties.push(msgs.parse.phone_missing); }
   pScore = Math.max(0, Math.min(100, pScore));
 
-  // evidence / impact
   const lines = parsed.raw_text.split("\n").map((l) => l.trim()).filter((l) => l.length > 15);
   const bullets = lines.filter((l) => /^([-•*–—\d.]|\&bull\;)\s*/.test(l) || l.length > 25);
   let verbs = 0, metrics = 0;
@@ -292,7 +291,6 @@ export function auditResume(parsed: ParsedResume, jobText = "", locale: Locale =
   const metricRatio = Math.min(1, metrics / 5);
   const impact = Math.max(0, Math.min(100, Math.round(verbRatio * 50 + metricRatio * 50)));
 
-  // format
   const words = parsed.raw_text.split(/\s+/).filter(Boolean).length;
   let fScore = 100;
   const factors = [`word_count=${words}`, `pages=${parsed.total_pages}`];
@@ -301,7 +299,6 @@ export function auditResume(parsed: ParsedResume, jobText = "", locale: Locale =
   if (parsed.total_pages > 2) { const over = (parsed.total_pages - 2) * 15; fScore -= over; factors.push(render(msgs.format.pages_over, { points: over })); }
   fScore = Math.max(0, Math.min(100, fScore));
 
-  // keywords
   const signals = jobText.trim() ? extractJobSignals(jobText) : [];
   const matched: string[] = [], missingKw: string[] = [], inExp: string[] = [], inSkills: string[] = [];
   const details: KeywordMatch[] = [];

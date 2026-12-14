@@ -88,12 +88,10 @@ def run_audit(payload: AuditRequest, db: Session = Depends(get_db)):
 
     resume_parsed = _load_parsed(resume)
 
-    # Run multidimensional scoring
     score_result = ATSScorer.score_all(
         resume_parsed, job_text, locale=payload.locale or "es"
     )
 
-    # Save analysis in database
     db_analysis = Analysis(
         resume_id=resume.id,
         job_id=job_id,
@@ -172,7 +170,6 @@ async def auto_fix_resume(payload: AutoFixRequest, db: Session = Depends(get_db)
 
     parsed = _load_parsed(resume)
 
-    # Run auto fixer
     fix_result = await ATSAutoFixer.auto_fix_resume(
         parsed,
         (payload.job_text or "")[: settings.MAX_JOB_TEXT_CHARS],
@@ -181,10 +178,8 @@ async def auto_fix_resume(payload: AutoFixRequest, db: Session = Depends(get_db)
     clean_data = fix_result["ats_clean_data"]
     perfected_score = fix_result["perfected_score"]
 
-    # Export plain text for database storage
     clean_raw_text = ATSExporter.export_text(clean_data)
 
-    # Save as new optimized Resume in DB
     new_resume = Resume(
         title=f"{clean_data['full_name']} (ATS-friendly format)",
         file_type="json",
@@ -195,7 +190,6 @@ async def auto_fix_resume(payload: AutoFixRequest, db: Session = Depends(get_db)
     db.commit()
     db.refresh(new_resume)
 
-    # Save analysis in DB
     new_analysis = Analysis(
         resume_id=new_resume.id,
         overall_score=perfected_score["overall_score"],

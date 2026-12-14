@@ -145,11 +145,9 @@ export const AuditView: React.FC = () => {
     }
   };
 
-  // Load sample CV directly
   const handleLoadSample = async () => {
     setIsLoading(true);
     try {
-      // Create a blob file from sample CV text
       const blob = new Blob([demo.sampleCvText], { type: "text/plain" });
       const sampleFile = new File([blob], "Carlos_Mendoza_CV.txt", { type: "text/plain" });
       setFile(sampleFile);
@@ -171,7 +169,6 @@ export const AuditView: React.FC = () => {
     }
   };
 
-  // Load specific sample CV & matching job
   const handleLoadSpecificSample = async (searchPattern: string, targetJobIndex: number) => {
     setIsLoading(true);
     try {
@@ -179,7 +176,6 @@ export const AuditView: React.FC = () => {
         r.title.toLowerCase().includes(searchPattern.toLowerCase())
       );
 
-      // If candidate is not yet saved, upload sample
       if (!candidate && searchPattern.toLowerCase() === "carlos") {
         const blob = new Blob([demo.sampleCvText], { type: "text/plain" });
         const sampleFile = new File([blob], "Carlos_Mendoza_CV.txt", { type: "text/plain" });
@@ -258,7 +254,6 @@ export const AuditView: React.FC = () => {
 
   return (
     <div className="space-y-6">
-      {/* Top Banner / Hero */}
       <div className="bg-emerald-950 text-white rounded-2xl p-6 shadow-sm border border-emerald-900 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-5">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
@@ -332,11 +327,8 @@ export const AuditView: React.FC = () => {
         </div>
       </div>
 
-      {/* Main Grid: Inputs vs Results */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {/* Left column (4 cols): Upload & Job Description */}
         <div className="lg:col-span-4 space-y-4">
-          {/* File Upload Box */}
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs">
             <label className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2 mb-2">
               <UploadCloud className="w-4 h-4 text-emerald-600" />
@@ -383,7 +375,6 @@ export const AuditView: React.FC = () => {
             </div>
           </div>
 
-          {/* Job Description Box */}
           <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
             <div>
               <div className="flex items-center justify-between mb-1.5">
@@ -438,7 +429,6 @@ export const AuditView: React.FC = () => {
             </button>
           </div>
 
-          {/* Quick Export Downloads if resume is ready */}
           {resumeId && (
             <div className="bg-white border border-slate-200 rounded-2xl p-4 shadow-xs space-y-2">
               <label className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-2">
@@ -472,17 +462,14 @@ export const AuditView: React.FC = () => {
           )}
         </div>
 
-        {/* Right column (8 cols): Diagnostic Results */}
         <div className="lg:col-span-8 space-y-4">
           {auditResult ? (
             <>
-              {/* Score Gauge */}
               <ScoreGauge
                 score={auditResult.overall_score}
                 breakdown={auditResult.breakdown}
               />
 
-              {/* 1-Click Auto-Fix Action Banner */}
               <div className="bg-gradient-to-r from-emerald-800 via-emerald-700 to-teal-800 text-white p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 border border-emerald-600/50">
                 <div className="flex items-center space-x-3.5">
                   <div className="bg-white/20 p-2.5 rounded-xl shrink-0">
@@ -520,7 +507,6 @@ export const AuditView: React.FC = () => {
                 </div>
               )}
 
-              {/* Direct Export Toolbar for Audited / Auto-Fixed CV */}
               <div className="bg-emerald-950 text-white p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs border border-emerald-800">
                 <div className="flex items-center space-x-2 text-xs font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
@@ -549,7 +535,6 @@ export const AuditView: React.FC = () => {
                 </div>
               </div>
 
-              {/* Sub-tabs bar */}
               <div className="flex space-x-2 bg-slate-100 p-1 rounded-xl">
                 <button
                   onClick={() => setActiveTab("overview")}
@@ -612,10 +597,8 @@ export const AuditView: React.FC = () => {
                 </button>
               </div>
 
-              {/* Sub-tab 1: Overview & Diagnostics */}
               {activeTab === "overview" && (
                 <div className="space-y-4">
-                  {/* Priority Recommendations */}
                   <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
                     <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide mb-3 flex items-center space-x-2">
                       <Sparkles className="w-4 h-4 text-emerald-600" />
@@ -646,7 +629,6 @@ export const AuditView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Formatting Warnings */}
                   <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs">
                     <h3 className="text-xs font-bold text-slate-900 uppercase tracking-wide mb-3 flex items-center space-x-2">
                       <Layers className="w-4 h-4 text-emerald-600" />
@@ -682,10 +664,8 @@ export const AuditView: React.FC = () => {
                 </div>
               )}
 
-              {/* Sub-tab 2: Keywords Match */}
               {activeTab === "keywords" && (
                 <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-6">
-                  {/* Keywords in Experience */}
                   {(auditResult.keyword_details.in_experience || []).length > 0 && (
                     <div>
                       <h3 className="text-xs font-bold text-emerald-800 uppercase tracking-wide flex items-center space-x-1.5 mb-2">
@@ -706,7 +686,6 @@ export const AuditView: React.FC = () => {
                     </div>
                   )}
 
-                  {/* Keywords in Skills or General */}
                   <div>
                     <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wide flex items-center space-x-1.5 mb-2">
                       <CheckCircle className="w-4 h-4 text-emerald-600" />
@@ -725,7 +704,6 @@ export const AuditView: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Missing Keywords */}
                   <div className="border-t border-slate-100 pt-4">
                     <h3 className="text-xs font-bold text-rose-800 uppercase tracking-wide flex items-center space-x-1.5 mb-2">
                       <XCircle className="w-4 h-4 text-rose-600" />
@@ -749,7 +727,6 @@ export const AuditView: React.FC = () => {
                 </div>
               )}
 
-              {/* Sub-tab 3: Raw ATS View */}
               {activeTab === "raw" && (
                 <RawAtsView
                   rawText={rawAtsView}
@@ -759,7 +736,6 @@ export const AuditView: React.FC = () => {
                 />
               )}
 
-              {/* Sub-tab 4: STAR Optimizer */}
               {activeTab === "star" && (
                 <StarOptimizer
                   weakBullets={auditResult.impact_details.weak_bullets_examples}
@@ -768,7 +744,6 @@ export const AuditView: React.FC = () => {
                 />
               )}
 
-              {/* Sub-tab 5: Local assistant */}
               {activeTab === "assistant" && (
                 <AssistantView
                   resumeText={rawAtsView || untangledView}

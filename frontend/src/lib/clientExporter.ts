@@ -34,7 +34,6 @@ export function downloadClientPdf(data: ResumeExportData, customFilename?: strin
     }
   };
 
-  // 1. Header: Full Name
   const name = (data.full_name || data.title || "CURRICULUM VITAE").toUpperCase();
   doc.setFont("helvetica", "bold");
   doc.setFontSize(16);
@@ -42,7 +41,6 @@ export function downloadClientPdf(data: ResumeExportData, customFilename?: strin
   doc.text(name, margin, y);
   y += 18;
 
-  // 2. Contact Information
   const contactParts: string[] = [];
   if (data.email) contactParts.push(data.email);
   if (data.phone) contactParts.push(data.phone);
@@ -60,13 +58,11 @@ export function downloadClientPdf(data: ResumeExportData, customFilename?: strin
     y += wrappedContact.length * 11 + 6;
   }
 
-  // Divider line
   doc.setDrawColor(200, 200, 200);
   doc.setLineWidth(0.75);
   doc.line(margin, y, pageWidth - margin, y);
   y += 14;
 
-  // 3. Professional Summary (if available)
   if (data.summary) {
     checkPageBreak(40);
     doc.setFont("helvetica", "bold");
@@ -83,7 +79,6 @@ export function downloadClientPdf(data: ResumeExportData, customFilename?: strin
     y += summaryLines.length * 12 + 12;
   }
 
-  // 4. Structured Sections or Raw Text Fallback
   if (data.sections && Object.keys(data.sections).length > 0) {
     for (const [secTitle, secContent] of Object.entries(data.sections)) {
       checkPageBreak(35);
@@ -165,7 +160,6 @@ export function downloadClientPdf(data: ResumeExportData, customFilename?: strin
 export async function downloadClientDocx(data: ResumeExportData, customFilename?: string) {
   const docParagraphs: Paragraph[] = [];
 
-  // 1. Header: Full Name
   const name = (data.full_name || data.title || "CURRICULUM VITAE").toUpperCase();
   docParagraphs.push(
     new Paragraph({
@@ -182,7 +176,6 @@ export async function downloadClientDocx(data: ResumeExportData, customFilename?
     })
   );
 
-  // 2. Contact Information
   const contactParts: string[] = [];
   if (data.email) contactParts.push(data.email);
   if (data.phone) contactParts.push(data.phone);
@@ -206,7 +199,6 @@ export async function downloadClientDocx(data: ResumeExportData, customFilename?
     );
   }
 
-  // 3. Summary
   if (data.summary) {
     docParagraphs.push(
       new Paragraph({
@@ -237,7 +229,6 @@ export async function downloadClientDocx(data: ResumeExportData, customFilename?
     );
   }
 
-  // 4. Sections
   if (data.sections && Object.keys(data.sections).length > 0) {
     for (const [secTitle, secContent] of Object.entries(data.sections)) {
       docParagraphs.push(

@@ -19,7 +19,6 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
   const { t, locale } = useI18n();
   const [activeSubTab, setActiveSubTab] = useState<"bullets" | "summary">("bullets");
 
-  // Bullet state
   const [selectedBullet, setSelectedBullet] = useState(weakBullets[0] || "");
   const [roleContext, setRoleContext] = useState("");
   const [selectedKeywords, setSelectedKeywords] = useState<string[]>([]);
@@ -36,7 +35,6 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
   } | null>(null);
   const [bulletCopied, setBulletCopied] = useState(false);
 
-  // Summary state
   const [summaryInput, setSummaryInput] = useState(currentSummary);
   const [isGeneratingSummary, setIsGeneratingSummary] = useState(false);
   const [summaryResult, setSummaryResult] = useState<{
@@ -131,7 +129,6 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
 
       {activeSubTab === "bullets" ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          {/* Left: Input & setup */}
           <div className="space-y-4">
             {weakBullets.length > 0 && (
               <div>
@@ -226,7 +223,6 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
             </button>
           </div>
 
-          {/* Right: Output */}
           <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 flex flex-col justify-between">
             {rewriteResult ? (
               <div className="space-y-4">
