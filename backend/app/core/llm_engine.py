@@ -235,12 +235,17 @@ class LLMEngine:
             'Return ONLY valid JSON: {"tailored_summary": str, '
             '"keywords_included": [str], "tips": [str]}'
         )
+        # Everything the model was allowed to draw from; the summary
+        # validator rejects any metric that is not in here.
+        source_material = "\n".join(
+            [current_summary or "", job_description or "", " ".join(key_skills or [])]
+        )
         if provider == "gemini":
             key = api_key or cls.get_api_key("gemini")
             if key:
                 try:
                     result = await cls._call_gemini(prompt, key)
-                    validated = cls._validate_summary_result(result)
+                    validated = cls._validate_summary_result(result, source_material)
                     if validated is not None:
                         return validated
                 except Exception as e:
@@ -248,7 +253,7 @@ class LLMEngine:
         elif provider == "local_hf":
             try:
                 result = await asyncio.to_thread(cls._call_local, prompt)
-                validated = cls._validate_summary_result(result)
+                validated = cls._validate_summary_result(result, source_material)
                 if validated is not None:
                     validated["engine"] = "local_hf"
                     validated["model"] = DEFAULT_LOCAL_HF_MODEL
@@ -413,8 +418,15 @@ class LLMEngine:
         return result
 
     @classmethod
-    def _validate_summary_result(cls, result: Any) -> dict[str, Any] | None:
+    def _validate_summary_result(
+        cls, result: Any, original: str = ""
+    ) -> dict[str, Any] | None:
         if not isinstance(result, dict) or "tailored_summary" not in result:
+            return None
+        # Same factuality bar as bullets (audit BE-09): a metric that is
+        # not in the source material is invented, and invented is rejected.
+        if cls._hallucinated_metric(original, str(result.get("tailored_summary", ""))):
+            logger.warning("[LLM] Rejected summary with unsupported metric")
             return None
         if "keywords_included" not in result:
             result["keywords_included"] = []

@@ -5,6 +5,20 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Fixed
+
+- **ATS does not invent** (audit FE-04/BE-09): the client parser no
+  longer fabricates a generic professional summary ("Profesional
+  dinámico y proactivo…") when the CV has none — a missing summary
+  parses as an empty summary and the scorer reports the missing
+  section, in both engines' shared interest. And the LLM summary
+  validator now applies the bullet validator's invented-metric bar:
+  a tailored summary containing a metric (%, multiplier, currency)
+  that is absent from the source material (current summary + job
+  description + key skills) is rejected and the deterministic
+  fallback ships instead. Tests: `backend/tests/test_summary_validation.py`,
+  `frontend/tests/pdfTextExtractor.test.ts`.
+
 ### Changed
 
 - **Hard dual-engine parity** (audit X-06/X-07): the keyword synonym

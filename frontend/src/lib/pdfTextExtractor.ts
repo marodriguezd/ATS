@@ -242,9 +242,9 @@ export function parseRawResumeText(rawText: string, fallbackTitle?: string): Par
     }
   }
 
-  const summary = summaryLines.length > 0
-    ? summaryLines.join(" ")
-    : "Profesional dinámico y proactivo con sólida vocación de servicio, facilidad para el aprendizaje rápido y excelente capacidad para el trabajo en equipo.";
+  // No summary in the source means NO summary: never fabricate a
+  // generic one (audit FE-04). The scorer reports the missing section.
+  const summary = summaryLines.join(" ");
 
   return {
     full_name: fullName,
