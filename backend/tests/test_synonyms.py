@@ -6,11 +6,20 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
-from app.core.synonyms import classify_keyword_match
+from app.core.synonyms import RELATED, TECH_SYNONYMS, classify_keyword_match
 
 FIXTURE = os.path.join(
     os.path.dirname(__file__), "..", "..", "shared", "fixtures", "ats_conformance.json"
 )
+
+
+def test_unified_table_shape():
+    # One shared table for both engines (frontend/src/lib/i18n/synonyms.json).
+    assert len(TECH_SYNONYMS) == 35
+    assert RELATED == {
+        "rest": {"api", "graphql"},
+        "postgresql": {"mysql", "sql"},
+    }
 
 
 def test_legitimate_aliases():
@@ -18,10 +27,7 @@ def test_legitimate_aliases():
         classify_keyword_match("PostgreSQL", "Worked with Postgres daily")[0] == "ALIAS"
     )
     assert classify_keyword_match("Kubernetes", "Deployed to k8s")[0] == "ALIAS"
-    assert classify_keyword_match("CI/CD", "Built ci-cd pipelines")[0] in (
-        "EXACT",
-        "ALIAS",
-    )
+    assert classify_keyword_match("CI/CD", "Built ci-cd pipelines")[0] == "EXACT"
     assert (
         classify_keyword_match("DAM", "Desarrollo de Aplicaciones Multiplataforma")[0]
         == "ALIAS"
@@ -29,18 +35,14 @@ def test_legitimate_aliases():
 
 
 def test_precision_git_vs_github_and_ci_vs_cicd():
-    assert classify_keyword_match("GitHub", "Used git for version control")[0] in (
-        "RELATED",
-        "ABSENT",
+    # The fixture is law: ABSENT is ABSENT, no RELATED tolerance.
+    assert (
+        classify_keyword_match("GitHub", "Used git for version control")[0] == "ABSENT"
     )
     assert (
-        classify_keyword_match("GitHub", "Used git for version control")[0] != "EXACT"
+        classify_keyword_match("GitLab", "Used git for version control")[0] == "ABSENT"
     )
-    assert (
-        classify_keyword_match("GitHub", "Used git for version control")[0] != "ALIAS"
-    )
-    assert classify_keyword_match("CI/CD", "Ran CI builds")[0] != "ALIAS"
-    assert classify_keyword_match("CI/CD", "Ran CI builds")[0] != "EXACT"
+    assert classify_keyword_match("CI/CD", "Ran CI builds")[0] == "ABSENT"
 
 
 def test_short_alias_boundaries():
@@ -56,7 +58,4 @@ def test_conformance_fixture():
         if "keyword" not in case:
             continue
         got, _ = classify_keyword_match(case["keyword"], case["text"])
-        if case["expected_match"] == "ABSENT":
-            assert got in ("ABSENT", "RELATED"), case["id"]
-        else:
-            assert got == case["expected_match"], case["id"]
+        assert got == case["expected_match"], case["id"]

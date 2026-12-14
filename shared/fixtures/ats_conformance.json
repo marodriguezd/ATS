@@ -56,6 +56,155 @@
       "id": "kw-dam",
       "keyword": "DAM",
       "text": "Desarrollo de Aplicaciones Multiplataforma (2021-2023)."
+    },
+    {
+      "id": "kw-azure-exact",
+      "keyword": "Azure",
+      "text": "Deployed workloads on Microsoft Azure.",
+      "expected_match": "EXACT",
+      "notes": "New canonical from the unified table; the canonical token itself is present."
+    },
+    {
+      "id": "kw-redis-exact",
+      "keyword": "Redis",
+      "text": "Cached sessions with Redis.",
+      "expected_match": "EXACT"
+    },
+    {
+      "id": "kw-fastapi-alias",
+      "keyword": "FastAPI",
+      "text": "Built a Fast API service.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-llm-alias",
+      "keyword": "LLM",
+      "text": "Fine-tuned large language models.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-genai-alias",
+      "keyword": "Generative AI",
+      "text": "Built GenAI prototypes.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-spring-exact",
+      "keyword": "Spring",
+      "text": "Spring Boot microservices in Java.",
+      "expected_match": "EXACT"
+    },
+    {
+      "id": "kw-testing-alias",
+      "keyword": "Testing",
+      "text": "Wrote tests with pytest and jest.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-gcp-alias",
+      "keyword": "GCP",
+      "text": "Hosted on Google Cloud.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-nosql-exact",
+      "keyword": "NoSQL",
+      "text": "Modeled data in NoSQL stores.",
+      "expected_match": "EXACT"
+    },
+    {
+      "id": "kw-deep-learning-alias",
+      "keyword": "Deep Learning",
+      "text": "Applied DL to vision tasks.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-ai-alias",
+      "keyword": "Artificial Intelligence",
+      "text": "AI-driven recommendations engine.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-agile-alias",
+      "keyword": "Agile",
+      "text": "Metodologías ágiles en el equipo.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-scrum-alias",
+      "keyword": "Scrum",
+      "text": "Kanban board and daily standups.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-microservices-alias",
+      "keyword": "Microservices",
+      "text": "Arquitectura de microservicios.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-rest-related-graphql",
+      "keyword": "REST",
+      "text": "Built GraphQL APIs for clients.",
+      "expected_match": "RELATED",
+      "notes": "The surviving RELATED semantics, pinned."
+    },
+    {
+      "id": "kw-postgres-related-mysql",
+      "keyword": "PostgreSQL",
+      "text": "Administered MySQL databases.",
+      "expected_match": "RELATED",
+      "notes": "The surviving RELATED semantics, pinned."
+    },
+    {
+      "id": "kw-react-spaced",
+      "keyword": "React",
+      "text": "Built UIs with React JS.",
+      "expected_match": "ALIAS",
+      "notes": "Spaced variant unified by the shared normalization."
+    },
+    {
+      "id": "kw-nodejs-spaced",
+      "keyword": "Node.js",
+      "text": "Node JS runtime services.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-ml-spanish",
+      "keyword": "Machine Learning",
+      "text": "Aprendizaje automático aplicado a datos.",
+      "expected_match": "ALIAS"
+    },
+    {
+      "id": "kw-github-exact",
+      "keyword": "GitHub",
+      "text": "GitHub Actions pipelines.",
+      "expected_match": "EXACT"
+    },
+    {
+      "id": "kw-gitlab-vs-git",
+      "keyword": "GitLab",
+      "text": "Used git for version control.",
+      "expected_match": "ABSENT",
+      "notes": "Same precision law as GitHub: git earns nothing."
+    },
+    {
+      "id": "kw-git-exact",
+      "keyword": "Git",
+      "text": "Used Git daily.",
+      "expected_match": "EXACT"
+    },
+    {
+      "id": "kw-kubernetes-absent",
+      "keyword": "Kubernetes",
+      "text": "Deployed with Docker Compose.",
+      "expected_match": "ABSENT"
+    },
+    {
+      "id": "kw-aws-alias",
+      "keyword": "AWS",
+      "text": "Amazon Web Services infrastructure.",
+      "expected_match": "ALIAS"
     }
   ],
   "description": "Canonical cross-engine conformance vectors. Both the Python backend and the TypeScript standalone engine must satisfy every case."

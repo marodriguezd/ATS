@@ -7,15 +7,18 @@ weighted lower than EXACT/ALIAS matches.
 
 Precision rules enforced here:
   - ``Git`` and ``GitHub`` are DISTINCT canonicals (version control vs
-    hosting platform). A resume mentioning only ``git`` does not earn an
-    EXACT match for a ``github`` requirement (at most RELATED).
+    hosting platform). A resume mentioning only ``git`` earns NOTHING
+    for a ``github`` requirement: the conformance fixture pins ABSENT
+    and ABSENT is ABSENT (same for ``ci`` alone vs ``ci/cd``).
   - ``CI`` alone does not equal ``CI/CD``.
   - Short aliases (<=2 chars: js/ts/py/k8s...) only match on exact
     token boundaries to avoid false positives.
 """
 
+import json
 import re
 import unicodedata
+from pathlib import Path
 
 
 def strip_accents(text: str) -> str:
@@ -38,65 +41,30 @@ def normalize_tech_token(text: str) -> str:
     return t.strip(" .")
 
 
-# canonical -> exact/alias surface forms (precision-first)
+# canonical -> exact/alias surface forms (precision-first).
+# SINGLE SOURCE OF TRUTH: frontend/src/lib/i18n/synonyms.json, shared
+# verbatim with the TypeScript standalone engine (same pattern as
+# engine_messages.json) so both engines classify identically.
+_SYNONYMS_PATH = (
+    Path(__file__).resolve().parents[3]
+    / "frontend"
+    / "src"
+    / "lib"
+    / "i18n"
+    / "synonyms.json"
+)
+with _SYNONYMS_PATH.open(encoding="utf-8") as _f:
+    _TABLE = json.load(_f)
+
 TECH_SYNONYMS: dict[str, set[str]] = {
-    "kubernetes": {"kubernetes", "k8s", "kube"},
-    "postgresql": {"postgresql", "postgres", "psql"},
-    "javascript": {"javascript", "js", "ecmascript"},
-    "typescript": {"typescript", "ts"},
-    "python": {"python", "py"},
-    "react": {"react", "reactjs", "react.js"},
-    "node": {"node", "nodejs", "node.js"},
-    "spring": {"spring boot", "springboot", "spring", "spring framework"},
-    "docker": {"docker"},
-    "aws": {"aws", "amazon web services"},
-    "gcp": {"gcp", "google cloud platform", "google cloud"},
-    "azure": {"azure", "microsoft azure"},
-    "ci/cd": {"ci/cd", "ci-cd", "continuous integration", "continuous delivery"},
-    "rest": {"rest", "rest api", "api rest", "apis rest", "restful"},
-    "sql": {"sql"},
-    "nosql": {"nosql"},
-    "mongodb": {"mongodb", "mongo"},
-    "machine learning": {"machine learning", "ml", "aprendizaje automatico"},
-    "deep learning": {"deep learning", "dl", "aprendizaje profundo"},
-    "artificial intelligence": {
-        "artificial intelligence",
-        "ai",
-        "ia",
-        "inteligencia artificial",
-    },
-    "generative ai": {"generative ai", "genai", "gen ai", "ia generativa"},
-    "llm": {"llm", "llms", "large language models", "modelos de lenguaje"},
-    "dam": {"dam", "desarrollo de aplicaciones multiplataforma"},
-    "daw": {"daw", "desarrollo de aplicaciones web"},
-    "git": {"git", "control de versiones", "version control"},
-    "github": {"github"},
-    "gitlab": {"gitlab"},
-    "linux": {"linux", "gnu/linux", "ubuntu", "debian"},
-    "bash": {"bash"},
-    "scrum": {"scrum", "kanban"},
-    "agile": {"agile", "metodologias agiles", "metodologia agil"},
-    "testing": {
-        "testing",
-        "test",
-        "tests",
-        "pruebas unitarias",
-        "pytest",
-        "unit testing",
-        "jest",
-    },
-    "fastapi": {"fastapi", "fast api"},
-    "redis": {"redis"},
-    "microservices": {"microservices", "microservicios"},
+    canonical: set(aliases) for canonical, aliases in _TABLE["canonicals"].items()
 }
 
-# Adjacent-but-not-equivalent canonicals (lower weight).
+# Adjacent-but-not-equivalent canonicals (lower weight). Deliberately
+# small: git does NOT relate to github/gitlab and ci does NOT relate to
+# ci/cd — the conformance fixture pins those pairs as ABSENT.
 RELATED: dict[str, set[str]] = {
-    "github": {"git"},
-    "gitlab": {"git"},
-    "ci/cd": {"ci", "cd"},
-    "rest": {"graphql", "api"},
-    "postgresql": {"sql", "mysql"},
+    canonical: set(terms) for canonical, terms in _TABLE["related"].items()
 }
 
 CANONICAL_INDEX: dict[str, str] = {}

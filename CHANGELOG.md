@@ -5,6 +5,23 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Changed
+
+- **Hard dual-engine parity** (audit X-06/X-07): the keyword synonym
+  tables now live in ONE shared file, `frontend/src/lib/i18n/synonyms.json`
+  (35 canonicals), loaded verbatim by both `synonyms.py` and the TS
+  engine — the TS table had silently drifted to 21 canonicals (missing
+  azure, redis, fastapi, llm, generative ai, spring, testing, gcp,
+  nosql, deep learning, artificial intelligence, agile, scrum,
+  microservices). Token normalization is mirrored line-for-line
+  (spaced variants like "React JS", dash variants). The conformance
+  fixture grows from 8 to 32 cases and both suites now assert the
+  pinned class EXACTLY: ABSENT is ABSENT. Per the maintainer's
+  precision call, `git` no longer earns even RELATED credit for
+  `github`/`gitlab`, and `ci` none for `ci/cd` (those RELATED pairs are
+  removed; the surviving RELATED pairs — rest↔graphql/api and
+  postgresql↔sql/mysql — are pinned by fixture cases).
+
 ### Added
 
 - **Real deletion, backend and UI** (audit X-17/BE-13): the analyses
