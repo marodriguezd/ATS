@@ -5,6 +5,27 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Added
+
+- **The standalone parser is complete** (audit FE-09/FE-10/X-08): a
+  DOCX uploaded without a backend is now really extracted — ZIP entry
+  read and inflated with the platform `DecompressionStream` (zero new
+  dependencies), `word/document.xml` paragraphs in order and Word
+  tables appended as `cell | cell` rows, mirroring the backend —
+  instead of being "parsed" as binary garbage via `file.text()`. PDF
+  extraction keeps the geometry it used to throw away: real page
+  count, a multi-column detector that mirrors the backend's
+  ColumnUntangler zones and thresholds word for word, and a
+  conservative aligned-grid table signal (gated behind
+  not-multi-column, precision first). DOCX layout signals come from
+  the file itself (`<w:tbl>` tables, `<w:cols w:num>` columns). The
+  signals flow through the upload path into the parsed resume, so the
+  −25 multi-column and −15 tables parseability penalties — and their
+  localized issues — can finally fire in the GitHub Pages demo too.
+  Tests: `frontend/tests/standaloneParser.test.ts` with real DOCX/PDF
+  fixtures (table detection, two-column DOCX, a two-page two-column
+  PDF end to end, and the penalties reaching the score).
+
 ### Fixed
 
 - **ATS does not invent** (audit FE-04/BE-09): the client parser no
