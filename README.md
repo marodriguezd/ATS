@@ -9,6 +9,8 @@ Scores are **heuristic audit signals (0–100 per category), not predictions of 
 
 Live demo (static standalone app, no backend): https://marodriguezd.github.io/ATS/
 
+**English** · [Español](README_ES.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Italiano](README_IT.md) · [中文](README_ZH.md)
+
 ## What it does / does not do
 
 Does:
@@ -17,11 +19,12 @@ Does:
 - Detect standard resume sections (ES/EN, accent-insensitive), keeping `experience` and `projects` strictly disjoint.
 - Extract contact details (email/phone/LinkedIn/GitHub) with validation (e.g. years are never mistaken for phone numbers).
 - Analyze a job description into REQUIRED / PREFERRED / CONTEXTUAL keyword signals.
-- Match keywords through documented lexical alias classes (EXACT / ALIAS / NORMALIZED / RELATED / ABSENT) — lexical matching, not true NLP semantics.
+- Match keywords through documented lexical alias classes (EXACT / ALIAS / NORMALIZED / RELATED / ABSENT): lexical matching, not true NLP semantics.
 - Score Parseability, Keyword Alignment, Evidence Strength, and Formatting Risk, with per-category explanations and limitations in every response.
 - Offer SAFE auto-fix: reordering and normalization only. Missing data stays missing, flagged with explicit warnings; no factual content is ever invented.
 - Export canonical ATS-friendly PDF (A4), DOCX, and TXT, covered by export→re-parse invariant tests.
 - Optionally assist rewriting via an LLM under strict factuality rules (no invented metrics, employers, or dates), with a deterministic truthful fallback.
+- Delete what it stores, per item or all at once: one analysis, a saved resume together with its analyses, a job description (its analyses are kept, unlinked), or every resume, job and analysis in one confirmed wipe. The same deletion works in the standalone demo, against its local storage.
 
 Does not:
 
@@ -31,9 +34,10 @@ Does not:
 
 ## Architecture
 
-- **Backend** (`backend/`): FastAPI + SQLAlchemy/SQLite. Core modules: `ats_parser`, `sections`, `synonyms`, `scorer`, `llm_engine`, `auto_fixer`, `exporter`. The database initializes deterministically via `init_db()` in the app lifespan (no import side effects). The API uses Pydantic schemas, upload validation (extension + magic bytes + size cap), explicit CORS origins (no wildcard-with-credentials), and clear 4xx/5xx errors — a missing resume returns 404 and is never substituted with demo data.
+- **Backend** (`backend/`): FastAPI + SQLAlchemy/SQLite. Core modules: `ats_parser`, `sections`, `synonyms`, `scorer`, `llm_engine`, `auto_fixer`, `exporter`. The database initializes deterministically via `init_db()` in the app lifespan (no import side effects). The API uses Pydantic schemas, upload validation (extension + magic bytes + size cap), explicit CORS origins (no wildcard-with-credentials), and clear 4xx/5xx errors: a missing resume returns 404 and is never substituted with demo data.
 - **Standalone** (`frontend/src/lib/`): the canonical `domain.ts` mirrors backend behavior for offline use on GitHub Pages; `standaloneEngine.ts` runs the same audit/auto-fix pipeline. Synthetic `[DEMO]` fixtures are strictly separated from user data, and the API client records which engine produced each result, failing loudly when a resume is absent.
-- **Conformance**: `shared/fixtures/ats_conformance.json` pins section/keyword expectations; backend `pytest` and frontend `vitest` both enforce them, keeping the two engines in semantic parity.
+- **One source of truth**: the keyword synonym tables and every engine message live in shared JSON files (`frontend/src/lib/i18n/synonyms.json`, `engine_messages.json`) that both engines load verbatim. Neither engine keeps a private copy.
+- **Conformance**: `shared/fixtures/ats_conformance.json` pins 32 cases (sections, keyword classes, and strict non-matches such as Git earning nothing for GitHub); backend `pytest` and frontend `vitest` both enforce them exactly, keeping the two engines in semantic parity.
 
 ## Scoring methodology
 
@@ -42,15 +46,15 @@ With a job description: keyword 0.40 / evidence 0.25 / parseability 0.20 / forma
 ## Factuality safeguards
 
 1. Auto-fix and LLM paths never introduce emails, phones, companies, dates, degrees, or metrics absent from the source document.
-2. LLM prompts forbid invention; outputs are schema-validated and metric-gated (unsupported metrics are rejected in favor of the truthful fallback).
+2. LLM prompts forbid invention; bullet and summary outputs are schema-validated and metric-gated (a metric that appears nowhere in the source document is rejected in favor of the truthful fallback). The client-side parser follows the same rule: a resume without a summary section parses with an empty summary, never a fabricated one.
 3. Only implemented providers are advertised (`gemini`, `heuristic`, `local_hf`), and `provider` genuinely selects behavior.
 4. Covered by `backend/tests/test_factuality.py` (5 invariant tests) that fail loudly on regression.
 
 ## Security model
 
-- **Server mode**: prefer `GEMINI_API_KEY` via environment/secret management (see `backend/.env.example`). `GET /api/settings/` returns configured-flags only, never key material. A provider allow-list is enforced.
+- **Server mode**: Settings is the source of truth. The Gemini key and provider saved in the app govern every rewrite; `GEMINI_API_KEY` in the environment (see `backend/.env.example`) is only a fallback when nothing is saved. `GET /api/settings/` returns configured-flags only, never key material. A provider allow-list is enforced.
 - **Browser-only mode**: any key is stored in `localStorage`, which is XSS-readable by design; the UI states this explicitly. No secrets are logged (the Gemini key travels via header, never URL).
-- CORS uses explicit origins from the environment with methods limited to GET/POST; uploads are capped (`MAX_UPLOAD_BYTES`, default 10 MB) with magic-byte checks.
+- CORS uses explicit origins from the environment with methods limited to GET/POST/DELETE; uploads are capped (`MAX_UPLOAD_BYTES`, default 10 MB) with magic-byte checks.
 
 ## Local development
 
@@ -74,7 +78,7 @@ pnpm --prefix frontend dev
 
 ## Testing — the Gauntlet
 
-One command runs everything, in order — format check, lint (warnings as
+One command runs everything, in order: format check, lint (warnings as
 errors), type check, both full test suites, and the guardrail tests. CI runs
 exactly the same script on every pull request:
 
