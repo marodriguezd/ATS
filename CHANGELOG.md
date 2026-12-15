@@ -15,6 +15,14 @@ pre-releases until they have been personally tested by the maintainer.
 
 ### Added
 
+- **The README set is complete in the six fleet languages**: the
+  English README was audited and corrected against the code (Settings
+  is the source of truth for the LLM key and provider, deletion is
+  documented, the shared synonym/message files and the 32-case
+  conformance set are described as they now are), and README_ES,
+  README_DE, README_FR, README_IT and README_ZH adapt it with
+  identical commands, links and facts, cross-linked like the rest of
+  the fleet.
 - **The standalone parser is complete** (audit FE-09/FE-10/X-08): a
   DOCX uploaded without a backend is now really extracted — ZIP entry
   read and inflated with the platform `DecompressionStream` (zero new
