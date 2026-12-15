@@ -79,3 +79,18 @@ def test_wipe_all_data(client):
     assert client.get("/api/resumes/").json() == []
     assert client.get("/api/jobs/").json() == []
     assert client.get("/api/audit/analyses").json() == []
+
+
+def test_cors_preflight_allows_delete(client):
+    # The deletion endpoints are useless to the browser client if the
+    # CORS preflight rejects the DELETE method (regression: PR #10
+    # added DELETE routes while allow_methods stayed GET/POST).
+    r = client.options(
+        "/api/audit/analyses/1",
+        headers={
+            "Origin": "http://localhost:3000",
+            "Access-Control-Request-Method": "DELETE",
+        },
+    )
+    assert r.status_code == 200, r.text
+    assert "DELETE" in r.headers.get("access-control-allow-methods", "")

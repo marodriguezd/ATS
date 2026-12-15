@@ -5,6 +5,14 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+### Fixed
+
+- CORS now allows DELETE: the deletion endpoints added with real
+  deletion were unreachable from the browser client because the
+  preflight still rejected the method (`allow_methods` stayed
+  GET/POST). A preflight regression test pins it
+  (`backend/tests/test_deletion.py`).
+
 ### Added
 
 - **The standalone parser is complete** (audit FE-09/FE-10/X-08): a
