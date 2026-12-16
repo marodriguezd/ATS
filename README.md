@@ -11,6 +11,16 @@ Live demo (static standalone app, no backend): https://marodriguezd.github.io/AT
 
 **English** · [Español](README_ES.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Italiano](README_IT.md) · [中文](README_ZH.md)
 
+## Screenshots
+
+![Resume upload](docs/screenshots/01-upload.png)
+
+![Analysis scores by category](docs/screenshots/02-analysis-scores.png)
+
+![Match against a job offer](docs/screenshots/03-job-match.png)
+
+![Auto-fix and export](docs/screenshots/04-autofix-export.png)
+
 ## What it does / does not do
 
 Does:

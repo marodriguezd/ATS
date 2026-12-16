@@ -11,6 +11,16 @@ Demo dal vivo (applicazione standalone statica, senza backend): https://marodrig
 
 [English](README.md) · [Español](README_ES.md) · [Deutsch](README_DE.md) · [Français](README_FR.md) · **Italiano** · [中文](README_ZH.md)
 
+## Schermate
+
+![Caricamento del CV](docs/screenshots/01-upload.png)
+
+![Analisi con punteggi per categoria](docs/screenshots/02-analysis-scores.png)
+
+![Confronto con un'offerta](docs/screenshots/03-job-match.png)
+
+![Correzione automatica ed esportazione](docs/screenshots/04-autofix-export.png)
+
 ## Cosa fa / cosa non fa
 
 Fa:
