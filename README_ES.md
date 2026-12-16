@@ -11,6 +11,16 @@ Demo en vivo (aplicación standalone estática, sin backend): https://marodrigue
 
 [English](README.md) · **Español** · [Deutsch](README_DE.md) · [Français](README_FR.md) · [Italiano](README_IT.md) · [中文](README_ZH.md)
 
+## Capturas de pantalla
+
+![Subida del CV](docs/screenshots/01-upload.png)
+
+![Análisis con puntuaciones por categoría](docs/screenshots/02-analysis-scores.png)
+
+![Cruce con una oferta](docs/screenshots/03-job-match.png)
+
+![Corrección automática y exportación](docs/screenshots/04-autofix-export.png)
+
 ## Qué hace / qué no hace
 
 Sí hace:

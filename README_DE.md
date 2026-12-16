@@ -11,6 +11,16 @@ Live-Demo (statische Standalone-App, kein Backend): https://marodriguezd.github.
 
 [English](README.md) · [Español](README_ES.md) · **Deutsch** · [Français](README_FR.md) · [Italiano](README_IT.md) · [中文](README_ZH.md)
 
+## Screenshots
+
+![Lebenslauf hochladen](docs/screenshots/01-upload.png)
+
+![Analyse mit Kategoriebewertungen](docs/screenshots/02-analysis-scores.png)
+
+![Abgleich mit einem Stellenangebot](docs/screenshots/03-job-match.png)
+
+![Auto-Korrektur und Export](docs/screenshots/04-autofix-export.png)
+
 ## Was es tut / was es nicht tut
 
 Es tut:

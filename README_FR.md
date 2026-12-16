@@ -11,6 +11,16 @@ Démo en direct (application standalone statique, sans backend) : https://marodr
 
 [English](README.md) · [Español](README_ES.md) · [Deutsch](README_DE.md) · **Français** · [Italiano](README_IT.md) · [中文](README_ZH.md)
 
+## Captures d'écran
+
+![Envoi du CV](docs/screenshots/01-upload.png)
+
+![Analyse avec notes par catégorie](docs/screenshots/02-analysis-scores.png)
+
+![Correspondance avec une offre](docs/screenshots/03-job-match.png)
+
+![Correction automatique et export](docs/screenshots/04-autofix-export.png)
+
 ## Ce qu'il fait / ce qu'il ne fait pas
 
 Il fait :
