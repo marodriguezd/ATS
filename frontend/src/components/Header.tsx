@@ -16,29 +16,29 @@ export const Header: React.FC<HeaderProps> = ({
 }) => {
   const { t, locale, setLocale } = useI18n();
   return (
-    <header className="border-b border-slate-200 bg-white sticky top-0 z-40 shadow-xs">
+    <header className="border-b border-outline/40 bg-surface-high/80 backdrop-blur-md sticky top-0 z-40 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
         <div className="flex items-center space-x-3">
-          <div className="bg-emerald-600 text-white p-2 rounded-xl flex items-center justify-center shadow-sm">
+          <div className="bg-primary text-on-primary p-2 rounded-xl flex items-center justify-center shadow-sm">
             <ShieldCheck className="w-6 h-6" />
           </div>
           <div>
-            <h1 className="text-lg font-bold text-slate-900 leading-tight">
+            <h1 className="text-lg font-bold text-foreground leading-tight">
               ATS Resume Suite
             </h1>
-            <p className="text-xs text-slate-500 font-medium">
+            <p className="text-xs text-muted-foreground font-medium">
               {t.header.tagline}
             </p>
           </div>
         </div>
 
-        <nav className="flex items-center space-x-1 bg-slate-100 p-1 rounded-xl">
+        <nav className="flex items-center space-x-1 bg-muted p-1 rounded-xl">
           <button
             onClick={() => setActiveTab("audit")}
             className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
               activeTab === "audit"
-                ? "bg-white text-emerald-700 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-surface text-primary shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Layers className="w-4 h-4" />
@@ -49,8 +49,8 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setActiveTab("builder")}
             className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
               activeTab === "builder"
-                ? "bg-white text-emerald-700 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-surface text-primary shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <FileText className="w-4 h-4" />
@@ -61,25 +61,25 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => setActiveTab("settings")}
             className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
               activeTab === "settings"
-                ? "bg-white text-emerald-700 shadow-xs"
-                : "text-slate-600 hover:text-slate-900"
+                ? "bg-surface text-primary shadow-xs"
+                : "text-muted-foreground hover:text-foreground"
             }`}
           >
             <Settings className="w-4 h-4" />
             <span>{t.header.tabSettings}</span>
             {geminiConfigured && (
-              <span className="w-2 h-2 rounded-full bg-emerald-500" title={t.header.geminiActive}></span>
+              <span className="w-2 h-2 rounded-full bg-primary" title={t.header.geminiActive}></span>
             )}
           </button>
         </nav>
 
-        <div className="flex items-center space-x-1 bg-slate-100 p-1 rounded-lg" role="group" aria-label={t.header.language}>
+        <div className="flex items-center space-x-1 bg-muted p-1 rounded-lg" role="group" aria-label={t.header.language}>
           {LOCALES.map((l) => (
             <button
               key={l}
               onClick={() => setLocale(l)}
               className={`px-2 py-1 rounded-md text-xs font-bold uppercase transition-all ${
-                locale === l ? "bg-white text-emerald-700 shadow-xs" : "text-slate-500 hover:text-slate-800"
+                locale === l ? "bg-surface text-primary shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               {l}
@@ -92,10 +92,10 @@ export const Header: React.FC<HeaderProps> = ({
             href="https://github.com/marodriguezd/ATS/blob/main/ABOUT.md"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 hover:text-emerald-700 bg-slate-50 hover:bg-emerald-50 border border-slate-200 transition-all cursor-pointer shadow-xs"
+            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground/85 hover:text-primary bg-muted hover:bg-primary/85-container/45 border border-outline/40 transition-all cursor-pointer shadow-xs"
             title={t.header.aboutTitle}
           >
-            <BookOpen className="w-3.5 h-3.5 text-emerald-600" />
+            <BookOpen className="w-3.5 h-3.5 text-primary" />
             <span className="hidden sm:inline">{t.header.about}</span>
           </a>
 
@@ -103,7 +103,7 @@ export const Header: React.FC<HeaderProps> = ({
             href="https://github.com/marodriguezd/ATS"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-slate-500 hover:text-slate-900 p-2 rounded-lg hover:bg-slate-100 transition-all flex items-center justify-center"
+            className="text-muted-foreground hover:text-foreground p-2 rounded-lg hover:bg-muted transition-all flex items-center justify-center"
             title={t.header.githubTitle}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">

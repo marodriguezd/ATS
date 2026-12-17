@@ -27,7 +27,7 @@ def _allowed_origins() -> list[str]:
 app = FastAPI(
     title="ATS Resume Suite API",
     description="Heuristic ATS-readability analysis, optimization and export of CVs",
-    version="1.0.0",
+    version="1.0.1",
     lifespan=lifespan,
 )
 

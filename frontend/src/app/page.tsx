@@ -36,7 +36,7 @@ function Shell() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-slate-100/70 text-slate-900 flex flex-col font-sans">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
@@ -49,7 +49,7 @@ function Shell() {
         {activeTab === "settings" && <SettingsView onSettingsSaved={checkSettings} />}
       </main>
 
-      <footer className="border-t border-slate-200 bg-white py-4 text-center text-xs text-slate-500">
+      <footer className="border-t border-outline/40 bg-surface py-4 text-center text-xs text-muted-foreground">
         <p>{t.page.footer}</p>
       </footer>
     </div>
