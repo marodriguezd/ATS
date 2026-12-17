@@ -1,8 +1,20 @@
 @import "tailwindcss";
 
+/*
+ * Verdigrís theme layer (fleet house theme, Miguel 2026-12-17).
+ *
+ * Every value below is sampled from the real Project Mountain render
+ * (build 38a3e4ee) — see the sampled table the fleet shares
+ * (zen-120/verdigris-sample.md). The render rules, not any palette
+ * file: background #11131A, card #1A1B23, primary #A5D48B,
+ * secondary #85D7AE, tertiary #FFB86A, primaryContainer #295017.
+ * Roles the render does not sample (on-secondary, on-tertiary,
+ * on-error) are derived as dark inks from the same families.
+ * ATS ships this dark scheme as its single theme.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #11131a;
+  --foreground: #ffffff;
 }
 
 @theme inline {
@@ -12,11 +24,38 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+@theme {
+  /* Surfaces */
+  --color-surface: #1a1b23;
+  --color-surface-high: #24282b;
+  --color-surface-highest: #33343c;
+  --color-muted: #1e1f27;
+  --color-muted-foreground: #c4c5d6;
+  --color-outline: #545560;
+
+  /* Primary (sampled green) */
+  --color-primary: #a5d48b;
+  --color-on-primary: #123802;
+  --color-primary-container: #295017;
+  --color-on-primary-container: #c0f0a5;
+
+  /* Secondary (sampled mint) */
+  --color-secondary: #85d7ae;
+  --color-on-secondary: #0e3b2e;
+  --color-secondary-container: #404e40;
+  --color-on-secondary-container: #d3e8d2;
+
+  /* Tertiary (sampled warm orange) */
+  --color-tertiary: #ffb86a;
+  --color-on-tertiary: #4a2800;
+  --color-tertiary-container: #503227;
+  --color-on-tertiary-container: #ffb86a;
+
+  /* Error (sampled) */
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-error-container: #560d16;
+  --color-on-error-container: #ffdad6;
 }
 
 body {

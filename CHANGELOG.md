@@ -5,6 +5,23 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-17
+
+### Changed
+
+- **ATS now wears Verdigrís, the fleet house theme.** The stock
+  create-next-app stylesheet is replaced by a real theme layer in
+  `globals.css`: Tailwind v4 `@theme` tokens whose values are sampled
+  from the actual Project Mountain render — background #11131A, card
+  #1A1B23, primary #A5D48B, secondary #85D7AE, tertiary #FFB86A,
+  primary container #295017 — and every component's ad-hoc
+  slate/emerald/amber/rose/blue utilities are remapped onto those
+  tokens (surfaces, on-container inks, error and warning families
+  included). The sticky header becomes frosted glass (translucent
+  elevated surface with backdrop blur). Verified by rendering the
+  production build and sampling pixels against the table: background,
+  card, primary and container tones match exactly.
+
 ### Fixed
 
 - CORS now allows DELETE: the deletion endpoints added with real

@@ -56,14 +56,14 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
   };
 
   return (
-    <div className="bg-white border border-slate-200 rounded-2xl p-5 shadow-xs space-y-4">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+    <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs space-y-4">
+      <div className="flex items-center justify-between border-b border-outline/25 pb-3">
         <div>
-          <h3 className="text-base font-bold text-slate-900 flex items-center space-x-2">
-            <Bot className="w-5 h-5 text-emerald-600" />
+          <h3 className="text-base font-bold text-foreground flex items-center space-x-2">
+            <Bot className="w-5 h-5 text-primary" />
             <span>{t.assistant.title}</span>
           </h3>
-          <p className="text-xs text-slate-500 mt-0.5">
+          <p className="text-xs text-muted-foreground mt-0.5">
             {getLocalModel(
               typeof window !== "undefined" ? localStorage.getItem("ats_local_model_id") : null
             ).name}{" "}
@@ -81,7 +81,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
             key={s}
             onClick={() => send(s)}
             disabled={busy}
-            className="text-[11px] px-2.5 py-1 rounded-full bg-slate-100 border border-slate-200 text-slate-700 hover:bg-emerald-50 hover:text-emerald-800 disabled:opacity-50"
+            className="text-[11px] px-2.5 py-1 rounded-full bg-muted border border-outline/40 text-foreground/85 hover:bg-primary/85-container/45 hover:text-on-primary-container disabled:opacity-50"
           >
             {s}
           </button>
@@ -90,7 +90,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
 
       <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
         {messages.length === 0 && (
-          <p className="text-xs text-slate-400 text-center py-6">
+          <p className="text-xs text-muted-foreground/70 text-center py-6">
             {t.assistant.empty}
           </p>
         )}
@@ -98,17 +98,17 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
           <div
             key={i}
             className={`text-xs p-3 rounded-xl leading-relaxed whitespace-pre-wrap ${
-              m.role === "user" ? "bg-emerald-600 text-white ml-8" : "bg-slate-50 border border-slate-200 text-slate-800 mr-8"
+              m.role === "user" ? "bg-primary text-on-primary ml-8" : "bg-muted border border-outline/40 text-foreground mr-8"
             }`}
           >
             {m.text}
             {m.role === "assistant" && m.engine && (
-              <div className="text-[10px] text-slate-400 mt-1">{t.assistant.engine} {m.engine}</div>
+              <div className="text-[10px] text-muted-foreground/70 mt-1">{t.assistant.engine} {m.engine}</div>
             )}
           </div>
         ))}
         {busy && (
-          <div className="flex items-center space-x-2 text-xs text-slate-500">
+          <div className="flex items-center space-x-2 text-xs text-muted-foreground">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>{t.assistant.generating}</span>
           </div>
@@ -126,19 +126,19 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t.assistant.placeholder}
-          className="flex-1 text-xs p-2.5 border border-slate-300 rounded-xl focus:ring-2 focus:ring-emerald-500 focus:outline-hidden"
+          className="flex-1 text-xs p-2.5 border border-outline/60 rounded-xl focus:ring-2 focus:ring-primary focus:outline-hidden"
         />
         <button
           type="submit"
           disabled={busy || !input.trim()}
-          className="bg-emerald-600 hover:bg-emerald-700 text-white p-2.5 rounded-xl disabled:opacity-50"
+          className="bg-primary hover:bg-primary/85 text-on-primary p-2.5 rounded-xl disabled:opacity-50"
         >
           <Send className="w-4 h-4" />
         </button>
       </form>
 
-      <div className="flex items-start space-x-2 text-[11px] text-slate-500 bg-slate-50 border border-slate-200 rounded-xl p-2.5">
-        <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+      <div className="flex items-start space-x-2 text-[11px] text-muted-foreground bg-muted border border-outline/40 rounded-xl p-2.5">
+        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <span>
           {t.assistant.privacy}
         </span>
