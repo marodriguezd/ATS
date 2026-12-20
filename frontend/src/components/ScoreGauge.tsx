@@ -2,6 +2,8 @@ import React from "react";
 import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
 import { ScoreBreakdown } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { Badge } from "@/components/ui/badge";
+import { Progress } from "@/components/ui/progress";
 
 interface ScoreGaugeProps {
   score: number;
@@ -20,22 +22,28 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
     if (val >= 80) {
       return {
         text: t.score.high,
-        icon: <CheckCircle2 className="w-4 h-4 text-primary mr-1" />,
+        icon: <CheckCircle2 className="text-primary" />,
         badgeClass: "bg-primary-container text-on-primary-container"
       };
     }
     if (val >= 60) {
       return {
         text: t.score.medium,
-        icon: <AlertTriangle className="w-4 h-4 text-tertiary mr-1" />,
+        icon: <AlertTriangle className="text-tertiary" />,
         badgeClass: "bg-tertiary-container text-on-tertiary-container"
       };
     }
     return {
       text: t.score.low,
-      icon: <XCircle className="w-4 h-4 text-error mr-1" />,
+      icon: <XCircle className="text-error" />,
       badgeClass: "bg-error-container text-on-error-container"
     };
+  };
+
+  const getBarIndicatorClass = (val: number) => {
+    if (val >= 80) return "[&>[data-slot=progress-indicator]]:bg-primary";
+    if (val >= 60) return "[&>[data-slot=progress-indicator]]:bg-tertiary";
+    return "[&>[data-slot=progress-indicator]]:bg-error";
   };
 
   const badge = getScoreBadge(score);
@@ -62,10 +70,10 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
 
           <div>
             <div className="flex items-center gap-x-2">
-              <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.badgeClass}`}>
+              <Badge className={`rounded-full px-2.5 font-semibold [&>svg]:size-4 ${badge.badgeClass}`}>
                 {badge.icon}
                 {badge.text}
-              </span>
+              </Badge>
             </div>
             <h2 className="text-xl font-bold text-foreground mt-1">{t.score.title}</h2>
             <p className="text-xs text-muted-foreground max-w-sm">
@@ -83,14 +91,10 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
                   {m.value}%
                 </span>
               </div>
-              <div className="w-full bg-surface-highest h-1.5 rounded-full mt-1.5 overflow-hidden">
-                <div
-                  className={`h-full rounded-full transition-all duration-500 ${
-                    m.value >= 80 ? "bg-primary" : m.value >= 60 ? "bg-tertiary" : "bg-error"
-                  }`}
-                  style={{ width: `${m.value}%` }}
-                />
-              </div>
+              <Progress
+                value={m.value}
+                className={`mt-1.5 h-1.5 bg-surface-highest [&>[data-slot=progress-indicator]]:duration-500 ${getBarIndicatorClass(m.value)}`}
+              />
             </div>
           ))}
         </div>
