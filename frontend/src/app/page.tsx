@@ -5,6 +5,7 @@ import { Header } from "@/components/Header";
 import { AuditView } from "@/components/AuditView";
 import { BuilderView } from "@/components/BuilderView";
 import { SettingsView } from "@/components/SettingsView";
+import { Toaster } from "@/components/ui/sonner";
 import { api } from "@/lib/api";
 import { I18nProvider, useI18n } from "@/lib/i18n/I18nProvider";
 
@@ -58,6 +59,8 @@ function Shell() {
       <footer className="border-t border-outline/40 bg-surface py-4 text-center text-xs text-muted-foreground">
         <p>{t.page.footer}</p>
       </footer>
+
+      <Toaster />
     </div>
   );
 }

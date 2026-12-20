@@ -4,6 +4,8 @@ import { api, AuditResult } from "@/lib/api";
 import { getLoadedLocalModelId, hasWebGPU, onLocalLlmProgress } from "@/lib/localLlm/engine";
 import { getLocalModel } from "@/lib/localLlm/registry";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 
 interface AssistantViewProps {
   resumeText?: string;
@@ -77,14 +79,15 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
 
       <div className="flex flex-wrap gap-1.5">
         {t.assistant.suggestions.map((s) => (
-          <button
+          <Button
             key={s}
+            variant="outline"
             onClick={() => send(s)}
             disabled={busy}
-            className="text-[11px] px-2.5 py-1 rounded-full bg-muted border border-outline/40 text-foreground/85 hover:bg-primary-container/45 hover:text-on-primary-container disabled:opacity-50"
+            className="h-auto rounded-full border-outline/40 bg-muted px-2.5 py-1 text-[11px] font-normal text-foreground/85 shadow-none hover:bg-primary-container/45 hover:text-on-primary-container"
           >
             {s}
-          </button>
+          </Button>
         ))}
       </div>
 
@@ -122,21 +125,21 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
         }}
         className="flex items-center gap-x-2"
       >
-        <input
+        <Input
           aria-label={t.assistant.placeholder}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t.assistant.placeholder}
-          className="flex-1 text-xs p-2.5 border border-outline/60 rounded-xl focus:ring-2 focus:ring-primary focus:outline-hidden"
+          className="h-auto flex-1 p-2.5 text-xs"
         />
-        <button
+        <Button
           type="submit"
+          size="icon"
           aria-label={t.assistant.send}
           disabled={busy || !input.trim()}
-          className="bg-primary hover:bg-primary/85 text-on-primary p-2.5 rounded-xl disabled:opacity-50"
         >
-          <Send className="w-4 h-4" />
-        </button>
+          <Send className="size-4" />
+        </Button>
       </form>
 
       <div className="flex items-start gap-x-2 text-[11px] text-muted-foreground bg-muted border border-outline/40 rounded-xl p-2.5">

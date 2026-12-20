@@ -59,6 +59,7 @@ export const es = {
   },
   page: {
     footer: "ATS Resume Suite — Analizador y optimizador heurístico y transparente de legibilidad de CVs",
+    cancel: "Cancelar",
   },
   settings: {
     title: "Configuración de Modelos & LLM",
@@ -311,6 +312,7 @@ export const en: Dictionary = {
   },
   page: {
     footer: "ATS Resume Suite — Transparent, heuristic resume readability analyzer and optimizer",
+    cancel: "Cancel",
   },
   settings: {
     title: "Model & LLM Settings",
@@ -560,6 +562,7 @@ export const de: Dictionary = {
   },
   page: {
     footer: "ATS Resume Suite — Transparenter, heuristischer Analysator und Optimierer für die Lesbarkeit von Lebensläufen",
+    cancel: "Abbrechen",
   },
   settings: {
     title: "Modell- & LLM-Einstellungen",
@@ -810,6 +813,7 @@ export const fr: Dictionary = {
   },
   page: {
     footer: "ATS Resume Suite — Analyseur et optimiseur heuristique et transparent de la lisibilité des CV",
+    cancel: "Annuler",
   },
   settings: {
     title: "Configuration des modèles et LLM",
@@ -1060,6 +1064,7 @@ export const it: Dictionary = {
   },
   page: {
     footer: "ATS Resume Suite — Analizzatore e ottimizzatore euristico e trasparente della leggibilità dei CV",
+    cancel: "Annulla",
   },
   settings: {
     title: "Configurazione di modelli e LLM",
@@ -1308,6 +1313,7 @@ export const zh: Dictionary = {
   },
   page: {
     footer: "ATS Resume Suite — 透明的启发式简历可读性分析器与优化器",
+    cancel: "取消",
   },
   settings: {
     title: "模型与 LLM 设置",

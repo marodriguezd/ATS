@@ -1,8 +1,22 @@
 import React, { useState, useEffect } from "react";
 import { Key, Shield, Check, Save, Cpu } from "lucide-react";
+import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { LOCAL_MODELS, DEFAULT_LOCAL_MODEL_ID } from "@/lib/localLlm/registry";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Switch } from "@/components/ui/switch";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 interface SettingsViewProps {
   onSettingsSaved?: () => void;
@@ -68,15 +82,18 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
       setTimeout(() => setSavedSuccess(false), 3000);
     } catch (err) {
       console.error(err);
-      alert(t.settings.saveError);
+      toast.error(t.settings.saveError);
     } finally {
       setIsSaving(false);
     }
   };
 
+  const providerItemClassName =
+    "h-auto flex-col items-start justify-start gap-0 whitespace-normal rounded-xl border border-outline/40 bg-surface p-3 text-left text-foreground/85 shadow-none hover:bg-muted data-[state=on]:border-primary data-[state=on]:bg-primary-container/45 data-[state=on]:font-bold data-[state=on]:text-on-primary-container data-[state=on]:shadow-2xs data-[state=on]:hover:bg-primary-container/45";
+
   return (
     <div className="max-w-2xl mx-auto flex flex-col gap-6">
-      <div className="bg-surface border border-outline/40 rounded-2xl p-6 shadow-xs">
+      <Card className="gap-0 p-6">
         <div className="flex items-center gap-x-3 pb-4 border-b border-outline/25">
           <div className="bg-primary-container/45 text-primary p-2.5 rounded-xl">
             <Key className="w-5 h-5" />
@@ -93,75 +110,59 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
 
         <form onSubmit={handleSave} className="flex flex-col gap-5 pt-5">
           <div>
-            <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
+            <Label className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
               {t.settings.providerLabel}
-            </label>
-            <div className="grid grid-cols-3 gap-3">
-              <button
-                type="button"
-                onClick={() => setProvider("gemini")}
-                className={`p-3 rounded-xl border text-left transition-all ${
-                  provider === "gemini"
-                    ? "border-primary bg-primary-container/45 text-on-primary-container font-bold shadow-2xs"
-                    : "border-outline/40 bg-surface text-foreground/85 hover:bg-muted"
-                }`}
-              >
+            </Label>
+            <ToggleGroup
+              type="single"
+              value={provider}
+              onValueChange={(value) => {
+                if (value) setProvider(value);
+              }}
+              aria-label={t.settings.providerLabel}
+              className="grid w-full grid-cols-3 gap-3"
+            >
+              <ToggleGroupItem type="button" value="gemini" className={providerItemClassName}>
                 <div className="text-xs font-bold">Google Gemini</div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">
                   {t.settings.geminiDesc}
                 </div>
-              </button>
+              </ToggleGroupItem>
 
-              <button
-                type="button"
-                onClick={() => setProvider("local_hf")}
-                className={`p-3 rounded-xl border text-left transition-all ${
-                  provider === "local_hf"
-                    ? "border-primary bg-primary-container/45 text-on-primary-container font-bold shadow-2xs"
-                    : "border-outline/40 bg-surface text-foreground/85 hover:bg-muted"
-                }`}
-              >
+              <ToggleGroupItem type="button" value="local_hf" className={providerItemClassName}>
                 <div className="text-xs font-bold">Local HF</div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">
                   {t.settings.localHfDesc}
                 </div>
-              </button>
+              </ToggleGroupItem>
 
-              <button
-                type="button"
-                onClick={() => setProvider("heuristic")}
-                className={`p-3 rounded-xl border text-left transition-all ${
-                  provider === "heuristic"
-                    ? "border-primary bg-primary-container/45 text-on-primary-container font-bold shadow-2xs"
-                    : "border-outline/40 bg-surface text-foreground/85 hover:bg-muted"
-                }`}
-              >
+              <ToggleGroupItem type="button" value="heuristic" className={providerItemClassName}>
                 <div className="text-xs font-bold">Heuristic</div>
                 <div className="text-[11px] text-muted-foreground mt-0.5">
                   {t.settings.heuristicDesc}
                 </div>
-              </button>
-            </div>
+              </ToggleGroupItem>
+            </ToggleGroup>
           </div>
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label htmlFor="settings-gemini-key" className="text-xs font-bold text-foreground/85 uppercase tracking-wide">
+              <Label htmlFor="settings-gemini-key" className="text-xs font-bold text-foreground/85 uppercase tracking-wide">
                 {t.settings.geminiKeyLabel}
-              </label>
+              </Label>
               {maskedGemini && (
                 <span className="text-[11px] text-primary font-semibold bg-primary-container/45 px-2 py-0.5 rounded-md">
                   {t.settings.activeKey(maskedGemini)}
                 </span>
               )}
             </div>
-            <input
+            <Input
               id="settings-gemini-key"
               type="password"
               value={geminiKey}
               onChange={(e) => setGeminiKey(e.target.value)}
               placeholder={maskedGemini ? t.settings.replaceKeyPlaceholder : "AIzaSy..."}
-              className="w-full text-xs p-3 border border-outline/60 rounded-xl focus:ring-2 focus:ring-primary focus:outline-hidden"
+              className="h-auto w-full border-outline/60 p-3 text-xs"
             />
             <p className="text-[11px] text-muted-foreground mt-1">
               {t.settings.geminiHint}
@@ -170,35 +171,39 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
 
           <div className="bg-primary-container/60 border border-primary/30 rounded-xl p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center gap-x-1.5">
+              <Label className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center gap-x-1.5">
                 <Cpu className="w-4 h-4 text-primary" />
                 <span>{t.settings.localTitle}</span>
-              </label>
-              <button
-                type="button"
-                onClick={() => setLocalEnabled(!localEnabled)}
-                className={`text-[11px] font-bold px-3 py-1 rounded-full transition-colors ${
-                  localEnabled ? "bg-primary text-on-primary" : "bg-surface text-muted-foreground border border-outline/60"
-                }`}
-              >
-                {localEnabled ? t.settings.localOn : t.settings.localEnable}
-              </button>
+              </Label>
+              <div className="flex items-center gap-x-2">
+                <span className="text-[11px] font-bold text-on-primary-container">
+                  {localEnabled ? t.settings.localOn : t.settings.localEnable}
+                </span>
+                <Switch
+                  checked={localEnabled}
+                  onCheckedChange={setLocalEnabled}
+                  aria-label={t.settings.localTitle}
+                />
+              </div>
             </div>
             <p className="text-[11px] text-on-primary-container/80 leading-snug">
               {t.settings.localDesc}
             </p>
-            <select
-              aria-label={t.settings.localTitle}
-              value={localModelId}
-              onChange={(e) => setLocalModelId(e.target.value)}
-              className="w-full text-xs p-2.5 bg-surface border border-primary/30 rounded-xl text-foreground font-medium"
-            >
-              {LOCAL_MODELS.map((m) => (
-                <option key={m.id} value={m.id}>
-                  {m.name} · {m.sizeLabel} · {m.hfRepo}
-                </option>
-              ))}
-            </select>
+            <Select value={localModelId} onValueChange={setLocalModelId}>
+              <SelectTrigger
+                aria-label={t.settings.localTitle}
+                className="w-full border-primary/30 bg-surface text-xs font-medium"
+              >
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {LOCAL_MODELS.map((m) => (
+                  <SelectItem key={m.id} value={m.id} className="text-xs">
+                    {m.name} · {m.sizeLabel} · {m.hfRepo}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
             <p className="text-[11px] text-muted-foreground">
               {t.settings.localWebgpuNote}
             </p>
@@ -219,17 +224,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               </span>
             ) : <span />}
 
-            <button
+            <Button
               type="submit"
               disabled={isSaving}
-              className="bg-primary hover:bg-primary/85 text-on-primary font-bold text-xs py-2.5 px-5 rounded-xl transition-all shadow-xs flex items-center gap-x-2 disabled:opacity-50"
+              className="h-auto px-5 py-2.5 text-xs font-bold"
             >
               <Save className="w-4 h-4" />
               <span>{isSaving ? t.settings.saving : t.settings.save}</span>
-            </button>
+            </Button>
           </div>
         </form>
-      </div>
+      </Card>
     </div>
   );
 };
