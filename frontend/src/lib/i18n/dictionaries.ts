@@ -18,6 +18,7 @@ export const es = {
     about: "Acerca de (ABOUT)",
     aboutTitle: "Leer documento ABOUT.md con la explicación técnica",
     githubTitle: "Ver repositorio en GitHub",
+    skipToContent: "Saltar al contenido principal",
     language: "Idioma",
   },
   score: {
@@ -102,6 +103,7 @@ export const es = {
     engine: "motor:",
     generating: "Generando en tu dispositivo… (primera vez descarga ~1.1GB)",
     placeholder: "Escribe tu pregunta…",
+    send: "Enviar",
     error: "Error al consultar el modelo local.",
     privacy:
       "Privado: el modelo corre en tu navegador (WebGPU) o CPU. Sin API keys, sin envíos a servidores. Si el dispositivo no puede, usa el fallback heuristic del backend.",
@@ -268,6 +270,7 @@ export const en: Dictionary = {
     about: "About (ABOUT)",
     aboutTitle: "Read the ABOUT.md document with the technical explanation",
     githubTitle: "View repository on GitHub",
+    skipToContent: "Skip to main content",
     language: "Language",
   },
   score: {
@@ -351,6 +354,7 @@ export const en: Dictionary = {
     engine: "engine:",
     generating: "Generating on your device… (first time downloads ~1.1GB)",
     placeholder: "Type your question…",
+    send: "Send",
     error: "Error querying the local model.",
     privacy:
       "Private: the model runs in your browser (WebGPU) or CPU. No API keys, nothing sent to servers. If the device cannot, the backend heuristic fallback is used.",
@@ -515,6 +519,7 @@ export const de: Dictionary = {
     about: "Über (ABOUT)",
     aboutTitle: "Das Dokument ABOUT.md mit der technischen Erklärung lesen",
     githubTitle: "Repository auf GitHub ansehen",
+    skipToContent: "Zum Hauptinhalt springen",
     language: "Sprache",
   },
   score: {
@@ -599,6 +604,7 @@ export const de: Dictionary = {
     engine: "Engine:",
     generating: "Wird auf deinem Gerät generiert… (beim ersten Mal ~1.1GB Download)",
     placeholder: "Schreibe deine Frage…",
+    send: "Senden",
     error: "Fehler beim Abfragen des lokalen Modells.",
     privacy:
       "Privat: Das Modell läuft in deinem Browser (WebGPU) oder auf der CPU. Keine API-Keys, keine Serverübertragung. Wenn das Gerät es nicht schafft, greift der heuristische Backend-Fallback.",
@@ -763,6 +769,7 @@ export const fr: Dictionary = {
     about: "À propos (ABOUT)",
     aboutTitle: "Lire le document ABOUT.md avec l'explication technique",
     githubTitle: "Voir le dépôt sur GitHub",
+    skipToContent: "Aller au contenu principal",
     language: "Langue",
   },
   score: {
@@ -847,6 +854,7 @@ export const fr: Dictionary = {
     engine: "moteur :",
     generating: "Génération sur ton appareil… (la première fois télécharge ~1.1GB)",
     placeholder: "Écris ta question…",
+    send: "Envoyer",
     error: "Erreur lors de la consultation du modèle local.",
     privacy:
       "Privé : le modèle tourne dans ton navigateur (WebGPU) ou sur le CPU. Sans clés API, sans envois aux serveurs. Si l'appareil ne peut pas, le repli heuristique du backend est utilisé.",
@@ -1011,6 +1019,7 @@ export const it: Dictionary = {
     about: "Informazioni (ABOUT)",
     aboutTitle: "Leggi il documento ABOUT.md con la spiegazione tecnica",
     githubTitle: "Vedi il repository su GitHub",
+    skipToContent: "Vai al contenuto principale",
     language: "Lingua",
   },
   score: {
@@ -1095,6 +1104,7 @@ export const it: Dictionary = {
     engine: "motore:",
     generating: "Generazione sul tuo dispositivo… (la prima volta scarica ~1.1GB)",
     placeholder: "Scrivi la tua domanda…",
+    send: "Invia",
     error: "Errore durante la consultazione del modello locale.",
     privacy:
       "Privato: il modello gira nel tuo browser (WebGPU) o sulla CPU. Niente chiavi API, niente invii a server. Se il dispositivo non ce la fa, viene usato il fallback euristico del backend.",
@@ -1259,6 +1269,7 @@ export const zh: Dictionary = {
     about: "关于 (ABOUT)",
     aboutTitle: "阅读包含技术说明的 ABOUT.md 文档",
     githubTitle: "在 GitHub 上查看仓库",
+    skipToContent: "跳到主要内容",
     language: "语言",
   },
   score: {
@@ -1338,6 +1349,7 @@ export const zh: Dictionary = {
     engine: "引擎：",
     generating: "正在你的设备上生成…（首次会下载约 1.1GB）",
     placeholder: "输入你的问题…",
+    send: "发送",
     error: "查询本地模型时出错。",
     privacy:
       "私密：模型在你的浏览器（WebGPU）或 CPU 上运行。无需 API 密钥，不向服务器发送任何内容。如果设备无法运行，将使用后端的启发式回退。",

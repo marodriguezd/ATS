@@ -85,10 +85,10 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
   };
 
   return (
-    <div className="bg-surface border border-outline/40 rounded-2xl p-6 shadow-xs space-y-6">
+    <div className="bg-surface border border-outline/40 rounded-2xl p-6 shadow-xs flex flex-col gap-6">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline/25 pb-4">
         <div>
-          <h3 className="text-base font-bold text-foreground flex items-center space-x-2">
+          <h3 className="text-base font-bold text-foreground flex items-center gap-x-2">
             <Sparkles className="w-5 h-5 text-tertiary" />
             <span>{t.star.title}</span>
           </h3>
@@ -96,14 +96,14 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
             {t.star.subtitle}
           </p>
           {typeof window !== "undefined" && isLocalLlmEnabled() && (
-            <p className="text-[11px] text-primary font-semibold mt-1 flex items-center space-x-1">
+            <p className="text-[11px] text-primary font-semibold mt-1 flex items-center gap-x-1">
               <Cpu className="w-3.5 h-3.5" />
               <span>{t.star.localBadge(getLocalModelId() ?? "")}</span>
             </p>
           )}
         </div>
 
-        <div className="flex space-x-1 bg-muted p-1 rounded-lg self-start sm:self-auto">
+        <div className="flex gap-x-1 bg-muted p-1 rounded-lg self-start sm:self-auto">
           <button
             onClick={() => setActiveSubTab("bullets")}
             className={`px-3 py-1 text-xs font-semibold rounded-md transition-all ${
@@ -129,13 +129,13 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
 
       {activeSubTab === "bullets" ? (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
             {weakBullets.length > 0 && (
               <div>
                 <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
                   {t.star.weakLabel}
                 </label>
-                <div className="space-y-1.5 max-h-40 overflow-y-auto pr-1">
+                <div className="flex flex-col gap-1.5 max-h-40 overflow-y-auto pr-1">
                   {weakBullets.map((wb, idx) => (
                     <button
                       key={idx}
@@ -154,10 +154,11 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
             )}
 
             <div>
-              <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
+              <label htmlFor="star-bullet" className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
                 {t.star.bulletLabel}
               </label>
               <textarea
+                id="star-bullet"
                 value={selectedBullet}
                 onChange={(e) => setSelectedBullet(e.target.value)}
                 placeholder={t.star.bulletPlaceholder}
@@ -167,10 +168,11 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
             </div>
 
             <div>
-              <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1">
+              <label htmlFor="star-role" className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1">
                 {t.star.roleLabel}
               </label>
               <input
+                id="star-role"
                 type="text"
                 value={roleContext}
                 onChange={(e) => setRoleContext(e.target.value)}
@@ -181,7 +183,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
 
             {missingKeywords.length > 0 && (
               <div>
-                <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide flex items-center space-x-1.5 mb-1.5">
+                <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide flex items-center gap-x-1.5 mb-1.5">
                   <Target className="w-3.5 h-3.5 text-error" />
                   <span>{t.star.injectLabel}</span>
                 </label>
@@ -210,7 +212,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
             <button
               onClick={handleRewrite}
               disabled={isRewriting || !selectedBullet.trim()}
-              className="w-full flex items-center justify-center space-x-2 bg-primary hover:bg-primary/85 text-on-primary py-2.5 px-4 rounded-xl font-semibold text-xs transition-colors shadow-xs disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-x-2 bg-primary hover:bg-primary/85 text-on-primary py-2.5 px-4 rounded-xl font-semibold text-xs transition-colors shadow-xs disabled:opacity-50"
             >
               {isRewriting ? (
                 <span>{t.star.rewriting}</span>
@@ -225,16 +227,16 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
 
           <div className="bg-muted border border-outline/40 rounded-xl p-4 flex flex-col justify-between">
             {rewriteResult ? (
-              <div className="space-y-4">
+              <div className="flex flex-col gap-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold uppercase text-on-primary-container tracking-wide flex items-center space-x-1">
+                    <span className="text-xs font-bold uppercase text-on-primary-container tracking-wide flex items-center gap-x-1">
                       <Sparkles className="w-3.5 h-3.5 text-primary" />
                       <span>{t.star.optimizedBullet}</span>
                     </span>
                     <button
                       onClick={() => copyToClipboard(rewriteResult.improved_star, setBulletCopied)}
-                      className="flex items-center space-x-1 text-xs text-muted-foreground hover:text-primary bg-surface px-2 py-1 rounded-md border border-outline/40"
+                      className="flex items-center gap-x-1 text-xs text-muted-foreground hover:text-primary bg-surface px-2 py-1 rounded-md border border-outline/40"
                     >
                       {bulletCopied ? (
                         <>
@@ -255,7 +257,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                 </div>
 
                 {rewriteResult.formula_breakdown && (
-                  <div className="space-y-2 bg-surface p-3 rounded-xl border border-outline/40 text-xs">
+                  <div className="flex flex-col gap-2 bg-surface p-3 rounded-xl border border-outline/40 text-xs">
                     <div className="font-bold text-foreground/85 text-[11px] uppercase tracking-wide">
                       {t.star.breakdownTitle}
                     </div>
@@ -285,7 +287,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                 )}
 
                 {rewriteResult.why_ats_loves_it && (
-                  <div className="bg-primary-container/45 border border-primary/25 rounded-lg p-2.5 flex items-start space-x-2 text-[11px] text-on-primary-container">
+                  <div className="bg-primary-container/45 border border-primary/25 rounded-lg p-2.5 flex items-start gap-x-2 text-[11px] text-on-primary-container">
                     <Lightbulb className="w-4 h-4 text-primary shrink-0 mt-0.5" />
                     <span>{rewriteResult.why_ats_loves_it}</span>
                   </div>
@@ -304,12 +306,13 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
       ) : (
         /* Summary Tab */
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="space-y-4">
+          <div className="flex flex-col gap-4">
             <div>
-              <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
+              <label htmlFor="star-summary" className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
                 {t.star.summaryLabel}
               </label>
               <textarea
+                id="star-summary"
                 value={summaryInput}
                 onChange={(e) => setSummaryInput(e.target.value)}
                 placeholder={t.star.summaryPlaceholder}
@@ -321,7 +324,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
             <button
               onClick={handleOptimizeSummary}
               disabled={isGeneratingSummary}
-              className="w-full flex items-center justify-center space-x-2 bg-primary hover:bg-primary/85 text-on-primary py-2.5 px-4 rounded-xl font-semibold text-xs transition-colors shadow-xs disabled:opacity-50"
+              className="w-full flex items-center justify-center gap-x-2 bg-primary hover:bg-primary/85 text-on-primary py-2.5 px-4 rounded-xl font-semibold text-xs transition-colors shadow-xs disabled:opacity-50"
             >
               {isGeneratingSummary ? (
                 <span>{t.star.generatingSummary}</span>
@@ -336,16 +339,16 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
 
           <div className="bg-muted border border-outline/40 rounded-xl p-4 flex flex-col justify-between">
             {summaryResult ? (
-              <div className="space-y-4">
+              <div className="flex flex-col gap-4">
                 <div>
                   <div className="flex items-center justify-between mb-1.5">
-                    <span className="text-xs font-bold uppercase text-on-primary-container tracking-wide flex items-center space-x-1">
+                    <span className="text-xs font-bold uppercase text-on-primary-container tracking-wide flex items-center gap-x-1">
                       <Sparkles className="w-3.5 h-3.5 text-primary" />
                       <span>{t.star.optimizedSummary}</span>
                     </span>
                     <button
                       onClick={() => copyToClipboard(summaryResult.tailored_summary, setSummaryCopied)}
-                      className="flex items-center space-x-1 text-xs text-muted-foreground hover:text-primary bg-surface px-2 py-1 rounded-md border border-outline/40"
+                      className="flex items-center gap-x-1 text-xs text-muted-foreground hover:text-primary bg-surface px-2 py-1 rounded-md border border-outline/40"
                     >
                       {summaryCopied ? (
                         <>

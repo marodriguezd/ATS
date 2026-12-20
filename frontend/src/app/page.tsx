@@ -37,13 +37,19 @@ function Shell() {
 
   return (
     <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:bg-primary focus:text-on-primary focus:px-3 focus:py-2 focus:rounded-lg focus:text-xs focus:font-bold"
+      >
+        {t.header.skipToContent}
+      </a>
       <Header
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         geminiConfigured={geminiConfigured}
       />
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {activeTab === "audit" && <AuditView />}
         {activeTab === "builder" && <BuilderView />}
         {activeTab === "settings" && <SettingsView onSettingsSaved={checkSettings} />}
