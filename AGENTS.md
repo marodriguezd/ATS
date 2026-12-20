@@ -32,6 +32,26 @@ suites). Dual-engine parity is therefore a test result, not a promise.
   support) and `@types/node` on the 24 line. Both exceptions are pinned in
   `frontend/package.json`; changing them is a deliberate, tested act.
 
+## The project's skill set
+
+The set under `skills/` is part of this project, not an external extra
+(provenance and pins in `skills/PROVENANCE.md`). It applies as continuous
+practice:
+
+- **UI and styles**: `shadcn` and `tailwindcss` — the latter checked
+  against the house system, Verdigrís: where they disagree, the house
+  system wins — plus `react` for the React core and `next` for the
+  Next.js App Router line this project runs.
+- **TypeScript core**: `typescript-advanced-types`.
+- **Accessibility**: `wcag-audit-patterns`.
+- **Testing**: `vitest` (the frontend suites run on Vitest; the backend
+  stays on pytest under the Gauntlet).
+
+The set is updated by re-vendoring from upstream and bumping the pin in
+`skills/PROVENANCE.md`; never edit a vendored skill in place. Local
+adaptations belong in this AGENTS.md or in a project-owned skill under a
+different name.
+
 ## Solo disciplina (no mechanism — these bind anyway)
 
 - One branch + one PR per task; merging and branch deletion are decided with
