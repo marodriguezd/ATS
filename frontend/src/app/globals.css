@@ -56,6 +56,29 @@
   --color-on-error: #690005;
   --color-error-container: #560d16;
   --color-on-error-container: #ffdad6;
+
+  /* shadcn token names (migration decision D2a, 2026-12-20): aliases
+   * over the SAME Verdigrís values above — the house names keep
+   * working, the shadcn primitives consume these. */
+  --color-card: #1a1b23;
+  --color-card-foreground: #ffffff;
+  --color-popover: #24282b;
+  --color-popover-foreground: #ffffff;
+  --color-primary-foreground: #123802;
+  --color-secondary-foreground: #0e3b2e;
+  --color-accent: #295017;
+  --color-accent-foreground: #c0f0a5;
+  --color-destructive: #ffb4ab;
+  --color-destructive-foreground: #690005;
+  --color-border: #545560;
+  --color-input: #545560;
+  --color-ring: #a5d48b;
+
+  /* Radius scale for the primitives (the app's language is rounded-xl). */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.625rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
 }
 
 body {
