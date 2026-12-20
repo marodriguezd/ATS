@@ -1,6 +1,9 @@
 import React, { useState } from "react";
 import { Eye, Copy, Check, Info, AlertTriangle, CheckCircle2 } from "lucide-react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
+import { Alert } from "@/components/ui/alert";
+import { Button } from "@/components/ui/button";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 interface RawAtsViewProps {
   rawText: string;
@@ -30,9 +33,9 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
   return (
     <div className="flex flex-col gap-4">
       {(isMultiColumn || hasTables) && (
-        <div className="bg-tertiary-container/50 border border-tertiary/30 rounded-xl p-4 flex items-start gap-x-3">
-          <AlertTriangle className="w-5 h-5 text-tertiary shrink-0 mt-0.5" />
-          <div className="text-xs text-on-tertiary-container leading-relaxed">
+        <Alert className="flex items-start gap-x-3 border-tertiary/30 bg-tertiary-container/50 p-4 text-on-tertiary-container [&>svg]:size-5 [&>svg]:text-tertiary">
+          <AlertTriangle className="shrink-0" />
+          <div className="text-xs leading-relaxed">
             <span className="font-bold">{t.raw.warningTitle}</span>
             {isMultiColumn && (
               <p className="mt-0.5">
@@ -45,35 +48,34 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
               </p>
             )}
           </div>
-        </div>
+        </Alert>
       )}
 
       {isMultiColumn && untangledText && (
-        <div className="flex items-center gap-x-2 bg-muted p-1 rounded-xl self-start">
-          <button
-            onClick={() => setActiveMode("naive")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-x-1.5 ${
-              activeMode === "naive"
-                ? "bg-error text-on-error shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+        <ToggleGroup
+          type="single"
+          value={activeMode}
+          onValueChange={(v) => {
+            if (v) setActiveMode(v as "naive" | "untangled");
+          }}
+          className="gap-x-2 bg-muted p-1 self-start"
+        >
+          <ToggleGroupItem
+            value="naive"
+            className="h-auto flex-none gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-error data-[state=on]:text-on-error data-[state=on]:shadow-xs data-[state=on]:hover:bg-error data-[state=on]:hover:text-on-error first:rounded-l-lg last:rounded-r-lg"
           >
-            <AlertTriangle className="w-3.5 h-3.5" />
+            <AlertTriangle className="size-3.5" />
             <span>{t.raw.modeNaive}</span>
-          </button>
+          </ToggleGroupItem>
 
-          <button
-            onClick={() => setActiveMode("untangled")}
-            className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-x-1.5 ${
-              activeMode === "untangled"
-                ? "bg-primary text-on-primary shadow-xs"
-                : "text-muted-foreground hover:text-foreground"
-            }`}
+          <ToggleGroupItem
+            value="untangled"
+            className="h-auto flex-none gap-1.5 rounded-lg px-3 py-1.5 text-xs font-bold text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-primary data-[state=on]:text-on-primary data-[state=on]:shadow-xs data-[state=on]:hover:bg-primary data-[state=on]:hover:text-on-primary first:rounded-l-lg last:rounded-r-lg"
           >
-            <CheckCircle2 className="w-3.5 h-3.5" />
+            <CheckCircle2 className="size-3.5" />
             <span>{t.raw.modeUntangled}</span>
-          </button>
-        </div>
+          </ToggleGroupItem>
+        </ToggleGroup>
       )}
 
       <div className="bg-surface border border-outline/40 rounded-2xl overflow-hidden shadow-xs">
@@ -87,22 +89,23 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
             </span>
           </div>
 
-          <button
+          <Button
+            variant="ghost"
             onClick={handleCopy}
-            className="flex items-center gap-x-1.5 bg-surface-high hover:bg-surface-highest text-muted-foreground/70 text-xs px-2.5 py-1 rounded-md transition-colors"
+            className="h-auto gap-1.5 rounded-md bg-surface-high px-2.5 py-1 text-xs font-normal text-muted-foreground/70 has-[>svg]:px-2.5 hover:bg-surface-highest hover:text-muted-foreground/70"
           >
             {copied ? (
               <>
-                <Check className="w-3.5 h-3.5 text-secondary" />
+                <Check className="size-3.5 text-secondary" />
                 <span role="status" className="text-secondary">{t.raw.copied}</span>
               </>
             ) : (
               <>
-                <Copy className="w-3.5 h-3.5 text-muted-foreground/70" />
+                <Copy className="size-3.5 text-muted-foreground/70" />
                 <span>{t.raw.copy}</span>
               </>
             )}
-          </button>
+          </Button>
         </div>
 
         <div className="p-4 bg-background font-mono text-xs text-muted-foreground/70 overflow-x-auto max-h-[500px] leading-relaxed whitespace-pre-wrap select-all">
