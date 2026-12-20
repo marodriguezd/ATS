@@ -5,6 +5,25 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-20
+
+### Changed
+
+- **The whole interface now runs on native shadcn primitives.** Every
+  view (header, audit, builder, STAR optimizer, local assistant,
+  settings) is rebuilt on the shadcn/Radix component set vendored in
+  `frontend/src/components/ui/`, styled by the same Verdigrís tokens —
+  the theme layer now also carries the shadcn token names as aliases
+  over the identical sampled values, so nothing changes color.
+  Navigation and option sets are toggle groups, the result panels are
+  Radix Tabs, the saved-resume and local-model pickers are Radix
+  Selects, and destructive confirmations are AlertDialogs instead of
+  `window.confirm`; every former `alert()` is now a toast. Behavior,
+  texts and layout are unchanged — what changes is the machinery:
+  keyboard navigation, focus management and ARIA semantics now come
+  from Radix instead of hand-rolled markup.
+
+
 ## [1.0.1] - 2026-12-17
 
 ### Changed
