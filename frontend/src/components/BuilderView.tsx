@@ -1,9 +1,15 @@
 import React, { useState } from "react";
 import { User, Plus, Trash2, Download, Sparkles, FileCheck } from "lucide-react";
+import { toast } from "sonner";
 import { api } from "@/lib/api";
 import { downloadClientPdf, downloadClientDocx, downloadClientTxt } from "@/lib/clientExporter";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { demoContent } from "@/lib/i18n/demo";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
 
 interface ExperienceItem {
   role: string;
@@ -159,7 +165,7 @@ export const BuilderView: React.FC = () => {
       handleClientExport("pdf");
     } catch (e) {
       console.error(e);
-      alert(t.builder.saveError);
+      toast.error(t.builder.saveError);
     } finally {
       setIsSaving(false);
     }
@@ -167,7 +173,7 @@ export const BuilderView: React.FC = () => {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs">
+      <Card className="justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-lg font-bold text-foreground flex items-center gap-x-2">
             <FileCheck className="w-5 h-5 text-primary" />
@@ -179,16 +185,16 @@ export const BuilderView: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-x-2">
-          <button
+          <Button
             onClick={handleSaveAndPrepareExport}
             disabled={isSaving}
-            className="bg-primary hover:bg-primary/85 text-on-primary text-xs font-bold py-2.5 px-4 rounded-xl transition-all shadow-xs flex items-center gap-x-2 disabled:opacity-50 cursor-pointer"
+            className="h-auto gap-x-2 px-4 py-2.5 text-xs font-bold has-[>svg]:px-4"
           >
             <Download className="w-4 h-4" />
             <span>{isSaving ? t.builder.saving : t.builder.saveExport}</span>
-          </button>
+          </Button>
         </div>
-      </div>
+      </Card>
 
       {createdId && (
         <div className="bg-primary-container/45 border border-primary/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
@@ -198,32 +204,34 @@ export const BuilderView: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-x-2">
-            <button
+            <Button
               onClick={() => handleClientExport("pdf")}
-              className="bg-surface-high hover:bg-surface-highest text-white text-xs font-bold py-1.5 px-3 rounded-lg transition-colors shadow-2xs cursor-pointer flex items-center gap-x-1.5"
+              className="h-auto gap-x-1.5 rounded-lg bg-surface-high px-3 py-1.5 text-xs font-bold text-white shadow-2xs hover:bg-surface-highest has-[>svg]:px-3"
             >
-              <Download className="w-3.5 h-3.5" />
+              <Download className="size-3.5" />
               <span>{t.builder.downloadPdf}</span>
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="secondary"
               onClick={() => handleClientExport("docx")}
-              className="bg-secondary hover:bg-secondary/85 text-on-secondary text-xs font-bold py-1.5 px-3 rounded-lg transition-colors shadow-2xs cursor-pointer"
+              className="h-auto rounded-lg px-3 py-1.5 text-xs font-bold shadow-2xs hover:bg-secondary/85"
             >
               {t.builder.downloadWord}
-            </button>
-            <button
+            </Button>
+            <Button
+              variant="outline"
               onClick={() => handleClientExport("txt")}
-              className="bg-surface hover:bg-muted text-foreground border border-outline/60 text-xs font-bold py-1.5 px-3 rounded-lg transition-colors shadow-2xs cursor-pointer"
+              className="h-auto rounded-lg bg-surface px-3 py-1.5 text-xs font-bold text-foreground shadow-2xs hover:bg-muted hover:text-foreground"
             >
               {t.builder.downloadTxt}
-            </button>
+            </Button>
           </div>
         </div>
       )}
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <div className="lg:col-span-7 flex flex-col gap-6">
-          <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs flex flex-col gap-4">
+          <Card className="gap-4 p-5">
             <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
               <User className="w-4 h-4 text-primary" />
               <span>{t.builder.contactTitle}</span>
@@ -231,68 +239,68 @@ export const BuilderView: React.FC = () => {
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
-                <label htmlFor="builder-full-name" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.fullName}</label>
-                <input id="builder-full-name"
+                <Label htmlFor="builder-full-name" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.fullName}</Label>
+                <Input id="builder-full-name"
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-outline/60 rounded-lg focus:ring-2 focus:ring-primary focus:outline-hidden"
+                  className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
               </div>
 
               <div>
-                <label htmlFor="builder-email" className="text-[11px] font-semibold text-muted-foreground block mb-1">Email</label>
-                <input id="builder-email"
+                <Label htmlFor="builder-email" className="text-[11px] font-semibold text-muted-foreground block mb-1">Email</Label>
+                <Input id="builder-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-outline/60 rounded-lg focus:ring-2 focus:ring-primary focus:outline-hidden"
+                  className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
               </div>
 
               <div>
-                <label htmlFor="builder-phone" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.phone}</label>
-                <input id="builder-phone"
+                <Label htmlFor="builder-phone" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.phone}</Label>
+                <Input id="builder-phone"
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-outline/60 rounded-lg focus:ring-2 focus:ring-primary focus:outline-hidden"
+                  className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
               </div>
 
               <div>
-                <label htmlFor="builder-location" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.location}</label>
-                <input id="builder-location"
+                <Label htmlFor="builder-location" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.location}</Label>
+                <Input id="builder-location"
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-outline/60 rounded-lg focus:ring-2 focus:ring-primary focus:outline-hidden"
+                  className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
               </div>
 
               <div>
-                <label htmlFor="builder-linkedin" className="text-[11px] font-semibold text-muted-foreground block mb-1">LinkedIn</label>
-                <input id="builder-linkedin"
+                <Label htmlFor="builder-linkedin" className="text-[11px] font-semibold text-muted-foreground block mb-1">LinkedIn</Label>
+                <Input id="builder-linkedin"
                   type="text"
                   value={linkedin}
                   onChange={(e) => setLinkedin(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-outline/60 rounded-lg focus:ring-2 focus:ring-primary focus:outline-hidden"
+                  className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
               </div>
 
               <div>
-                <label htmlFor="builder-github" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.githubLabel}</label>
-                <input id="builder-github"
+                <Label htmlFor="builder-github" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.githubLabel}</Label>
+                <Input id="builder-github"
                   type="text"
                   value={github}
                   onChange={(e) => setGithub(e.target.value)}
-                  className="w-full text-xs p-2.5 border border-outline/60 rounded-lg focus:ring-2 focus:ring-primary focus:outline-hidden"
+                  className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
               </div>
             </div>
-          </div>
+          </Card>
 
-          <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+          <Card className="gap-3 p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
                 <Sparkles className="w-4 h-4 text-primary" />
@@ -300,29 +308,30 @@ export const BuilderView: React.FC = () => {
               </h3>
             </div>
 
-            <textarea
+            <Textarea
               aria-label={t.builder.summaryTitle}
               value={summary}
               onChange={(e) => setSummary(e.target.value)}
               rows={3}
               placeholder={t.builder.summaryPlaceholder}
-              className="w-full text-xs p-3 border border-outline/60 rounded-lg focus:ring-2 focus:ring-primary focus:outline-hidden leading-relaxed"
+              className="field-sizing-fixed min-h-0 h-auto w-full rounded-lg border-outline/60 p-3 text-xs leading-relaxed"
             />
-          </div>
+          </Card>
 
-          <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs flex flex-col gap-4">
+          <Card className="gap-4 p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
                 <FileCheck className="w-4 h-4 text-primary" />
                 <span>{t.builder.experienceTitle}</span>
               </h3>
-              <button
+              <Button
+                variant="link"
                 onClick={handleAddExperience}
-                className="text-xs text-primary hover:text-on-primary-container font-bold flex items-center gap-x-1"
+                className="h-auto gap-x-1 px-0 py-0 text-xs font-bold underline-offset-auto hover:text-on-primary-container hover:no-underline"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="size-3.5" />
                 <span>{t.builder.addRole}</span>
-              </button>
+              </Button>
             </div>
 
             <div className="flex flex-col gap-4">
@@ -330,78 +339,81 @@ export const BuilderView: React.FC = () => {
                 <div key={expIdx} className="bg-muted border border-outline/40 rounded-xl p-4 flex flex-col gap-3">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-foreground/85">{t.builder.roleNumber(expIdx + 1)}</span>
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => handleRemoveExperience(expIdx)}
-                      className="text-muted-foreground/70 hover:text-error text-xs"
+                      className="h-auto w-auto p-0 text-muted-foreground/70 has-[>svg]:px-0 hover:bg-transparent hover:text-error"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                      <Trash2 className="size-3.5" />
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input
+                    <Input
                       type="text"
                       aria-label={t.builder.rolePlaceholder}
                       placeholder={t.builder.rolePlaceholder}
                       value={exp.role}
                       onChange={(e) => handleUpdateExperience(expIdx, "role", e.target.value)}
-                      className="text-xs p-2 bg-surface border border-outline/60 rounded-lg"
+                      className="h-auto rounded-lg border-outline/60 bg-surface p-2 text-xs"
                     />
-                    <input
+                    <Input
                       type="text"
                       aria-label={t.builder.companyPlaceholder}
                       placeholder={t.builder.companyPlaceholder}
                       value={exp.company}
                       onChange={(e) => handleUpdateExperience(expIdx, "company", e.target.value)}
-                      className="text-xs p-2 bg-surface border border-outline/60 rounded-lg"
+                      className="h-auto rounded-lg border-outline/60 bg-surface p-2 text-xs"
                     />
-                    <input
+                    <Input
                       type="text"
                       aria-label={t.builder.datesPlaceholder}
                       placeholder={t.builder.datesPlaceholder}
                       value={exp.dates}
                       onChange={(e) => handleUpdateExperience(expIdx, "dates", e.target.value)}
-                      className="text-xs p-2 bg-surface border border-outline/60 rounded-lg"
+                      className="h-auto rounded-lg border-outline/60 bg-surface p-2 text-xs"
                     />
                   </div>
 
                   <div className="flex flex-col gap-2 pt-1">
-                    <label className="text-[11px] font-bold text-muted-foreground block">
+                    <Label className="text-[11px] font-bold text-muted-foreground block">
                       {t.builder.bulletsLabel}
-                    </label>
+                    </Label>
                     {exp.bullets.map((b, bIdx) => (
                       <div key={bIdx} className="flex items-center gap-x-2">
                         <span className="text-xs text-muted-foreground/70">•</span>
-                        <input
+                        <Input
                           type="text"
                           value={b}
                           onChange={(e) => handleUpdateBullet(expIdx, bIdx, e.target.value)}
                           aria-label={t.builder.bulletPlaceholder}
                           placeholder={t.builder.bulletPlaceholder}
-                          className="w-full text-xs p-2 bg-surface border border-outline/60 rounded-lg"
+                          className="h-auto w-full rounded-lg border-outline/60 bg-surface p-2 text-xs"
                         />
-                        <button
+                        <Button
+                          variant="ghost"
                           onClick={() => handleRemoveBullet(expIdx, bIdx)}
-                          className="text-muted-foreground/70 hover:text-error"
+                          className="h-auto w-auto p-0 text-muted-foreground/70 has-[>svg]:px-0 hover:bg-transparent hover:text-error"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
+                          <Trash2 className="size-3.5" />
+                        </Button>
                       </div>
                     ))}
-                    <button
+                    <Button
+                      variant="link"
                       onClick={() => handleAddBullet(expIdx)}
-                      className="text-[11px] text-primary font-semibold hover:underline flex items-center gap-x-1 mt-1"
+                      className="mt-1 h-auto justify-start gap-x-1 px-0 py-0 text-[11px] font-semibold underline-offset-auto"
                     >
-                      <Plus className="w-3 h-3" />
+                      <Plus className="size-3" />
                       <span>{t.builder.addBullet}</span>
-                    </button>
+                    </Button>
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </Card>
 
-          <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs flex flex-col gap-3">
+          <Card className="gap-3 p-5">
             <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
               <Sparkles className="w-4 h-4 text-primary" />
               <span>{t.builder.skillsTitle}</span>
@@ -409,28 +421,29 @@ export const BuilderView: React.FC = () => {
             <p className="text-[11px] text-muted-foreground">
               {t.builder.skillsHint}
             </p>
-            <textarea
+            <Textarea
               aria-label={t.builder.skillsTitle}
               value={skills}
               onChange={(e) => setSkills(e.target.value)}
               rows={2}
-              className="w-full text-xs p-2.5 border border-outline/60 rounded-lg focus:ring-2 focus:ring-primary focus:outline-hidden"
+              className="field-sizing-fixed min-h-0 h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
             />
-          </div>
+          </Card>
 
-          <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs flex flex-col gap-4">
+          <Card className="gap-4 p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
                 <FileCheck className="w-4 h-4 text-primary" />
                 <span>{t.builder.educationTitle}</span>
               </h3>
-              <button
+              <Button
+                variant="link"
                 onClick={handleAddEducation}
-                className="text-xs text-primary hover:text-on-primary-container font-bold flex items-center gap-x-1"
+                className="h-auto gap-x-1 px-0 py-0 text-xs font-bold underline-offset-auto hover:text-on-primary-container hover:no-underline"
               >
-                <Plus className="w-3.5 h-3.5" />
+                <Plus className="size-3.5" />
                 <span>{t.builder.addDegree}</span>
-              </button>
+              </Button>
             </div>
 
             <div className="flex flex-col gap-3">
@@ -438,44 +451,45 @@ export const BuilderView: React.FC = () => {
                 <div key={eduIdx} className="bg-muted border border-outline/40 rounded-xl p-3 flex flex-col gap-2">
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-bold text-foreground/85">{t.builder.degreeNumber(eduIdx + 1)}</span>
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => handleRemoveEducation(eduIdx)}
-                      className="text-muted-foreground/70 hover:text-error text-xs"
+                      className="h-auto w-auto p-0 text-muted-foreground/70 has-[>svg]:px-0 hover:bg-transparent hover:text-error"
                     >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
+                      <Trash2 className="size-3.5" />
+                    </Button>
                   </div>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-                    <input
+                    <Input
                       type="text"
                       aria-label={t.builder.degreePlaceholder}
                       placeholder={t.builder.degreePlaceholder}
                       value={edu.degree}
                       onChange={(e) => handleUpdateEducation(eduIdx, "degree", e.target.value)}
-                      className="text-xs p-2 bg-surface border border-outline/60 rounded-lg"
+                      className="h-auto rounded-lg border-outline/60 bg-surface p-2 text-xs"
                     />
-                    <input
+                    <Input
                       type="text"
                       aria-label={t.builder.institutionPlaceholder}
                       placeholder={t.builder.institutionPlaceholder}
                       value={edu.institution}
                       onChange={(e) => handleUpdateEducation(eduIdx, "institution", e.target.value)}
-                      className="text-xs p-2 bg-surface border border-outline/60 rounded-lg"
+                      className="h-auto rounded-lg border-outline/60 bg-surface p-2 text-xs"
                     />
-                    <input
+                    <Input
                       type="text"
                       aria-label={t.builder.yearPlaceholder}
                       placeholder={t.builder.yearPlaceholder}
                       value={edu.year}
                       onChange={(e) => handleUpdateEducation(eduIdx, "year", e.target.value)}
-                      className="text-xs p-2 bg-surface border border-outline/60 rounded-lg"
+                      className="h-auto rounded-lg border-outline/60 bg-surface p-2 text-xs"
                     />
                   </div>
                 </div>
               ))}
             </div>
-          </div>
+          </Card>
         </div>
 
         <div className="lg:col-span-5">
