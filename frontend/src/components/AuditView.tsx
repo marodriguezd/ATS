@@ -28,7 +28,6 @@ import { AssistantView } from "./AssistantView";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { demoContent } from "@/lib/i18n/demo";
 import { engineMessages } from "@/lib/i18n/engineMessages";
-import type { Locale } from "@/lib/i18n/dictionaries";
 import { Alert } from "@/components/ui/alert";
 import {
   AlertDialog,
@@ -54,17 +53,6 @@ import {
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-
-// The dictionaries have no generic "cancel" string yet; until one lands
-// there, the AlertDialog cancel button uses this per-locale label.
-const CANCEL_LABELS: Record<Locale, string> = {
-  es: "Cancelar",
-  en: "Cancel",
-  de: "Abbrechen",
-  fr: "Annuler",
-  it: "Annulla",
-  zh: "取消",
-};
 
 export const AuditView: React.FC = () => {
   const { t, locale } = useI18n();
@@ -501,7 +489,7 @@ export const AuditView: React.FC = () => {
                         </AlertDialogDescription>
                       </AlertDialogHeader>
                       <AlertDialogFooter>
-                        <AlertDialogCancel>{CANCEL_LABELS[locale]}</AlertDialogCancel>
+                        <AlertDialogCancel>{t.page.cancel}</AlertDialogCancel>
                         <AlertDialogAction
                           onClick={handleDeleteResume}
                           className="bg-destructive text-destructive-foreground hover:bg-destructive/85"
@@ -556,7 +544,7 @@ export const AuditView: React.FC = () => {
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   <AlertDialogFooter>
-                    <AlertDialogCancel>{CANCEL_LABELS[locale]}</AlertDialogCancel>
+                    <AlertDialogCancel>{t.page.cancel}</AlertDialogCancel>
                     <AlertDialogAction
                       onClick={handleWipeAll}
                       className="bg-destructive text-destructive-foreground hover:bg-destructive/85"
