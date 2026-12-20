@@ -56,10 +56,10 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
   };
 
   return (
-    <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs space-y-4">
+    <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs flex flex-col gap-4">
       <div className="flex items-center justify-between border-b border-outline/25 pb-3">
         <div>
-          <h3 className="text-base font-bold text-foreground flex items-center space-x-2">
+          <h3 className="text-base font-bold text-foreground flex items-center gap-x-2">
             <Bot className="w-5 h-5 text-primary" />
             <span>{t.assistant.title}</span>
           </h3>
@@ -81,14 +81,14 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
             key={s}
             onClick={() => send(s)}
             disabled={busy}
-            className="text-[11px] px-2.5 py-1 rounded-full bg-muted border border-outline/40 text-foreground/85 hover:bg-primary/85-container/45 hover:text-on-primary-container disabled:opacity-50"
+            className="text-[11px] px-2.5 py-1 rounded-full bg-muted border border-outline/40 text-foreground/85 hover:bg-primary-container/45 hover:text-on-primary-container disabled:opacity-50"
           >
             {s}
           </button>
         ))}
       </div>
 
-      <div className="space-y-2 max-h-80 overflow-y-auto pr-1">
+      <div aria-live="polite" className="flex flex-col gap-2 max-h-80 overflow-y-auto pr-1">
         {messages.length === 0 && (
           <p className="text-xs text-muted-foreground/70 text-center py-6">
             {t.assistant.empty}
@@ -108,7 +108,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
           </div>
         ))}
         {busy && (
-          <div className="flex items-center space-x-2 text-xs text-muted-foreground">
+          <div role="status" className="flex items-center gap-x-2 text-xs text-muted-foreground">
             <Loader2 className="w-4 h-4 animate-spin" />
             <span>{t.assistant.generating}</span>
           </div>
@@ -120,9 +120,10 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
           e.preventDefault();
           send(input);
         }}
-        className="flex items-center space-x-2"
+        className="flex items-center gap-x-2"
       >
         <input
+          aria-label={t.assistant.placeholder}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           placeholder={t.assistant.placeholder}
@@ -130,6 +131,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
         />
         <button
           type="submit"
+          aria-label={t.assistant.send}
           disabled={busy || !input.trim()}
           className="bg-primary hover:bg-primary/85 text-on-primary p-2.5 rounded-xl disabled:opacity-50"
         >
@@ -137,7 +139,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
         </button>
       </form>
 
-      <div className="flex items-start space-x-2 text-[11px] text-muted-foreground bg-muted border border-outline/40 rounded-xl p-2.5">
+      <div className="flex items-start gap-x-2 text-[11px] text-muted-foreground bg-muted border border-outline/40 rounded-xl p-2.5">
         <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
         <span>
           {t.assistant.privacy}

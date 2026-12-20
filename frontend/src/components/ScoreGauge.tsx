@@ -50,7 +50,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
   return (
     <div className="bg-surface border border-outline/40 rounded-2xl p-6 shadow-xs">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-outline/25">
-        <div className="flex items-center space-x-6">
+        <div className="flex items-center gap-x-6">
           <div className="relative flex items-center justify-center w-28 h-28 rounded-full border-8 border-outline/25">
             <div
               className={`text-4xl font-extrabold tracking-tight ${getScoreColor(score)}`}
@@ -61,7 +61,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
           </div>
 
           <div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center gap-x-2">
               <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold ${badge.badgeClass}`}>
                 {badge.icon}
                 {badge.text}

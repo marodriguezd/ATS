@@ -332,9 +332,9 @@ export const AuditView: React.FC = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="flex flex-col gap-6">
       <div className="bg-surface text-foreground rounded-2xl p-6 shadow-sm border border-outline/25 flex flex-col xl:flex-row items-start xl:items-center justify-between gap-5">
-        <div className="space-y-1">
+        <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
             <span className="bg-primary-container text-on-primary-container text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
               {t.audit.heroBadge}
@@ -360,7 +360,7 @@ export const AuditView: React.FC = () => {
             <button
               onClick={() => handleLoadSpecificSample("Alejandro", 0)}
               disabled={isLoading}
-              className="bg-primary-container/90 hover:bg-primary/85-container text-on-primary-container text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="bg-primary-container/90 hover:bg-primary-container text-on-primary-container text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
               title="Alejandro Navarro - Backend Java & Spring Boot Junior"
             >
               <Code2 className="w-3.5 h-3.5 text-secondary" />
@@ -369,7 +369,7 @@ export const AuditView: React.FC = () => {
             <button
               onClick={() => handleLoadSpecificSample("Laura", 1)}
               disabled={isLoading}
-              className="bg-primary-container/90 hover:bg-primary/85-container text-on-primary-container text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="bg-primary-container/90 hover:bg-primary-container text-on-primary-container text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
               title="Laura Gómez - Desarrolladora Mobile & Android Junior"
             >
               <Smartphone className="w-3.5 h-3.5 text-secondary" />
@@ -378,7 +378,7 @@ export const AuditView: React.FC = () => {
             <button
               onClick={() => handleLoadSpecificSample("David", 2)}
               disabled={isLoading}
-              className="bg-primary-container/90 hover:bg-primary/85-container text-on-primary-container text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="bg-primary-container/90 hover:bg-primary-container text-on-primary-container text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
               title="David Morales - Fullstack Junior Python & React"
             >
               <Layers className="w-3.5 h-3.5 text-secondary" />
@@ -387,7 +387,7 @@ export const AuditView: React.FC = () => {
             <button
               onClick={() => handleLoadSpecificSample("Miguel", 3)}
               disabled={isLoading}
-              className="bg-primary-container/90 hover:bg-primary/85-container text-on-primary-container text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
+              className="bg-primary-container/90 hover:bg-primary-container text-on-primary-container text-xs font-semibold px-3 py-1.5 rounded-lg border border-primary/40 transition-all flex items-center gap-1.5 cursor-pointer shadow-xs"
               title="CV Real de Miguel Ángel Rodríguez"
             >
               <CheckCircle2 className="w-3.5 h-3.5 text-secondary" />
@@ -407,19 +407,20 @@ export const AuditView: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-4 space-y-4">
+        <div className="lg:col-span-4 flex flex-col gap-4">
           <div className="bg-surface border border-outline/40 rounded-2xl p-4 shadow-xs">
-            <label className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center space-x-2 mb-2">
+            <label className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2 mb-2">
               <UploadCloud className="w-4 h-4 text-primary" />
               <span>{t.audit.uploadTitle}</span>
             </label>
 
             {savedResumes.length > 0 && (
               <div className="mb-3">
-                <label className="text-[11px] font-semibold text-muted-foreground block mb-1">
+                <label htmlFor="audit-saved-resume" className="text-[11px] font-semibold text-muted-foreground block mb-1">
                   {t.audit.savedLabel}
                 </label>
                 <select
+                  id="audit-saved-resume"
                   value={resumeId || ""}
                   onChange={(e) => {
                     const id = Number(e.target.value);
@@ -438,7 +439,7 @@ export const AuditView: React.FC = () => {
                   <button
                     type="button"
                     onClick={handleDeleteResume}
-                    className="mt-2 inline-flex items-center space-x-1 text-[11px] font-semibold text-error hover:text-on-error-container cursor-pointer"
+                    className="mt-2 inline-flex items-center gap-x-1 text-[11px] font-semibold text-error hover:text-on-error-container cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>{t.audit.deleteResume}</span>
@@ -449,6 +450,7 @@ export const AuditView: React.FC = () => {
 
             <div className="relative border-2 border-dashed border-outline/40 hover:border-primary rounded-xl p-5 text-center transition-colors bg-muted/50">
               <input
+                aria-label={t.audit.uploadTitle}
                 type="file"
                 accept=".pdf,.docx,.doc,.txt"
                 onChange={handleFileUpload}
@@ -480,7 +482,7 @@ export const AuditView: React.FC = () => {
             {analyses.length === 0 ? (
               <p className="text-[11px] text-muted-foreground">{t.audit.noHistory}</p>
             ) : (
-              <ul className="divide-y divide-slate-100">
+              <ul className="divide-y divide-outline/25">
                 {analyses.slice(0, 10).map((a) => (
                   <li key={a.id} className="flex items-center justify-between py-1.5">
                     <span className="text-[11px] text-foreground/85 truncate mr-2">
@@ -494,6 +496,7 @@ export const AuditView: React.FC = () => {
                     <button
                       type="button"
                       title={t.audit.deleteAnalysis}
+                      aria-label={t.audit.deleteAnalysis}
                       onClick={() => handleDeleteAnalysis(a.id)}
                       className="text-muted-foreground/70 hover:text-error cursor-pointer shrink-0"
                     >
@@ -505,10 +508,10 @@ export const AuditView: React.FC = () => {
             )}
           </div>
 
-          <div className="bg-surface border border-outline/40 rounded-2xl p-4 shadow-xs space-y-2">
+          <div className="bg-surface border border-outline/40 rounded-2xl p-4 shadow-xs flex flex-col gap-2">
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center space-x-2">
+                <label htmlFor="audit-job-text" className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
                   <Briefcase className="w-4 h-4 text-primary" />
                   <span>{t.audit.jobTitle}</span>
                 </label>
@@ -525,7 +528,7 @@ export const AuditView: React.FC = () => {
                       className={`text-[10px] px-2 py-1 rounded-md transition-all font-medium border cursor-pointer ${
                         isActive
                           ? "bg-primary text-on-primary border-primary font-bold shadow-xs"
-                          : "bg-muted hover:bg-primary/85-container/45 text-foreground/85 hover:text-on-primary-container border-outline/40"
+                          : "bg-muted hover:bg-primary-container/45 text-foreground/85 hover:text-on-primary-container border-outline/40"
                       }`}
                     >
                       {tpl.name}
@@ -536,6 +539,7 @@ export const AuditView: React.FC = () => {
             </div>
 
             <textarea
+              id="audit-job-text"
               value={jobText}
               onChange={(e) => setJobText(e.target.value)}
               placeholder={t.audit.jobPlaceholder}
@@ -546,7 +550,7 @@ export const AuditView: React.FC = () => {
             <button
               onClick={handleRunAuditAgain}
               disabled={isLoading || !resumeId}
-              className="w-full bg-primary hover:bg-primary/85 text-on-primary font-bold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-xs flex items-center justify-center space-x-2 disabled:opacity-50"
+              className="w-full bg-primary hover:bg-primary/85 text-on-primary font-bold py-2.5 px-4 rounded-xl text-xs transition-colors shadow-xs flex items-center justify-center gap-x-2 disabled:opacity-50"
             >
               {isLoading ? (
                 <span>{t.audit.auditing}</span>
@@ -560,8 +564,8 @@ export const AuditView: React.FC = () => {
           </div>
 
           {resumeId && (
-            <div className="bg-surface border border-outline/40 rounded-2xl p-4 shadow-xs space-y-2">
-              <label className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center space-x-2">
+            <div className="bg-surface border border-outline/40 rounded-2xl p-4 shadow-xs flex flex-col gap-2">
+              <label className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
                 <Download className="w-4 h-4 text-primary" />
                 <span>{t.audit.exportTitle}</span>
               </label>
@@ -592,7 +596,7 @@ export const AuditView: React.FC = () => {
           )}
         </div>
 
-        <div className="lg:col-span-8 space-y-4">
+        <div className="lg:col-span-8 flex flex-col gap-4">
           {auditResult ? (
             <>
               <ScoreGauge
@@ -601,8 +605,8 @@ export const AuditView: React.FC = () => {
               />
 
               <div className="bg-gradient-to-r from-primary-container via-primary-container to-secondary-container text-white p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 border border-primary/40">
-                <div className="flex items-center space-x-3.5">
-                  <div className="bg-white/20 p-2.5 rounded-xl shrink-0">
+                <div className="flex items-center gap-x-3.5">
+                  <div className="bg-foreground/20 p-2.5 rounded-xl shrink-0">
                     <Sparkles className="w-6 h-6 text-tertiary" />
                   </div>
                   <div>
@@ -623,7 +627,7 @@ export const AuditView: React.FC = () => {
                 <button
                   onClick={handleAutoFix}
                   disabled={isAutoFixing}
-                  className="shrink-0 bg-surface hover:bg-primary/85-container/45 text-on-primary-container font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all shadow-xs flex items-center space-x-2 disabled:opacity-50 cursor-pointer"
+                  className="shrink-0 bg-surface hover:bg-primary-container/45 text-on-primary-container font-extrabold text-xs py-2.5 px-4 rounded-xl transition-all shadow-xs flex items-center gap-x-2 disabled:opacity-50 cursor-pointer"
                 >
                   <Wand2 className="w-4 h-4 text-primary" />
                   <span>{isAutoFixing ? t.audit.fixing : t.audit.convert}</span>
@@ -631,44 +635,44 @@ export const AuditView: React.FC = () => {
               </div>
 
               {autoFixSuccess && (
-                <div className="p-3 bg-primary-container border border-primary/30 rounded-xl text-xs text-on-primary-container font-bold flex items-center space-x-2">
+                <div role="status" className="p-3 bg-primary-container border border-primary/30 rounded-xl text-xs text-on-primary-container font-bold flex items-center gap-x-2">
                   <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
                   <span>{t.audit.autoFixSuccess}</span>
                 </div>
               )}
 
-              <div className="bg-surface text-foreground p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs border border-emerald-800">
-                <div className="flex items-center space-x-2 text-xs font-semibold">
+              <div className="bg-surface text-foreground p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs border border-primary/40">
+                <div className="flex items-center gap-x-2 text-xs font-semibold">
                   <CheckCircle2 className="w-4 h-4 text-secondary shrink-0" />
                   <span>{t.audit.downloadThis}</span>
                 </div>
-                <div className="flex items-center space-x-2 w-full sm:w-auto">
+                <div className="flex items-center gap-x-2 w-full sm:w-auto">
                   <button
                     onClick={() => handleExport("pdf")}
-                    className="flex-1 sm:flex-none bg-surface hover:bg-muted text-on-primary-container text-xs font-bold py-2 px-3.5 rounded-xl transition-all shadow-xs flex items-center justify-center space-x-1.5 cursor-pointer"
+                    className="flex-1 sm:flex-none bg-surface hover:bg-muted text-on-primary-container text-xs font-bold py-2 px-3.5 rounded-xl transition-all shadow-xs flex items-center justify-center gap-x-1.5 cursor-pointer"
                   >
                     <Download className="w-3.5 h-3.5 text-primary" />
                     <span>{t.audit.downloadPdf}</span>
                   </button>
                   <button
                     onClick={() => handleExport("docx")}
-                    className="flex-1 sm:flex-none bg-primary-container hover:bg-primary/85-container text-on-primary-container text-xs font-semibold py-2 px-3 rounded-xl border border-primary/40 transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
+                    className="flex-1 sm:flex-none bg-primary-container hover:bg-primary-container/80 text-on-primary-container text-xs font-semibold py-2 px-3 rounded-xl border border-primary/40 transition-all flex items-center justify-center gap-x-1.5 cursor-pointer"
                   >
                     <span>Word (.docx)</span>
                   </button>
                   <button
                     onClick={() => handleExport("txt")}
-                    className="flex-1 sm:flex-none bg-primary-container hover:bg-primary/85-container text-on-primary-container text-xs font-semibold py-2 px-3 rounded-xl border border-primary/40 transition-all flex items-center justify-center space-x-1.5 cursor-pointer"
+                    className="flex-1 sm:flex-none bg-primary-container hover:bg-primary-container/80 text-on-primary-container text-xs font-semibold py-2 px-3 rounded-xl border border-primary/40 transition-all flex items-center justify-center gap-x-1.5 cursor-pointer"
                   >
                     <span>{t.audit.plainText}</span>
                   </button>
                 </div>
               </div>
 
-              <div className="flex space-x-2 bg-muted p-1 rounded-xl">
+              <div className="flex gap-x-2 bg-muted p-1 rounded-xl">
                 <button
                   onClick={() => setActiveTab("overview")}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`flex items-center gap-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     activeTab === "overview"
                       ? "bg-surface text-primary shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -680,7 +684,7 @@ export const AuditView: React.FC = () => {
 
                 <button
                   onClick={() => setActiveTab("keywords")}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`flex items-center gap-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     activeTab === "keywords"
                       ? "bg-surface text-primary shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -692,7 +696,7 @@ export const AuditView: React.FC = () => {
 
                 <button
                   onClick={() => setActiveTab("raw")}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`flex items-center gap-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     activeTab === "raw"
                       ? "bg-surface text-primary shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -704,7 +708,7 @@ export const AuditView: React.FC = () => {
 
                 <button
                   onClick={() => setActiveTab("star")}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`flex items-center gap-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     activeTab === "star"
                       ? "bg-surface text-primary shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -716,7 +720,7 @@ export const AuditView: React.FC = () => {
 
                 <button
                   onClick={() => setActiveTab("assistant")}
-                  className={`flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                  className={`flex items-center gap-x-1.5 px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
                     activeTab === "assistant"
                       ? "bg-surface text-primary shadow-xs"
                       : "text-muted-foreground hover:text-foreground"
@@ -728,17 +732,17 @@ export const AuditView: React.FC = () => {
               </div>
 
               {activeTab === "overview" && (
-                <div className="space-y-4">
+                <div className="flex flex-col gap-4">
                   <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs">
-                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wide mb-3 flex items-center space-x-2">
+                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wide mb-3 flex items-center gap-x-2">
                       <Sparkles className="w-4 h-4 text-primary" />
                       <span>{t.audit.priorityTitle}</span>
                     </h3>
-                    <div className="space-y-2.5">
+                    <div className="flex flex-col gap-2.5">
                       {auditResult.priority_recommendations.map((rec, i) => (
                         <div
                           key={i}
-                          className="flex items-start space-x-3 p-3 rounded-xl bg-muted border border-outline/40 text-xs"
+                          className="flex items-start gap-x-3 p-3 rounded-xl bg-muted border border-outline/40 text-xs"
                         >
                           <span
                             className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 uppercase tracking-wider ${
@@ -760,21 +764,21 @@ export const AuditView: React.FC = () => {
                   </div>
 
                   <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs">
-                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wide mb-3 flex items-center space-x-2">
+                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wide mb-3 flex items-center gap-x-2">
                       <Layers className="w-4 h-4 text-primary" />
                       <span>{t.audit.structureTitle}</span>
                     </h3>
                     {auditResult.formatting_issues.length === 0 ? (
-                      <div className="p-3 bg-primary-container/45 border border-primary/30 rounded-xl text-xs text-on-primary-container flex items-center space-x-2 font-medium">
+                      <div className="p-3 bg-primary-container/45 border border-primary/30 rounded-xl text-xs text-on-primary-container flex items-center gap-x-2 font-medium">
                         <CheckCircle className="w-4 h-4 text-primary" />
                         <span>{t.audit.noIssues}</span>
                       </div>
                     ) : (
-                      <div className="space-y-2">
+                      <div className="flex flex-col gap-2">
                         {auditResult.formatting_issues.map((iss, idx) => (
                           <div
                             key={idx}
-                            className={`p-3 rounded-xl border flex items-start space-x-2.5 text-xs ${
+                            className={`p-3 rounded-xl border flex items-start gap-x-2.5 text-xs ${
                               iss.severity === "high"
                                 ? "bg-error-container/50 border-error/30 text-on-error-container"
                                 : "bg-tertiary-container/50 border-tertiary/30 text-on-tertiary-container"
@@ -795,10 +799,10 @@ export const AuditView: React.FC = () => {
               )}
 
               {activeTab === "keywords" && (
-                <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs space-y-6">
+                <div className="bg-surface border border-outline/40 rounded-2xl p-5 shadow-xs flex flex-col gap-6">
                   {(auditResult.keyword_details.in_experience || []).length > 0 && (
                     <div>
-                      <h3 className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center space-x-1.5 mb-2">
+                      <h3 className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center gap-x-1.5 mb-2">
                         <CheckCircle className="w-4 h-4 text-primary" />
                         <span>{t.audit.inExperienceTitle}</span>
                       </h3>
@@ -806,7 +810,7 @@ export const AuditView: React.FC = () => {
                         {(auditResult.keyword_details.in_experience || []).map((kw: string, i: number) => (
                           <span
                             key={i}
-                            className="bg-primary-container border border-primary/30 text-on-primary-container text-xs px-2.5 py-1 rounded-full font-bold flex items-center space-x-1"
+                            className="bg-primary-container border border-primary/30 text-on-primary-container text-xs px-2.5 py-1 rounded-full font-bold flex items-center gap-x-1"
                           >
                             <span>✓</span>
                             <span>{kw}</span>
@@ -817,7 +821,7 @@ export const AuditView: React.FC = () => {
                   )}
 
                   <div>
-                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center space-x-1.5 mb-2">
+                    <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-1.5 mb-2">
                       <CheckCircle className="w-4 h-4 text-primary" />
                       <span>{t.audit.allKeywordsTitle(auditResult.keyword_details.matched_keywords.length)}</span>
                     </h3>
@@ -825,7 +829,7 @@ export const AuditView: React.FC = () => {
                       {auditResult.keyword_details.matched_keywords.map((kw, i) => (
                         <span
                           key={i}
-                          className="bg-primary-container/45 border border-primary/30 text-on-primary-container text-xs px-2.5 py-1 rounded-full font-semibold flex items-center space-x-1"
+                          className="bg-primary-container/45 border border-primary/30 text-on-primary-container text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-x-1"
                         >
                           <span>✓</span>
                           <span>{kw}</span>
@@ -835,7 +839,7 @@ export const AuditView: React.FC = () => {
                   </div>
 
                   <div className="border-t border-outline/25 pt-4">
-                    <h3 className="text-xs font-bold text-on-error-container uppercase tracking-wide flex items-center space-x-1.5 mb-2">
+                    <h3 className="text-xs font-bold text-on-error-container uppercase tracking-wide flex items-center gap-x-1.5 mb-2">
                       <XCircle className="w-4 h-4 text-error" />
                       <span>{t.audit.missingTitle(auditResult.keyword_details.missing_keywords.length)}</span>
                     </h3>
@@ -846,7 +850,7 @@ export const AuditView: React.FC = () => {
                       {auditResult.keyword_details.missing_keywords.map((kw, i) => (
                         <span
                           key={i}
-                          className="bg-error-container/50 border border-error/30 text-on-error-container text-xs px-2.5 py-1 rounded-full font-semibold flex items-center space-x-1"
+                          className="bg-error-container/50 border border-error/30 text-on-error-container text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-x-1"
                         >
                           <span>+</span>
                           <span>{kw}</span>

@@ -75,9 +75,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
   };
 
   return (
-    <div className="max-w-2xl mx-auto space-y-6">
+    <div className="max-w-2xl mx-auto flex flex-col gap-6">
       <div className="bg-surface border border-outline/40 rounded-2xl p-6 shadow-xs">
-        <div className="flex items-center space-x-3 pb-4 border-b border-outline/25">
+        <div className="flex items-center gap-x-3 pb-4 border-b border-outline/25">
           <div className="bg-primary-container/45 text-primary p-2.5 rounded-xl">
             <Key className="w-5 h-5" />
           </div>
@@ -91,7 +91,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
           </div>
         </div>
 
-        <form onSubmit={handleSave} className="space-y-5 pt-5">
+        <form onSubmit={handleSave} className="flex flex-col gap-5 pt-5">
           <div>
             <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
               {t.settings.providerLabel}
@@ -146,7 +146,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
 
           <div>
             <div className="flex items-center justify-between mb-1">
-              <label className="text-xs font-bold text-foreground/85 uppercase tracking-wide">
+              <label htmlFor="settings-gemini-key" className="text-xs font-bold text-foreground/85 uppercase tracking-wide">
                 {t.settings.geminiKeyLabel}
               </label>
               {maskedGemini && (
@@ -156,6 +156,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               )}
             </div>
             <input
+              id="settings-gemini-key"
               type="password"
               value={geminiKey}
               onChange={(e) => setGeminiKey(e.target.value)}
@@ -167,9 +168,9 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             </p>
           </div>
 
-          <div className="bg-primary-container/45/60 border border-primary/30 rounded-xl p-4 space-y-3">
+          <div className="bg-primary-container/60 border border-primary/30 rounded-xl p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center space-x-1.5">
+              <label className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center gap-x-1.5">
                 <Cpu className="w-4 h-4 text-primary" />
                 <span>{t.settings.localTitle}</span>
               </label>
@@ -187,6 +188,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               {t.settings.localDesc}
             </p>
             <select
+              aria-label={t.settings.localTitle}
               value={localModelId}
               onChange={(e) => setLocalModelId(e.target.value)}
               className="w-full text-xs p-2.5 bg-surface border border-primary/30 rounded-xl text-foreground font-medium"
@@ -202,7 +204,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             </p>
           </div>
 
-          <div className="bg-muted border border-outline/40 rounded-xl p-3 flex items-start space-x-2 text-[11px] text-muted-foreground">
+          <div className="bg-muted border border-outline/40 rounded-xl p-3 flex items-start gap-x-2 text-[11px] text-muted-foreground">
             <Shield className="w-4 h-4 text-primary shrink-0 mt-0.5" />
             <span>
               {t.settings.securityNote}
@@ -211,7 +213,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
 
           <div className="flex items-center justify-between pt-2">
             {savedSuccess ? (
-              <span className="text-xs text-primary font-bold flex items-center space-x-1">
+              <span role="status" className="text-xs text-primary font-bold flex items-center gap-x-1">
                 <Check className="w-4 h-4" />
                 <span>{t.settings.saved}</span>
               </span>
@@ -220,7 +222,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
             <button
               type="submit"
               disabled={isSaving}
-              className="bg-primary hover:bg-primary/85 text-on-primary font-bold text-xs py-2.5 px-5 rounded-xl transition-all shadow-xs flex items-center space-x-2 disabled:opacity-50"
+              className="bg-primary hover:bg-primary/85 text-on-primary font-bold text-xs py-2.5 px-5 rounded-xl transition-all shadow-xs flex items-center gap-x-2 disabled:opacity-50"
             >
               <Save className="w-4 h-4" />
               <span>{isSaving ? t.settings.saving : t.settings.save}</span>

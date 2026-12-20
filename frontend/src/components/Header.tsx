@@ -18,7 +18,7 @@ export const Header: React.FC<HeaderProps> = ({
   return (
     <header className="border-b border-outline/40 bg-surface-high/80 backdrop-blur-md sticky top-0 z-40 shadow-xs">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-        <div className="flex items-center space-x-3">
+        <div className="flex items-center gap-x-3">
           <div className="bg-primary text-on-primary p-2 rounded-xl flex items-center justify-center shadow-sm">
             <ShieldCheck className="w-6 h-6" />
           </div>
@@ -32,10 +32,11 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        <nav className="flex items-center space-x-1 bg-muted p-1 rounded-xl">
+        <nav className="flex items-center gap-x-1 bg-muted p-1 rounded-xl">
           <button
             onClick={() => setActiveTab("audit")}
-            className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+            aria-current={activeTab === "audit" ? "page" : undefined}
+            className={`flex items-center gap-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
               activeTab === "audit"
                 ? "bg-surface text-primary shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -47,7 +48,8 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={() => setActiveTab("builder")}
-            className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+            aria-current={activeTab === "builder" ? "page" : undefined}
+            className={`flex items-center gap-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
               activeTab === "builder"
                 ? "bg-surface text-primary shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -59,7 +61,8 @@ export const Header: React.FC<HeaderProps> = ({
 
           <button
             onClick={() => setActiveTab("settings")}
-            className={`flex items-center space-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
+            aria-current={activeTab === "settings" ? "page" : undefined}
+            className={`flex items-center gap-x-2 px-3.5 py-1.5 rounded-lg text-sm font-semibold transition-all ${
               activeTab === "settings"
                 ? "bg-surface text-primary shadow-xs"
                 : "text-muted-foreground hover:text-foreground"
@@ -73,11 +76,12 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
         </nav>
 
-        <div className="flex items-center space-x-1 bg-muted p-1 rounded-lg" role="group" aria-label={t.header.language}>
+        <div className="flex items-center gap-x-1 bg-muted p-1 rounded-lg" role="group" aria-label={t.header.language}>
           {LOCALES.map((l) => (
             <button
               key={l}
               onClick={() => setLocale(l)}
+              aria-current={locale === l ? true : undefined}
               className={`px-2 py-1 rounded-md text-xs font-bold uppercase transition-all ${
                 locale === l ? "bg-surface text-primary shadow-xs" : "text-muted-foreground hover:text-foreground"
               }`}
@@ -87,12 +91,12 @@ export const Header: React.FC<HeaderProps> = ({
           ))}
         </div>
 
-        <div className="flex items-center space-x-2">
+        <div className="flex items-center gap-x-2">
           <a
             href="https://github.com/marodriguezd/ATS/blob/main/ABOUT.md"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center space-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground/85 hover:text-primary bg-muted hover:bg-primary/85-container/45 border border-outline/40 transition-all cursor-pointer shadow-xs"
+            className="flex items-center gap-x-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold text-foreground/85 hover:text-primary bg-muted hover:bg-primary-container/45 border border-outline/40 transition-all cursor-pointer shadow-xs"
             title={t.header.aboutTitle}
           >
             <BookOpen className="w-3.5 h-3.5 text-primary" />
@@ -104,6 +108,7 @@ export const Header: React.FC<HeaderProps> = ({
             target="_blank"
             rel="noopener noreferrer"
             className="text-muted-foreground hover:text-foreground p-2 rounded-lg hover:bg-muted transition-all flex items-center justify-center"
+            aria-label={t.header.githubTitle}
             title={t.header.githubTitle}
           >
             <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24">
