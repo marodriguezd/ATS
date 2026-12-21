@@ -1,31 +1,24 @@
 import React from "react";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { LOCALES, type Locale } from "@/lib/i18n/dictionaries";
-import { ShieldCheck, FileText, Settings, Layers, BookOpen } from "lucide-react";
+import { ShieldCheck, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-
-interface HeaderProps {
-  activeTab: "audit" | "builder" | "settings";
-  setActiveTab: (tab: "audit" | "builder" | "settings") => void;
-  geminiConfigured: boolean;
-}
-
-const NAV_ITEM_CLASS =
-  "h-auto flex-none rounded-lg px-3.5 py-1.5 font-semibold text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-surface data-[state=on]:text-primary data-[state=on]:shadow-xs data-[state=on]:hover:bg-surface data-[state=on]:hover:text-primary first:rounded-l-lg last:rounded-r-lg";
 
 const LOCALE_ITEM_CLASS =
   "h-auto flex-none rounded-md px-2 py-1 text-xs font-bold uppercase text-muted-foreground hover:bg-transparent hover:text-foreground data-[state=on]:bg-surface data-[state=on]:text-primary data-[state=on]:shadow-xs data-[state=on]:hover:bg-surface data-[state=on]:hover:text-primary first:rounded-l-md last:rounded-r-md";
 
-export const Header: React.FC<HeaderProps> = ({
-  activeTab,
-  setActiveTab,
-  geminiConfigured,
-}) => {
+/**
+ * Top bar for small screens: brand, language and about/GitHub
+ * actions. Primary navigation lives in FleetNav (floating bottom
+ * bar on mobile, left rail on desktop); on lg screens the rail
+ * absorbs this bar entirely, so the header hides there.
+ */
+export const Header: React.FC = () => {
   const { t, locale, setLocale } = useI18n();
   return (
-    <header className="border-b border-outline/40 bg-surface-high/80 backdrop-blur-md sticky top-0 z-40 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+    <header className="lg:hidden border-b border-outline/40 bg-surface-high/80 backdrop-blur-md sticky top-0 z-40 shadow-xs">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
         <div className="flex items-center gap-x-3">
           <div className="bg-primary text-on-primary p-2 rounded-xl flex items-center justify-center shadow-sm">
             <ShieldCheck className="w-6 h-6" />
@@ -40,46 +33,6 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        <nav>
-          <ToggleGroup
-            type="single"
-            value={activeTab}
-            onValueChange={(v) => {
-              if (v) setActiveTab(v as HeaderProps["activeTab"]);
-            }}
-            className="gap-x-1 bg-muted p-1 rounded-xl"
-          >
-            <ToggleGroupItem
-              value="audit"
-              aria-current={activeTab === "audit" ? "page" : undefined}
-              className={NAV_ITEM_CLASS}
-            >
-              <Layers className="w-4 h-4" />
-              <span>{t.header.tabAudit}</span>
-            </ToggleGroupItem>
-
-            <ToggleGroupItem
-              value="builder"
-              aria-current={activeTab === "builder" ? "page" : undefined}
-              className={NAV_ITEM_CLASS}
-            >
-              <FileText className="w-4 h-4" />
-              <span>{t.header.tabBuilder}</span>
-            </ToggleGroupItem>
-
-            <ToggleGroupItem
-              value="settings"
-              aria-current={activeTab === "settings" ? "page" : undefined}
-              className={NAV_ITEM_CLASS}
-            >
-              <Settings className="w-4 h-4" />
-              <span>{t.header.tabSettings}</span>
-              {geminiConfigured && (
-                <span className="w-2 h-2 rounded-full bg-primary" title={t.header.geminiActive}></span>
-              )}
-            </ToggleGroupItem>
-          </ToggleGroup>
-        </nav>
 
         <ToggleGroup
           type="single"
@@ -88,7 +41,7 @@ export const Header: React.FC<HeaderProps> = ({
             if (v) setLocale(v as Locale);
           }}
           aria-label={t.header.language}
-          className="gap-x-1 bg-muted p-1 rounded-lg"
+          className="order-3 w-full justify-start gap-x-1 bg-muted p-1 rounded-lg sm:order-none sm:w-auto"
         >
           {LOCALES.map((l) => (
             <ToggleGroupItem
@@ -102,7 +55,7 @@ export const Header: React.FC<HeaderProps> = ({
           ))}
         </ToggleGroup>
 
-        <div className="flex items-center gap-x-2">
+        <div className="ml-auto flex items-center gap-x-2 sm:ml-0">
           <Button
             asChild
             variant="outline"
