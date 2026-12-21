@@ -31,3 +31,4 @@ Thumbs.db
 
 # Storybook
 frontend/storybook-static/
+frontend/.storybook/storybook.lock
