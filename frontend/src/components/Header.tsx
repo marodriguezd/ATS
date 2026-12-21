@@ -18,7 +18,7 @@ export const Header: React.FC = () => {
   const { t, locale, setLocale } = useI18n();
   return (
     <header className="lg:hidden border-b border-outline/40 bg-surface-high/80 backdrop-blur-md sticky top-0 z-40 shadow-xs">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
         <div className="flex items-center gap-x-3">
           <div className="bg-primary text-on-primary p-2 rounded-xl flex items-center justify-center shadow-sm">
             <ShieldCheck className="w-6 h-6" />
@@ -41,7 +41,7 @@ export const Header: React.FC = () => {
             if (v) setLocale(v as Locale);
           }}
           aria-label={t.header.language}
-          className="gap-x-1 bg-muted p-1 rounded-lg"
+          className="order-3 w-full justify-start gap-x-1 bg-muted p-1 rounded-lg sm:order-none sm:w-auto"
         >
           {LOCALES.map((l) => (
             <ToggleGroupItem
@@ -55,7 +55,7 @@ export const Header: React.FC = () => {
           ))}
         </ToggleGroup>
 
-        <div className="flex items-center gap-x-2">
+        <div className="ml-auto flex items-center gap-x-2 sm:ml-0">
           <Button
             asChild
             variant="outline"
