@@ -52,6 +52,23 @@ The set is updated by re-vendoring from upstream and bumping the pin in
 adaptations belong in this AGENTS.md or in a project-owned skill under a
 different name.
 
+## Prototype infrastructure (@preview pass)
+
+Per the fleet standard, visual prototypes are real renders of the
+code, never AI images; for this web stack that surface is Storybook
+(`frontend/.storybook/`, stories beside the components in
+`src/**/*.stories.tsx`). Every UI primitive and the main components
+and screens are catalogued there as reusable real renders; new
+components land with their story. Run it with `pnpm storybook`,
+verify with `pnpm build-storybook`.
+
+Adoption record (house dependency rule): Storybook 11.0.7
+(`storybook`, `@storybook/nextjs`, `@storybook/addon-docs`,
+`@storybook/addon-a11y`), MIT. `pnpm audit` is clean; the only
+intervention is two parent-scoped overrides in
+`frontend/pnpm-workspace.yaml` that lift transitive webpack-builder
+dependencies (`minimatch`, `css-what`) to their patched versions.
+
 ## Solo disciplina (no mechanism — these bind anyway)
 
 - One branch + one PR per task; merging and branch deletion are decided with

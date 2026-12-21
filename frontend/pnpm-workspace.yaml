@@ -1,4 +1,10 @@
 allowBuilds:
   core-js: false
+  core-js-pure: set this to true or false
+  esbuild: set this to true or false
   sharp: false
   unrs-resolver: false
+
+overrides:
+  fork-ts-checker-webpack-plugin>minimatch: 11.0.12
+  css-select>css-what: 8.1.0
