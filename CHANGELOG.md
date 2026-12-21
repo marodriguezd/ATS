@@ -5,6 +5,29 @@ pre-releases until they have been personally tested by the maintainer.
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-21
+
+### Added
+
+- FleetNav, the fleet's canonical responsive navigation: a floating
+  bottom bar on mobile and the same destinations in a left rail on
+  desktop, switched at the lg breakpoint. The Gemini status dot
+  stays on the Settings destination.
+- Storybook catalog of the whole interface (@preview pass): every
+  UI primitive, the main components and every screen state as real
+  renders of the code, reachable by driving the actual UI.
+
+### Changed
+
+- The top header is now the small-screen bar (brand, language,
+  About/GitHub) and hides on desktop, where the rail absorbs it;
+  it wraps instead of overflowing at phone widths.
+
+### Fixed
+
+- CI installs no longer fail on unadjudicated pnpm build scripts
+  (ERR_PNPM_IGNORED_BUILDS): allowBuilds placeholders resolved.
+
 ## [1.1.0] - 2026-12-20
 
 ### Changed
