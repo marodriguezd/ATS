@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect } from "react";
 import { Header } from "@/components/Header";
+import { FleetNav } from "@/components/FleetNav";
 import { AuditView } from "@/components/AuditView";
 import { BuilderView } from "@/components/BuilderView";
 import { SettingsView } from "@/components/SettingsView";
@@ -37,20 +38,21 @@ function Shell() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans">
+    <div className="min-h-screen bg-background text-foreground flex flex-col font-sans lg:pl-[84px]">
       <a
         href="#main"
         className="sr-only focus:not-sr-only focus:absolute focus:z-50 focus:m-2 focus:bg-primary focus:text-on-primary focus:px-3 focus:py-2 focus:rounded-lg focus:text-xs focus:font-bold"
       >
         {t.header.skipToContent}
       </a>
-      <Header
+      <Header />
+      <FleetNav
         activeTab={activeTab}
         setActiveTab={setActiveTab}
         geminiConfigured={geminiConfigured}
       />
 
-      <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main id="main" className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 pb-28 lg:pb-8">
         {activeTab === "audit" && <AuditView />}
         {activeTab === "builder" && <BuilderView />}
         {activeTab === "settings" && <SettingsView onSettingsSaved={checkSettings} />}
