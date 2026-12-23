@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
@@ -239,65 +240,65 @@ export const BuilderView: React.FC = () => {
             </h3>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <Label htmlFor="builder-full-name" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.fullName}</Label>
+              <Field className="gap-1">
+                <FieldLabel htmlFor="builder-full-name" className="text-[11px] font-semibold text-muted-foreground">{t.builder.fullName}</FieldLabel>
                 <Input id="builder-full-name"
                   type="text"
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
-              </div>
+</Field>
 
-              <div>
-                <Label htmlFor="builder-email" className="text-[11px] font-semibold text-muted-foreground block mb-1">Email</Label>
+              <Field className="gap-1">
+                <FieldLabel htmlFor="builder-email" className="text-[11px] font-semibold text-muted-foreground">Email</FieldLabel>
                 <Input id="builder-email"
                   type="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
-              </div>
+</Field>
 
-              <div>
-                <Label htmlFor="builder-phone" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.phone}</Label>
+              <Field className="gap-1">
+                <FieldLabel htmlFor="builder-phone" className="text-[11px] font-semibold text-muted-foreground">{t.builder.phone}</FieldLabel>
                 <Input id="builder-phone"
                   type="text"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
-              </div>
+</Field>
 
-              <div>
-                <Label htmlFor="builder-location" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.location}</Label>
+              <Field className="gap-1">
+                <FieldLabel htmlFor="builder-location" className="text-[11px] font-semibold text-muted-foreground">{t.builder.location}</FieldLabel>
                 <Input id="builder-location"
                   type="text"
                   value={location}
                   onChange={(e) => setLocation(e.target.value)}
                   className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
-              </div>
+</Field>
 
-              <div>
-                <Label htmlFor="builder-linkedin" className="text-[11px] font-semibold text-muted-foreground block mb-1">LinkedIn</Label>
+              <Field className="gap-1">
+                <FieldLabel htmlFor="builder-linkedin" className="text-[11px] font-semibold text-muted-foreground">LinkedIn</FieldLabel>
                 <Input id="builder-linkedin"
                   type="text"
                   value={linkedin}
                   onChange={(e) => setLinkedin(e.target.value)}
                   className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
-              </div>
+</Field>
 
-              <div>
-                <Label htmlFor="builder-github" className="text-[11px] font-semibold text-muted-foreground block mb-1">{t.builder.githubLabel}</Label>
+              <Field className="gap-1">
+                <FieldLabel htmlFor="builder-github" className="text-[11px] font-semibold text-muted-foreground">{t.builder.githubLabel}</FieldLabel>
                 <Input id="builder-github"
                   type="text"
                   value={github}
                   onChange={(e) => setGithub(e.target.value)}
                   className="h-auto w-full rounded-lg border-outline/60 p-2.5 text-xs"
                 />
-              </div>
+</Field>
             </div>
           </Card>
 
