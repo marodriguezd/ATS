@@ -30,7 +30,7 @@ const WEAK_BULLET_ITEM_CLASS =
   "h-auto w-full min-w-0 flex-none justify-start whitespace-normal rounded-lg border border-outline/40 bg-muted p-2 text-left text-xs font-normal text-foreground/85 shadow-none hover:bg-muted hover:text-foreground/85 first:rounded-l-lg last:rounded-r-lg data-[state=on]:border-primary/30 data-[state=on]:bg-primary-container/45 data-[state=on]:font-medium data-[state=on]:text-on-primary-container data-[state=on]:hover:bg-primary-container/45 data-[state=on]:hover:text-on-primary-container";
 
 const KEYWORD_ITEM_CLASS =
-  "h-auto min-w-0 flex-none rounded-full border border-outline/40 bg-muted px-2.5 py-1 text-xs font-normal text-foreground/85 shadow-none hover:bg-surface-highest hover:text-foreground/85 first:rounded-l-full last:rounded-r-full data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:font-semibold data-[state=on]:text-on-primary data-[state=on]:hover:bg-primary data-[state=on]:hover:text-on-primary";
+  "h-auto min-w-0 flex-none rounded-lg border border-outline/40 bg-muted px-2.5 py-1 text-xs font-normal text-foreground/85 shadow-none hover:bg-surface-highest hover:text-foreground/85 first:rounded-l-lg last:rounded-r-lg data-[state=on]:border-primary data-[state=on]:bg-primary data-[state=on]:font-semibold data-[state=on]:text-on-primary data-[state=on]:hover:bg-primary data-[state=on]:hover:text-on-primary";
 
 export const StarOptimizer: React.FC<StarOptimizerProps> = ({
   weakBullets = [],
