@@ -5,7 +5,7 @@ import { Textarea } from "./textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 import { Switch } from "./switch";
 import {
-  Field,
+  Field as FieldRoot,
   FieldDescription,
   FieldGroup,
   FieldLabel,
@@ -62,21 +62,21 @@ export const SwitchField: StoryObj = {
   ),
 };
 
-export const FieldDemo: Story = {
+export const FieldDemo: StoryObj = {
   name: "Field group",
   render: () => (
     <FieldGroup style={{ maxWidth: 360 }}>
       <FieldSet>
         <FieldLegend>Profile</FieldLegend>
-        <Field>
+        <FieldRoot>
           <FieldLabel htmlFor="field-name">Full name</FieldLabel>
           <Input id="field-name" placeholder="Alex Example" />
           <FieldDescription>As it should appear on the resume.</FieldDescription>
-        </Field>
-        <Field>
+        </FieldRoot>
+        <FieldRoot>
           <FieldLabel htmlFor="field-role">Target role</FieldLabel>
           <Input id="field-role" placeholder="Backend Developer" />
-        </Field>
+        </FieldRoot>
       </FieldSet>
     </FieldGroup>
   ),

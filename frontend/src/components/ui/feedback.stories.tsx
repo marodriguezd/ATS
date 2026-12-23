@@ -91,7 +91,7 @@ export const ProgressAndSkeleton: StoryObj = {
   ),
 };
 
-export const SpinnerStory: Story = {
+export const SpinnerStory: StoryObj = {
   name: "Spinner",
   render: () => (
     <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
@@ -100,7 +100,7 @@ export const SpinnerStory: Story = {
   ),
 };
 
-export const EmptyState: Story = {
+export const EmptyState: StoryObj = {
   name: "Empty",
   render: () => (
     <Empty style={{ maxWidth: 420 }}>
@@ -120,7 +120,7 @@ export const EmptyState: Story = {
   ),
 };
 
-export const TooltipDemo: Story = {
+export const TooltipDemo: StoryObj = {
   name: "Tooltip",
   render: () => (
     <Tooltip>
