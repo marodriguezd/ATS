@@ -30,6 +30,14 @@ import { demoContent } from "@/lib/i18n/demo";
 import { engineMessages } from "@/lib/i18n/engineMessages";
 import { Alert } from "@/components/ui/alert";
 import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "@/components/ui/empty";
+import {
   AlertDialog,
   AlertDialogAction,
   AlertDialogCancel,
@@ -960,22 +968,31 @@ export const AuditView: React.FC = () => {
             </>
           ) : (
             /* Empty State */
-            <Card className="p-12 gap-0 text-center items-center justify-center min-h-[420px]">
-              <div className="bg-primary-container/45 text-primary p-4 rounded-full mb-3">
-                <Target className="w-8 h-8" />
-              </div>
-              <h3 className="text-base font-bold text-foreground">
-                {t.audit.emptyTitle}
-              </h3>
-              <p className="text-xs text-muted-foreground max-w-sm mt-1 mb-5">
-                {t.audit.emptyDesc1}{t.audit.emptyDescButton}{t.audit.emptyDesc2}
-              </p>
-              <Button
-                onClick={handleLoadSample}
-                className="h-auto has-[>svg]:px-4 text-xs font-bold px-4 py-2"
-              >
-                {t.audit.loadSample}
-              </Button>
+            <Card className="min-h-[420px] justify-center p-12">
+              <Empty className="p-0">
+                <EmptyHeader>
+                  <EmptyMedia
+                    variant="icon"
+                    className="size-16 bg-primary-container/45 text-primary [&_svg]:size-8"
+                  >
+                    <Target />
+                  </EmptyMedia>
+                  <EmptyTitle className="text-base font-bold">
+                    {t.audit.emptyTitle}
+                  </EmptyTitle>
+                  <EmptyDescription className="text-xs">
+                    {t.audit.emptyDesc1}{t.audit.emptyDescButton}{t.audit.emptyDesc2}
+                  </EmptyDescription>
+                </EmptyHeader>
+                <EmptyContent>
+                  <Button
+                    onClick={handleLoadSample}
+                    className="h-auto has-[>svg]:px-4 text-xs font-bold px-4 py-2"
+                  >
+                    {t.audit.loadSample}
+                  </Button>
+                </EmptyContent>
+              </Empty>
             </Card>
           )}
         </div>

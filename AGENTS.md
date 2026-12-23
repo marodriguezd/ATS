@@ -69,6 +69,15 @@ intervention is two parent-scoped overrides in
 `frontend/pnpm-workspace.yaml` that lift transitive webpack-builder
 dependencies (`minimatch`, `css-what`) to their patched versions.
 
+Finura phase 2 additions (23 Dec 2026): field, empty and spinner
+vendored from the same upstream (no new dependency), and tooltip on
+@radix-ui/react-tooltip 1.5.1 (MIT). Audit note: `pnpm audit` at
+adoption flags PRE-EXISTING dev-only advisories that appeared in the
+advisory database after 21 Dec 2026 (domutils <=4.0.2 via the
+Storybook html-webpack-plugin chain, and the pnpm shim) — identical
+result on untouched main, no in-range fix exists, none of it ships
+in the app; the newly added dependency itself is clean.
+
 ## Solo disciplina (no mechanism — these bind anyway)
 
 - One branch + one PR per task; merging and branch deletion are decided with

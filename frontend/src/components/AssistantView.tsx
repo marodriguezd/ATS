@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Bot, Send, Loader2, ShieldCheck } from "lucide-react";
+import { Bot, Send, ShieldCheck } from "lucide-react";
 import { api, AuditResult } from "@/lib/api";
 import { getLoadedLocalModelId, hasWebGPU, onLocalLlmProgress } from "@/lib/localLlm/engine";
 import { getLocalModel } from "@/lib/localLlm/registry";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
+import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 
 interface AssistantViewProps {
@@ -112,7 +113,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
         ))}
         {busy && (
           <div role="status" className="flex items-center gap-x-2 text-xs text-muted-foreground">
-            <Loader2 className="w-4 h-4 animate-spin" />
+            <Spinner />
             <span>{t.assistant.generating}</span>
           </div>
         )}
