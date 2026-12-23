@@ -79,6 +79,14 @@
   --radius-md: 0.625rem;
   --radius-lg: 0.75rem;
   --radius-xl: 1rem;
+  /* Governed at their current Tailwind values (finura D5): the scale
+     names every radius the app uses, nothing falls back silently. */
+  --radius-2xl: 1rem;
+  --radius-3xl: 1.5rem;
+  /* FleetNav geometry, not scale steps: the floating island is 28px
+     with a 6px inset, so its segment is concentric at 22px. */
+  --radius-island: 1.75rem;
+  --radius-island-segment: 1.375rem;
 }
 
 body {
