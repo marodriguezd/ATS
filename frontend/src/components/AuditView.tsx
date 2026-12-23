@@ -360,12 +360,12 @@ export const AuditView: React.FC = () => {
       <Card className="p-6 shadow-sm border-outline/25 flex-col xl:flex-row items-start xl:items-center justify-between gap-5">
         <div className="flex flex-col gap-1">
           <div className="flex items-center gap-2">
-            <span className="bg-primary-container text-on-primary-container text-[11px] font-bold px-2.5 py-0.5 rounded-full uppercase tracking-wider">
+            <Badge variant="soft" className="px-2.5 text-[11px] font-bold uppercase tracking-wider">
               {t.audit.heroBadge}
-            </span>
-            <span className="bg-primary-container text-on-primary-container text-[11px] px-2 py-0.5 rounded-full border border-primary/30 hidden sm:inline-block">
+            </Badge>
+            <Badge variant="soft" className="hidden text-[11px] sm:inline-flex">
               {t.audit.heroBadge2}
-            </span>
+            </Badge>
           </div>
           <h2 className="text-xl font-bold mt-1.5">
             {t.audit.heroTitle}
@@ -879,13 +879,10 @@ export const AuditView: React.FC = () => {
                       </h3>
                       <div className="flex flex-wrap gap-1.5">
                         {(auditResult.keyword_details.in_experience || []).map((kw: string, i: number) => (
-                          <span
-                            key={i}
-                            className="bg-primary-container border border-primary/30 text-on-primary-container text-xs px-2.5 py-1 rounded-full font-bold flex items-center gap-x-1"
-                          >
+                          <Badge variant="soft" key={i} className="px-2.5 py-1 font-bold">
                             <span>✓</span>
                             <span>{kw}</span>
-                          </span>
+                          </Badge>
                         ))}
                       </div>
                     </div>
@@ -898,13 +895,10 @@ export const AuditView: React.FC = () => {
                     </h3>
                     <div className="flex flex-wrap gap-1.5">
                       {auditResult.keyword_details.matched_keywords.map((kw, i) => (
-                        <span
-                          key={i}
-                          className="bg-primary-container/45 border border-primary/30 text-on-primary-container text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-x-1"
-                        >
+                        <Badge variant="softDim" key={i} className="px-2.5 py-1 font-semibold">
                           <span>✓</span>
                           <span>{kw}</span>
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   </div>
@@ -919,13 +913,10 @@ export const AuditView: React.FC = () => {
                     </p>
                     <div className="flex flex-wrap gap-1.5">
                       {auditResult.keyword_details.missing_keywords.map((kw, i) => (
-                        <span
-                          key={i}
-                          className="bg-error-container/50 border border-error/30 text-on-error-container text-xs px-2.5 py-1 rounded-full font-semibold flex items-center gap-x-1"
-                        >
+                        <Badge variant="softDestructive" key={i} className="px-2.5 py-1 font-semibold">
                           <span>+</span>
                           <span>{kw}</span>
-                        </span>
+                        </Badge>
                       ))}
                     </div>
                   </div>

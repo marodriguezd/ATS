@@ -387,9 +387,9 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {summaryResult.keywords_included.map((k: string, i: number) => (
-                          <span key={i} className="bg-primary-container/45 text-on-primary-container px-2 py-0.5 rounded-full text-[10px] font-semibold border border-primary/30">
+                          <Badge variant="softDim" key={i} className="text-[10px] font-semibold">
                             ✓ {k}
-                          </span>
+                          </Badge>
                         ))}
                       </div>
                     </div>
