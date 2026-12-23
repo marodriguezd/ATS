@@ -3,6 +3,7 @@ import { CheckCircle2, AlertTriangle, XCircle } from "lucide-react";
 import { ScoreBreakdown } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { Progress } from "@/components/ui/progress";
 
 interface ScoreGaugeProps {
@@ -59,9 +60,9 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
     <div className="bg-surface border border-outline/40 rounded-2xl p-6 shadow-xs">
       <div className="flex flex-col sm:flex-row items-center justify-between gap-6 pb-6 border-b border-outline/25">
         <div className="flex items-center gap-x-6">
-          <div className="relative flex items-center justify-center w-28 h-28 rounded-full border-8 border-outline/25">
+          <div className="relative flex items-center justify-center size-28 rounded-full border-8 border-outline/25">
             <div
-              className={`text-4xl font-extrabold tracking-tight ${getScoreColor(score)}`}
+              className={cn("text-4xl font-extrabold tracking-tight", getScoreColor(score))}
             >
               {score}
             </div>
@@ -70,7 +71,7 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
 
           <div>
             <div className="flex items-center gap-x-2">
-              <Badge className={`rounded-full px-2.5 font-semibold [&>svg]:size-4 ${badge.badgeClass}`}>
+              <Badge className={cn("rounded-full px-2.5 font-semibold [&>svg]:size-4", badge.badgeClass)}>
                 {badge.icon}
                 {badge.text}
               </Badge>
@@ -87,13 +88,13 @@ export const ScoreGauge: React.FC<ScoreGaugeProps> = ({ score, breakdown }) => {
             <div key={idx} className="bg-muted border border-outline/40 rounded-xl p-3 min-w-[130px]">
               <div className="text-xs font-semibold text-muted-foreground">{m.label}</div>
               <div className="flex items-center justify-between mt-1">
-                <span className={`text-lg font-bold ${getScoreColor(m.value)}`}>
+                <span className={cn("text-lg font-bold", getScoreColor(m.value))}>
                   {m.value}%
                 </span>
               </div>
               <Progress
                 value={m.value}
-                className={`mt-1.5 h-1.5 bg-surface-highest [&>[data-slot=progress-indicator]]:duration-500 ${getBarIndicatorClass(m.value)}`}
+                className={cn("mt-1.5 h-1.5 bg-surface-highest [&>[data-slot=progress-indicator]]:duration-500", getBarIndicatorClass(m.value))}
               />
             </div>
           ))}

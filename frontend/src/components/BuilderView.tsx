@@ -177,7 +177,7 @@ export const BuilderView: React.FC = () => {
       <Card className="justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
           <h2 className="text-lg font-bold text-foreground flex items-center gap-x-2">
-            <FileCheck className="w-5 h-5 text-primary" />
+            <FileCheck className="size-5 text-primary" />
             <span>{t.builder.title}</span>
           </h2>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -191,7 +191,7 @@ export const BuilderView: React.FC = () => {
             disabled={isSaving}
             className="h-auto gap-x-2 px-4 py-2.5 text-xs font-bold has-[>svg]:px-4"
           >
-            <Download className="w-4 h-4" />
+            <Download className="size-4" />
             <span>{isSaving ? t.builder.saving : t.builder.saveExport}</span>
           </Button>
         </div>
@@ -200,7 +200,7 @@ export const BuilderView: React.FC = () => {
       {createdId && (
         <div className="bg-primary-container/45 border border-primary/30 rounded-2xl p-4 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs">
           <div className="text-xs text-on-primary-container font-semibold flex items-center gap-x-2">
-            <span className="w-2 h-2 rounded-full bg-primary"></span>
+            <span className="size-2 rounded-full bg-primary"></span>
             <span>{t.builder.savedBanner}</span>
           </div>
 
@@ -234,7 +234,7 @@ export const BuilderView: React.FC = () => {
         <div className="lg:col-span-7 flex flex-col gap-6">
           <Card className="gap-4 p-5">
             <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
-              <User className="w-4 h-4 text-primary" />
+              <User className="size-4 text-primary" />
               <span>{t.builder.contactTitle}</span>
             </h3>
 
@@ -304,7 +304,7 @@ export const BuilderView: React.FC = () => {
           <Card className="gap-3 p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
-                <Sparkles className="w-4 h-4 text-primary" />
+                <Sparkles className="size-4 text-primary" />
                 <span>{t.builder.summaryTitle}</span>
               </h3>
             </div>
@@ -322,7 +322,7 @@ export const BuilderView: React.FC = () => {
           <Card className="gap-4 p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
-                <FileCheck className="w-4 h-4 text-primary" />
+                <FileCheck className="size-4 text-primary" />
                 <span>{t.builder.experienceTitle}</span>
               </h3>
               <Button
@@ -416,7 +416,7 @@ export const BuilderView: React.FC = () => {
 
           <Card className="gap-3 p-5">
             <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
-              <Sparkles className="w-4 h-4 text-primary" />
+              <Sparkles className="size-4 text-primary" />
               <span>{t.builder.skillsTitle}</span>
             </h3>
             <p className="text-[11px] text-muted-foreground">
@@ -434,7 +434,7 @@ export const BuilderView: React.FC = () => {
           <Card className="gap-4 p-5">
             <div className="flex items-center justify-between">
               <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-2">
-                <FileCheck className="w-4 h-4 text-primary" />
+                <FileCheck className="size-4 text-primary" />
                 <span>{t.builder.educationTitle}</span>
               </h3>
               <Button

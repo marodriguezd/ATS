@@ -110,7 +110,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-outline/25 pb-4">
           <div>
             <h3 className="text-base font-bold text-foreground flex items-center gap-x-2">
-              <Sparkles className="w-5 h-5 text-tertiary" />
+              <Sparkles className="size-5 text-tertiary" />
               <span>{t.star.title}</span>
             </h3>
             <p className="text-xs text-muted-foreground mt-0.5">
@@ -118,7 +118,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
             </p>
             {typeof window !== "undefined" && isLocalLlmEnabled() && (
               <p className="text-[11px] text-primary font-semibold mt-1 flex items-center gap-x-1">
-                <Cpu className="w-3.5 h-3.5" />
+                <Cpu className="size-3.5" />
                 <span>{t.star.localBadge(getLocalModelId() ?? "")}</span>
               </p>
             )}
@@ -194,7 +194,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
               {missingKeywords.length > 0 && (
                 <div>
                   <Label className="mb-1.5 flex items-center gap-x-1.5 text-xs font-bold uppercase tracking-wide text-foreground/85">
-                    <Target className="w-3.5 h-3.5 text-error" />
+                    <Target className="size-3.5 text-error" />
                     <span>{t.star.injectLabel}</span>
                   </Label>
                   <ToggleGroup
@@ -238,7 +238,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-xs font-bold uppercase text-on-primary-container tracking-wide flex items-center gap-x-1">
-                        <Sparkles className="w-3.5 h-3.5 text-primary" />
+                        <Sparkles className="size-3.5 text-primary" />
                         <span>{t.star.optimizedBullet}</span>
                       </span>
                       <Button
@@ -305,7 +305,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                 </div>
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-center p-6 text-muted-foreground/70">
-                  <Sparkles className="w-8 h-8 mb-2 opacity-50" />
+                  <Sparkles className="size-8 mb-2 opacity-50" />
                   <p className="text-xs font-medium">
                     {t.star.bulletEmpty}
                   </p>
@@ -355,7 +355,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                   <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <span className="text-xs font-bold uppercase text-on-primary-container tracking-wide flex items-center gap-x-1">
-                        <Sparkles className="w-3.5 h-3.5 text-primary" />
+                        <Sparkles className="size-3.5 text-primary" />
                         <span>{t.star.optimizedSummary}</span>
                       </span>
                       <Button
@@ -398,7 +398,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                 </div>
               ) : (
                 <div className="h-full flex flex-col items-center justify-center text-center p-6 text-muted-foreground/70">
-                  <Sparkles className="w-8 h-8 mb-2 opacity-50" />
+                  <Sparkles className="size-8 mb-2 opacity-50" />
                   <p className="text-xs font-medium">
                     {t.star.summaryEmpty}
                   </p>

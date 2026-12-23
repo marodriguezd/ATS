@@ -386,7 +386,7 @@ export const AuditView: React.FC = () => {
 
         <div className="flex flex-col gap-2 shrink-0 w-full xl:w-auto">
           <div className="text-[11px] font-semibold text-on-primary-container uppercase tracking-wider flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 text-secondary" />
+            <Sparkles className="size-3.5 text-secondary" />
             <span>{t.audit.quickLoad}</span>
           </div>
           <div className="flex flex-wrap gap-1.5">
@@ -448,7 +448,7 @@ export const AuditView: React.FC = () => {
         <div className="lg:col-span-4 flex flex-col gap-4">
           <Card className="p-4 gap-0">
             <Label className="text-xs font-bold text-foreground uppercase tracking-wide gap-x-2 mb-2">
-              <UploadCloud className="w-4 h-4 text-primary" />
+              <UploadCloud className="size-4 text-primary" />
               <span>{t.audit.uploadTitle}</span>
             </Label>
 
@@ -520,7 +520,7 @@ export const AuditView: React.FC = () => {
                 onChange={handleFileUpload}
                 className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               />
-              <FileCheck2 className="w-7 h-7 text-muted-foreground/70 mx-auto mb-1.5" />
+              <FileCheck2 className="size-7 text-muted-foreground/70 mx-auto mb-1.5" />
               <div className="text-xs font-medium text-foreground/85">
                 {file ? file.name : t.audit.dropText}
               </div>
@@ -599,7 +599,7 @@ export const AuditView: React.FC = () => {
             <div>
               <div className="flex items-center justify-between mb-1.5">
                 <Label htmlFor="audit-job-text" className="text-xs font-bold text-foreground uppercase tracking-wide gap-x-2">
-                  <Briefcase className="w-4 h-4 text-primary" />
+                  <Briefcase className="size-4 text-primary" />
                   <span>{t.audit.jobTitle}</span>
                 </Label>
               </div>
@@ -644,7 +644,7 @@ export const AuditView: React.FC = () => {
                 <span>{t.audit.auditing}</span>
               ) : (
                 <>
-                  <Target className="w-4 h-4" />
+                  <Target className="size-4" />
                   <span>{t.audit.auditButton}</span>
                 </>
               )}
@@ -654,7 +654,7 @@ export const AuditView: React.FC = () => {
           {resumeId && (
             <Card className="p-4 gap-2">
               <Label className="text-xs font-bold text-foreground uppercase tracking-wide gap-x-2">
-                <Download className="w-4 h-4 text-primary" />
+                <Download className="size-4 text-primary" />
                 <span>{t.audit.exportTitle}</span>
               </Label>
               <p className="text-[11px] text-muted-foreground leading-snug">
@@ -698,7 +698,7 @@ export const AuditView: React.FC = () => {
               <div className="bg-gradient-to-r from-primary-container via-primary-container to-secondary-container text-white p-4 rounded-2xl shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4 border border-primary/40">
                 <div className="flex items-center gap-x-3.5">
                   <div className="bg-foreground/20 p-2.5 rounded-xl shrink-0">
-                    <Sparkles className="w-6 h-6 text-tertiary" />
+                    <Sparkles className="size-6 text-tertiary" />
                   </div>
                   <div>
                     <div className="text-[11px] font-extrabold uppercase tracking-wider text-on-primary-container">
@@ -721,21 +721,21 @@ export const AuditView: React.FC = () => {
                   disabled={isAutoFixing}
                   className="shrink-0 h-auto has-[>svg]:px-4 bg-surface hover:bg-primary-container/45 text-on-primary-container font-extrabold text-xs py-2.5 px-4 rounded-xl shadow-xs gap-x-2"
                 >
-                  <Wand2 className="w-4 h-4 text-primary" />
+                  <Wand2 className="size-4 text-primary" />
                   <span>{isAutoFixing ? t.audit.fixing : t.audit.convert}</span>
                 </Button>
               </div>
 
               {autoFixSuccess && (
                 <div role="status" className="p-3 bg-primary-container border border-primary/30 rounded-xl text-xs text-on-primary-container font-bold flex items-center gap-x-2">
-                  <CheckCircle2 className="w-4 h-4 text-primary shrink-0" />
+                  <CheckCircle2 className="size-4 text-primary shrink-0" />
                   <span>{t.audit.autoFixSuccess}</span>
                 </div>
               )}
 
               <div className="bg-surface text-foreground p-3.5 rounded-2xl flex flex-col sm:flex-row items-center justify-between gap-3 shadow-xs border border-primary/40">
                 <div className="flex items-center gap-x-2 text-xs font-semibold">
-                  <CheckCircle2 className="w-4 h-4 text-secondary shrink-0" />
+                  <CheckCircle2 className="size-4 text-secondary shrink-0" />
                   <span>{t.audit.downloadThis}</span>
                 </div>
                 <div className="flex items-center gap-x-2 w-full sm:w-auto">
@@ -815,7 +815,7 @@ export const AuditView: React.FC = () => {
                 <div className="flex flex-col gap-4">
                   <Card className="p-5 gap-0">
                     <h3 className="text-xs font-bold text-foreground uppercase tracking-wide mb-3 flex items-center gap-x-2">
-                      <Sparkles className="w-4 h-4 text-primary" />
+                      <Sparkles className="size-4 text-primary" />
                       <span>{t.audit.priorityTitle}</span>
                     </h3>
                     <div className="flex flex-col gap-2.5">
@@ -845,12 +845,12 @@ export const AuditView: React.FC = () => {
 
                   <Card className="p-5 gap-0">
                     <h3 className="text-xs font-bold text-foreground uppercase tracking-wide mb-3 flex items-center gap-x-2">
-                      <Layers className="w-4 h-4 text-primary" />
+                      <Layers className="size-4 text-primary" />
                       <span>{t.audit.structureTitle}</span>
                     </h3>
                     {auditResult.formatting_issues.length === 0 ? (
                       <Alert className="flex items-center gap-x-2 p-3 text-xs font-medium [&>svg]:size-4 [&>svg]:translate-y-0">
-                        <CheckCircle className="w-4 h-4 text-primary" />
+                        <CheckCircle className="size-4 text-primary" />
                         <span>{t.audit.noIssues}</span>
                       </Alert>
                     ) : (
@@ -865,9 +865,9 @@ export const AuditView: React.FC = () => {
                             }`}
                           >
                             {iss.severity === "high" ? (
-                              <XCircle className="w-4 h-4 text-error shrink-0 mt-0.5" />
+                              <XCircle className="size-4 text-error shrink-0 mt-0.5" />
                             ) : (
-                              <AlertTriangle className="w-4 h-4 text-tertiary shrink-0 mt-0.5" />
+                              <AlertTriangle className="size-4 text-tertiary shrink-0 mt-0.5" />
                             )}
                             <div>{iss.message}</div>
                           </div>
@@ -883,7 +883,7 @@ export const AuditView: React.FC = () => {
                   {(auditResult.keyword_details.in_experience || []).length > 0 && (
                     <div>
                       <h3 className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center gap-x-1.5 mb-2">
-                        <CheckCircle className="w-4 h-4 text-primary" />
+                        <CheckCircle className="size-4 text-primary" />
                         <span>{t.audit.inExperienceTitle}</span>
                       </h3>
                       <div className="flex flex-wrap gap-1.5">
@@ -899,7 +899,7 @@ export const AuditView: React.FC = () => {
 
                   <div>
                     <h3 className="text-xs font-bold text-foreground uppercase tracking-wide flex items-center gap-x-1.5 mb-2">
-                      <CheckCircle className="w-4 h-4 text-primary" />
+                      <CheckCircle className="size-4 text-primary" />
                       <span>{t.audit.allKeywordsTitle(auditResult.keyword_details.matched_keywords.length)}</span>
                     </h3>
                     <div className="flex flex-wrap gap-1.5">
@@ -914,7 +914,7 @@ export const AuditView: React.FC = () => {
 
                   <div className="border-t border-outline/25 pt-4">
                     <h3 className="text-xs font-bold text-on-error-container uppercase tracking-wide flex items-center gap-x-1.5 mb-2">
-                      <XCircle className="w-4 h-4 text-error" />
+                      <XCircle className="size-4 text-error" />
                       <span>{t.audit.missingTitle(auditResult.keyword_details.missing_keywords.length)}</span>
                     </h3>
                     <p className="text-xs text-muted-foreground mb-3">
