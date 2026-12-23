@@ -3,6 +3,7 @@ import { Sparkles, Copy, Check, Wand2, Lightbulb, Target, Cpu } from "lucide-rea
 import { api, isLocalLlmEnabled, getLocalModelId } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
