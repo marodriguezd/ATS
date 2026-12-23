@@ -7,7 +7,11 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import {
+  Field,
+  FieldDescription,
+  FieldLabel,
+} from "@/components/ui/field";
 import {
   Select,
   SelectContent,
@@ -109,10 +113,10 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
         </div>
 
         <form onSubmit={handleSave} className="flex flex-col gap-5 pt-5">
-          <div>
-            <Label className="text-xs font-bold text-foreground/85 uppercase tracking-wide block mb-1.5">
+          <Field className="gap-1.5">
+            <FieldLabel className="text-xs font-bold text-foreground/85 uppercase tracking-wide">
               {t.settings.providerLabel}
-            </Label>
+            </FieldLabel>
             <ToggleGroup
               type="single"
               value={provider}
@@ -143,13 +147,13 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                 </div>
               </ToggleGroupItem>
             </ToggleGroup>
-          </div>
+          </Field>
 
-          <div>
+          <Field className="gap-0">
             <div className="flex items-center justify-between mb-1">
-              <Label htmlFor="settings-gemini-key" className="text-xs font-bold text-foreground/85 uppercase tracking-wide">
+              <FieldLabel htmlFor="settings-gemini-key" className="text-xs font-bold text-foreground/85 uppercase tracking-wide">
                 {t.settings.geminiKeyLabel}
-              </Label>
+              </FieldLabel>
               {maskedGemini && (
                 <span className="text-[11px] text-primary font-semibold bg-primary-container/45 px-2 py-0.5 rounded-md">
                   {t.settings.activeKey(maskedGemini)}
@@ -164,17 +168,17 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               placeholder={maskedGemini ? t.settings.replaceKeyPlaceholder : "AIzaSy..."}
               className="h-auto w-full border-outline/60 p-3 text-xs"
             />
-            <p className="text-[11px] text-muted-foreground mt-1">
+            <FieldDescription className="mt-1 text-[11px]">
               {t.settings.geminiHint}
-            </p>
-          </div>
+            </FieldDescription>
+          </Field>
 
           <div className="bg-primary-container/60 border border-primary/30 rounded-xl p-4 flex flex-col gap-3">
-            <div className="flex items-center justify-between">
-              <Label className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center gap-x-1.5">
+            <Field orientation="horizontal" className="justify-between">
+              <FieldLabel className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center gap-x-1.5">
                 <Cpu className="w-4 h-4 text-primary" />
                 <span>{t.settings.localTitle}</span>
-              </Label>
+              </FieldLabel>
               <div className="flex items-center gap-x-2">
                 <span className="text-[11px] font-bold text-on-primary-container">
                   {localEnabled ? t.settings.localOn : t.settings.localEnable}
@@ -185,7 +189,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
                   aria-label={t.settings.localTitle}
                 />
               </div>
-            </div>
+            </Field>
             <p className="text-[11px] text-on-primary-container/80 leading-snug">
               {t.settings.localDesc}
             </p>

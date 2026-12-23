@@ -50,6 +50,7 @@ import {
 } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Label } from "@/components/ui/label";
 import {
   Select,
@@ -452,10 +453,10 @@ export const AuditView: React.FC = () => {
             </Label>
 
             {savedResumes.length > 0 && (
-              <div className="mb-3">
-                <Label htmlFor="audit-saved-resume" className="text-[11px] font-semibold text-muted-foreground block mb-1">
+              <Field className="mb-3 gap-1">
+                <FieldLabel htmlFor="audit-saved-resume" className="text-[11px] font-semibold text-muted-foreground">
                   {t.audit.savedLabel}
-                </Label>
+                </FieldLabel>
                 <Select
                   value={resumeId ? String(resumeId) : ""}
                   onValueChange={(v) => {
@@ -508,7 +509,7 @@ export const AuditView: React.FC = () => {
                     </AlertDialogContent>
                   </AlertDialog>
                 )}
-              </div>
+              </Field>
             )}
 
             <div className="relative border-2 border-dashed border-outline/40 hover:border-primary rounded-xl p-5 text-center transition-colors bg-muted/50">
@@ -595,12 +596,12 @@ export const AuditView: React.FC = () => {
           </Card>
 
           <Card className="p-4 gap-2">
-            <div>
+            <Field className="gap-0">
               <div className="flex items-center justify-between mb-1.5">
-                <Label htmlFor="audit-job-text" className="text-xs font-bold text-foreground uppercase tracking-wide gap-x-2">
+                <FieldLabel htmlFor="audit-job-text" className="text-xs font-bold text-foreground uppercase tracking-wide gap-x-2">
                   <Briefcase className="w-4 h-4 text-primary" />
                   <span>{t.audit.jobTitle}</span>
-                </Label>
+                </FieldLabel>
               </div>
 
               <ToggleGroup
@@ -623,7 +624,7 @@ export const AuditView: React.FC = () => {
                   </ToggleGroupItem>
                 ))}
               </ToggleGroup>
-            </div>
+            </Field>
 
             <Textarea
               id="audit-job-text"

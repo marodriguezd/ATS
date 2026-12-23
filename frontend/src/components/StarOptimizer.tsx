@@ -5,7 +5,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { Field, FieldLabel } from "@/components/ui/field";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Textarea } from "@/components/ui/textarea";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -137,10 +137,10 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="flex flex-col gap-4">
               {weakBullets.length > 0 && (
-                <div>
-                  <Label className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-foreground/85">
+                <Field className="gap-1.5">
+                  <FieldLabel className=" text-xs font-bold uppercase tracking-wide text-foreground/85">
                     {t.star.weakLabel}
-                  </Label>
+                  </FieldLabel>
                   <ToggleGroup
                     type="single"
                     value={selectedBullet}
@@ -159,13 +159,13 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                </div>
+                </Field>
               )}
 
-              <div>
-                <Label htmlFor="star-bullet" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-foreground/85">
+              <Field className="gap-1.5">
+                <FieldLabel htmlFor="star-bullet" className=" text-xs font-bold uppercase tracking-wide text-foreground/85">
                   {t.star.bulletLabel}
-                </Label>
+                </FieldLabel>
                 <Textarea
                   id="star-bullet"
                   value={selectedBullet}
@@ -174,12 +174,12 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                   rows={3}
                   className="field-sizing-fixed p-3 text-xs"
                 />
-              </div>
+              </Field>
 
-              <div>
-                <Label htmlFor="star-role" className="mb-1 block text-xs font-bold uppercase tracking-wide text-foreground/85">
+              <Field className="gap-1">
+                <FieldLabel htmlFor="star-role" className=" text-xs font-bold uppercase tracking-wide text-foreground/85">
                   {t.star.roleLabel}
-                </Label>
+                </FieldLabel>
                 <Input
                   id="star-role"
                   type="text"
@@ -188,14 +188,14 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                   placeholder={t.star.rolePlaceholder}
                   className="h-auto p-2.5 text-xs"
                 />
-              </div>
+              </Field>
 
               {missingKeywords.length > 0 && (
-                <div>
-                  <Label className="mb-1.5 flex items-center gap-x-1.5 text-xs font-bold uppercase tracking-wide text-foreground/85">
+                <Field className="gap-1.5">
+                  <FieldLabel className=" flex items-center gap-x-1.5 text-xs font-bold uppercase tracking-wide text-foreground/85">
                     <Target className="w-3.5 h-3.5 text-error" />
                     <span>{t.star.injectLabel}</span>
-                  </Label>
+                  </FieldLabel>
                   <ToggleGroup
                     type="multiple"
                     value={selectedKeywords}
@@ -212,7 +212,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                       </ToggleGroupItem>
                     ))}
                   </ToggleGroup>
-                </div>
+                </Field>
               )}
 
               <Button
@@ -318,10 +318,10 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
           {/* Summary Tab */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <div className="flex flex-col gap-4">
-              <div>
-                <Label htmlFor="star-summary" className="mb-1.5 block text-xs font-bold uppercase tracking-wide text-foreground/85">
+              <Field className="gap-1.5">
+                <FieldLabel htmlFor="star-summary" className="text-xs font-bold uppercase tracking-wide text-foreground/85">
                   {t.star.summaryLabel}
-                </Label>
+                </FieldLabel>
                 <Textarea
                   id="star-summary"
                   value={summaryInput}
@@ -330,7 +330,7 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                   rows={5}
                   className="field-sizing-fixed p-3 text-xs"
                 />
-              </div>
+              </Field>
 
               <Button
                 onClick={handleOptimizeSummary}
