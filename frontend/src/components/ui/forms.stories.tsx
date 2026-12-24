@@ -4,6 +4,14 @@ import { Label } from "./label";
 import { Textarea } from "./textarea";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "./select";
 import { Switch } from "./switch";
+import {
+  Field as FieldRoot,
+  FieldDescription,
+  FieldGroup,
+  FieldLabel,
+  FieldLegend,
+  FieldSet,
+} from "./field";
 
 const meta: Meta = { title: "UI/Forms" };
 export default meta;
@@ -51,5 +59,25 @@ export const SwitchField: StoryObj = {
       <Switch id="story-local" defaultChecked />
       <Label htmlFor="story-local">IA local en tu dispositivo</Label>
     </div>
+  ),
+};
+
+export const FieldDemo: StoryObj = {
+  name: "Field group",
+  render: () => (
+    <FieldGroup style={{ maxWidth: 360 }}>
+      <FieldSet>
+        <FieldLegend>Profile</FieldLegend>
+        <FieldRoot>
+          <FieldLabel htmlFor="field-name">Full name</FieldLabel>
+          <Input id="field-name" placeholder="Alex Example" />
+          <FieldDescription>As it should appear on the resume.</FieldDescription>
+        </FieldRoot>
+        <FieldRoot>
+          <FieldLabel htmlFor="field-role">Target role</FieldLabel>
+          <Input id="field-role" placeholder="Backend Developer" />
+        </FieldRoot>
+      </FieldSet>
+    </FieldGroup>
   ),
 };

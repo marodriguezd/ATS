@@ -9,6 +9,21 @@ import { Button } from "./button";
 import { Toaster } from "./sonner";
 import { Progress } from "./progress";
 import { Skeleton } from "./skeleton";
+import { Spinner } from "./spinner";
+import {
+  Empty,
+  EmptyContent,
+  EmptyDescription,
+  EmptyHeader,
+  EmptyMedia,
+  EmptyTitle,
+} from "./empty";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipTrigger,
+} from "./tooltip";
+import { BookOpen, FileText } from "lucide-react";
 import { Separator } from "./separator";
 import { CheckCircle2, TriangleAlert } from "lucide-react";
 
@@ -73,5 +88,48 @@ export const ProgressAndSkeleton: StoryObj = {
       <Skeleton className="h-4 w-2/3" />
       <Skeleton className="h-4 w-1/2" />
     </div>
+  ),
+};
+
+export const SpinnerStory: StoryObj = {
+  name: "Spinner",
+  render: () => (
+    <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+      <Spinner /> <span style={{ fontSize: 13 }}>Generating…</span>
+    </div>
+  ),
+};
+
+export const EmptyState: StoryObj = {
+  name: "Empty",
+  render: () => (
+    <Empty style={{ maxWidth: 420 }}>
+      <EmptyHeader>
+        <EmptyMedia variant="icon">
+          <FileText />
+        </EmptyMedia>
+        <EmptyTitle>Nothing here yet</EmptyTitle>
+        <EmptyDescription>
+          Run your first audit and the results will show up in this place.
+        </EmptyDescription>
+      </EmptyHeader>
+      <EmptyContent>
+        <Button size="sm">Load a sample</Button>
+      </EmptyContent>
+    </Empty>
+  ),
+};
+
+export const TooltipDemo: StoryObj = {
+  name: "Tooltip",
+  render: () => (
+    <Tooltip>
+      <TooltipTrigger asChild>
+        <Button variant="ghost" size="icon" aria-label="About">
+          <BookOpen className="size-4" />
+        </Button>
+      </TooltipTrigger>
+      <TooltipContent>About this project</TooltipContent>
+    </Tooltip>
   ),
 };
