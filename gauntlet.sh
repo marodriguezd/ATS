@@ -9,7 +9,37 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$ROOT"
 PY="${PYTHON:-python3}"
 
-step() { echo ""; echo "==> $1"; }
+# Timestamped phase logging (fleet standard, 24 Dec 2026): every phase
+# emits START/END lines with wall-clock time and duration, to stdout and
+# to gauntlet.log (uploaded as a CI artifact always; kept in the worktree
+# locally). Visibility only: the checks, their order and the verdict are
+# exactly what they were. An EXIT trap closes the log with the run's
+# exit code even when a phase fails midway.
+LOG="$ROOT/gauntlet.log"
+_phase_name=""
+_phase_start=0
+_ts() { date '+%Y-%m-%d %H:%M:%S'; }
+_log() { local line="[$(_ts)] $1"; echo "$line" | tee -a "$LOG"; }
+step() {
+  if [ -n "$_phase_name" ]; then
+    _log "END   $_phase_name ($((SECONDS - _phase_start))s)"
+  fi
+  _phase_name="$1"
+  _phase_start=$SECONDS
+  echo ""
+  _log "START $1"
+}
+_gauntlet_end() {
+  local code=$?
+  if [ -n "$_phase_name" ]; then
+    _log "END   $_phase_name ($((SECONDS - _phase_start))s)"
+    _phase_name=""
+  fi
+  _log "GAUNTLET END exit=$code total=${SECONDS}s"
+}
+: > "$LOG"
+_log "GAUNTLET START"
+trap _gauntlet_end EXIT
 
 step "1/6 Format check (ruff format)"
 "$PY" -m ruff format --check backend
