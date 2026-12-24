@@ -5,6 +5,7 @@ import { getLoadedLocalModelId, hasWebGPU, onLocalLlmProgress } from "@/lib/loca
 import { getLocalModel } from "@/lib/localLlm/registry";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import { Spinner } from "@/components/ui/spinner";
 import { Input } from "@/components/ui/input";
 
@@ -63,7 +64,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
       <div className="flex items-center justify-between border-b border-outline/25 pb-3">
         <div>
           <h3 className="text-base font-bold text-foreground flex items-center gap-x-2">
-            <Bot className="w-5 h-5 text-primary" />
+            <Bot className="size-5 text-primary" />
             <span>{t.assistant.title}</span>
           </h3>
           <p className="text-xs text-muted-foreground mt-0.5">
@@ -101,9 +102,10 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
         {messages.map((m, i) => (
           <div
             key={i}
-            className={`text-xs p-3 rounded-xl leading-relaxed whitespace-pre-wrap ${
+            className={cn(
+              "text-xs p-3 rounded-xl leading-relaxed whitespace-pre-wrap",
               m.role === "user" ? "bg-primary text-on-primary ml-8" : "bg-muted border border-outline/40 text-foreground mr-8"
-            }`}
+            )}
           >
             {m.text}
             {m.role === "assistant" && m.engine && (
@@ -144,7 +146,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
       </form>
 
       <div className="flex items-start gap-x-2 text-[11px] text-muted-foreground bg-muted border border-outline/40 rounded-xl p-2.5">
-        <ShieldCheck className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+        <ShieldCheck className="size-4 text-primary shrink-0 mt-0.5" />
         <span>
           {t.assistant.privacy}
         </span>

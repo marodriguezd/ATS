@@ -96,7 +96,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
       <Card className="gap-0 p-6">
         <div className="flex items-center gap-x-3 pb-4 border-b border-outline/25">
           <div className="bg-primary-container/45 text-primary p-2.5 rounded-xl">
-            <Key className="w-5 h-5" />
+            <Key className="size-5" />
           </div>
           <div>
             <h2 className="text-base font-bold text-foreground">
@@ -172,7 +172,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
           <div className="bg-primary-container/60 border border-primary/30 rounded-xl p-4 flex flex-col gap-3">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-bold text-on-primary-container uppercase tracking-wide flex items-center gap-x-1.5">
-                <Cpu className="w-4 h-4 text-primary" />
+                <Cpu className="size-4 text-primary" />
                 <span>{t.settings.localTitle}</span>
               </Label>
               <div className="flex items-center gap-x-2">
@@ -210,7 +210,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
           </div>
 
           <div className="bg-muted border border-outline/40 rounded-xl p-3 flex items-start gap-x-2 text-[11px] text-muted-foreground">
-            <Shield className="w-4 h-4 text-primary shrink-0 mt-0.5" />
+            <Shield className="size-4 text-primary shrink-0 mt-0.5" />
             <span>
               {t.settings.securityNote}
             </span>
@@ -219,7 +219,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
           <div className="flex items-center justify-between pt-2">
             {savedSuccess ? (
               <span role="status" className="text-xs text-primary font-bold flex items-center gap-x-1">
-                <Check className="w-4 h-4" />
+                <Check className="size-4" />
                 <span>{t.settings.saved}</span>
               </span>
             ) : <span />}
@@ -229,7 +229,7 @@ export const SettingsView: React.FC<SettingsViewProps> = ({ onSettingsSaved }) =
               disabled={isSaving}
               className="h-auto px-5 py-2.5 text-xs font-bold"
             >
-              <Save className="w-4 h-4" />
+              <Save className="size-4" />
               <span>{isSaving ? t.settings.saving : t.settings.save}</span>
             </Button>
           </div>

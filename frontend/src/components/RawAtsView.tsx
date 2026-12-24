@@ -81,7 +81,7 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
       <div className="bg-surface border border-outline/40 rounded-2xl overflow-hidden shadow-xs">
         <div className="bg-surface-high text-muted-foreground/70 px-4 py-3 flex items-center justify-between">
           <div className="flex items-center gap-x-2">
-            <Eye className="w-4 h-4 text-secondary" />
+            <Eye className="size-4 text-secondary" />
             <span className="text-xs font-mono font-semibold tracking-wide uppercase">
               {activeMode === "naive"
                 ? t.raw.flowNaive
@@ -113,7 +113,7 @@ export const RawAtsView: React.FC<RawAtsViewProps> = ({
         </div>
 
         <div className="p-3 bg-muted border-t border-outline/40 text-xs text-muted-foreground flex items-center gap-x-2">
-          <Info className="w-4 h-4 text-secondary shrink-0" />
+          <Info className="size-4 text-secondary shrink-0" />
           <span>
             <b>{t.raw.goldenBold}</b>{t.raw.goldenRest1}<b>{t.raw.goldenBold2}</b>{t.raw.goldenRest2}
           </span>
