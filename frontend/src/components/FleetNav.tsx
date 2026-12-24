@@ -67,7 +67,7 @@ export const FleetNav: React.FC<FleetNavProps> = ({
                 type="button"
                 onClick={() => setActiveTab(id)}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-3xl px-2 py-1.5 text-[11px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
+                className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-island-segment px-2 py-1.5 text-[11px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
                   active
                     ? "bg-primary-container text-on-primary-container"
                     : "text-muted-foreground hover:text-foreground"
