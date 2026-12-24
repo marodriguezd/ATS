@@ -7,6 +7,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { demoContent } from "@/lib/i18n/demo";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
@@ -498,9 +499,9 @@ export const BuilderView: React.FC = () => {
               <span className="text-xs font-bold uppercase tracking-wider text-muted-foreground">
                 {t.builder.previewTitle}
               </span>
-              <span className="text-[10px] bg-primary-container text-on-primary-container font-bold px-2 py-0.5 rounded-full">
+              <Badge variant="soft" className="text-[10px] font-bold">
                 {t.builder.certifiedBadge}
-              </span>
+              </Badge>
             </div>
 
             <div className="font-sans text-foreground flex flex-col gap-4 text-xs leading-relaxed max-h-[700px] overflow-y-auto pr-1">

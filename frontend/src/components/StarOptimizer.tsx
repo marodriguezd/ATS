@@ -3,6 +3,7 @@ import { Sparkles, Copy, Check, Wand2, Lightbulb, Target, Cpu } from "lucide-rea
 import { api, isLocalLlmEnabled, getLocalModelId } from "@/lib/api";
 import { useI18n } from "@/lib/i18n/I18nProvider";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -387,9 +388,9 @@ export const StarOptimizer: React.FC<StarOptimizerProps> = ({
                       </div>
                       <div className="flex flex-wrap gap-1">
                         {summaryResult.keywords_included.map((k: string, i: number) => (
-                          <span key={i} className="bg-primary-container/45 text-on-primary-container px-2 py-0.5 rounded-full text-[10px] font-semibold border border-primary/30">
+                          <Badge variant="softDim" key={i} className="text-[10px] font-semibold">
                             ✓ {k}
-                          </span>
+                          </Badge>
                         ))}
                       </div>
                     </div>

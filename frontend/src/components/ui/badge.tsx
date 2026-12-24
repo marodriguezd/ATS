@@ -17,6 +17,14 @@ const badgeVariants = cva(
           "border-transparent bg-destructive text-destructive-foreground [a&]:hover:bg-destructive/90 focus-visible:ring-destructive/20",
         outline:
           "text-foreground [a&]:hover:bg-accent [a&]:hover:text-accent-foreground",
+        // House pill badges (soft container tones, Verdigris): the shape
+        // for keyword and status chips across the app.
+        soft:
+          "rounded-full border-primary/30 bg-primary-container text-on-primary-container",
+        softDim:
+          "rounded-full border-primary/30 bg-primary-container/45 text-on-primary-container",
+        softDestructive:
+          "rounded-full border-error/30 bg-error-container/50 text-on-error-container",
       },
     },
     defaultVariants: {
