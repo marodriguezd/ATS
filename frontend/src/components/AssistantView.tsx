@@ -84,7 +84,7 @@ export const AssistantView: React.FC<AssistantViewProps> = ({ resumeText = "", j
             variant="outline"
             onClick={() => send(s)}
             disabled={busy}
-            className="h-auto rounded-full border-outline/40 bg-muted px-2.5 py-1 text-[11px] font-normal text-foreground/85 shadow-none hover:bg-primary-container/45 hover:text-on-primary-container"
+            className="h-auto rounded-lg border-outline/40 bg-muted px-2.5 py-1 text-[11px] font-normal text-foreground/85 shadow-none hover:bg-primary-container/45 hover:text-on-primary-container"
           >
             {s}
           </Button>
