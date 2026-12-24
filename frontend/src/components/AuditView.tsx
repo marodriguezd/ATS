@@ -29,6 +29,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { demoContent } from "@/lib/i18n/demo";
 import { engineMessages } from "@/lib/i18n/engineMessages";
 import { Alert } from "@/components/ui/alert";
+import { cn } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import {
   Empty,
@@ -825,12 +826,13 @@ export const AuditView: React.FC = () => {
                           className="flex items-start gap-x-3 p-3 rounded-xl bg-muted border border-outline/40 text-xs"
                         >
                           <span
-                            className={`px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 uppercase tracking-wider ${
-                              rec.priority === engineMessages(locale).recommendations.priority_high ||
+                            className={cn(
+                            "px-2 py-0.5 rounded-md text-[10px] font-bold shrink-0 uppercase tracking-wider",
+                            rec.priority === engineMessages(locale).recommendations.priority_high ||
                               rec.priority === engineMessages(locale).recommendations.priority_critical
                                 ? "bg-error-container text-on-error-container"
                                 : "bg-tertiary-container text-on-tertiary-container"
-                            }`}
+                          )}
                           >
                             {rec.priority}
                           </span>
@@ -858,11 +860,12 @@ export const AuditView: React.FC = () => {
                         {auditResult.formatting_issues.map((iss, idx) => (
                           <div
                             key={idx}
-                            className={`p-3 rounded-xl border flex items-start gap-x-2.5 text-xs ${
-                              iss.severity === "high"
+                            className={cn(
+                            "p-3 rounded-xl border flex items-start gap-x-2.5 text-xs",
+                            iss.severity === "high"
                                 ? "bg-error-container/50 border-error/30 text-on-error-container"
                                 : "bg-tertiary-container/50 border-tertiary/30 text-on-tertiary-container"
-                            }`}
+                          )}
                           >
                             {iss.severity === "high" ? (
                               <XCircle className="size-4 text-error shrink-0 mt-0.5" />

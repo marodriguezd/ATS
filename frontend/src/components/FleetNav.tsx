@@ -3,6 +3,7 @@ import { useI18n } from "@/lib/i18n/I18nProvider";
 import { LOCALES, type Locale } from "@/lib/i18n/dictionaries";
 import { ShieldCheck, FileText, Settings, Layers, BookOpen } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import {
   Tooltip,
   TooltipContent,
@@ -67,11 +68,12 @@ export const FleetNav: React.FC<FleetNavProps> = ({
                 type="button"
                 onClick={() => setActiveTab(id)}
                 aria-current={active ? "page" : undefined}
-                className={`flex flex-1 flex-col items-center justify-center gap-0.5 rounded-island-segment px-2 py-1.5 text-[11px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring ${
+                className={cn(
+                  "flex flex-1 flex-col items-center justify-center gap-0.5 rounded-island-segment px-2 py-1.5 text-[11px] font-semibold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-ring",
                   active
                     ? "bg-primary-container text-on-primary-container"
                     : "text-muted-foreground hover:text-foreground"
-                }`}
+                )}
               >
                 <span className="flex items-center gap-1.5">
                   <Icon className="size-[22px]" />
@@ -105,19 +107,21 @@ export const FleetNav: React.FC<FleetNavProps> = ({
                 className="group flex w-16 flex-col items-center gap-1 rounded-2xl py-1.5 outline-none focus-visible:ring-2 focus-visible:ring-ring"
               >
                 <span
-                  className={`flex h-8 w-12 items-center justify-center gap-1 rounded-2xl transition-colors ${
+                  className={cn(
+                    "flex h-8 w-12 items-center justify-center gap-1 rounded-2xl transition-colors",
                     active
                       ? "bg-primary-container text-on-primary-container"
                       : "text-muted-foreground group-hover:text-foreground"
-                  }`}
+                  )}
                 >
                   <Icon className="size-[22px]" />
                   {dot(id)}
                 </span>
                 <span
-                  className={`text-[11px] font-semibold ${
+                  className={cn(
+                    "text-[11px] font-semibold",
                     active ? "text-foreground" : "text-muted-foreground group-hover:text-foreground"
-                  }`}
+                  )}
                 >
                   {label}
                 </span>
