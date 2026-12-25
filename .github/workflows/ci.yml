@@ -29,3 +29,14 @@ jobs:
           pnpm --prefix frontend install --frozen-lockfile
       - name: Gauntlet
         run: ./gauntlet.sh
+      # The phase log is uploaded ALWAYS (fleet logging standard,
+      # 24 Dec 2026): a failed gauntlet is exactly when it is needed.
+      # Phases stay inside the single gauntlet step on purpose:
+      # splitting them into separate steps would change what runs
+      # (one shell, one environment), and the command does not change.
+      - name: Upload gauntlet log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: gauntlet-log
+          path: gauntlet.log
