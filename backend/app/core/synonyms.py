@@ -95,12 +95,6 @@ def _token_present(syn_norm: str, text_norm: str) -> bool:
     return re.search(rf"(?<![a-z0-9_]){escaped}(?![a-z0-9_])", norm_text) is not None
 
 
-def match_keyword_semantically(keyword: str, text: str) -> bool:
-    """Backwards-compatible boolean check (EXACT/ALIAS/NORMALIZED)."""
-    cls, _ = classify_keyword_match(keyword, text)
-    return cls in ("EXACT", "ALIAS", "NORMALIZED")
-
-
 def classify_keyword_match(keyword: str, text: str) -> tuple[str, str]:
     """Return (match_class, canonical). RELATED is deliberately weaker."""
     text_norm = strip_accents((text or "").lower())

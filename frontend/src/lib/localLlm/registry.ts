@@ -73,7 +73,3 @@ export function getLocalModel(id?: string | null): LocalModelCard {
   return LOCAL_MODELS.find((m) => m.id === id) ?? LOCAL_MODELS[0];
 }
 
-export const LOCAL_STORAGE_KEYS = {
-  modelId: "ats_local_model_id",
-  enabled: "ats_local_enabled",
-} as const;
