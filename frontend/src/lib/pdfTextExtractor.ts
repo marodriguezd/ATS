@@ -274,7 +274,7 @@ function paragraphText(pXml: string): string {
   return decodeXmlEntities(runs.join(""));
 }
 
-export function docxXmlToText(xml: string): { text: string; tableCount: number } {
+function docxXmlToText(xml: string): { text: string; tableCount: number } {
   const tableRows: string[] = [];
   const tableBlocks = xml.match(/<w:tbl>[\s\S]*?<\/w:tbl>/g) ?? [];
   for (const tbl of tableBlocks) {
