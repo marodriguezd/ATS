@@ -92,7 +92,7 @@ export function getLocalModelId(): string {
   return localStorage.getItem(LOCAL_MODEL_KEY) || DEFAULT_LOCAL_MODEL_ID;
 }
 
-export function currentLocale(): Locale {
+function currentLocale(): Locale {
   if (typeof window === "undefined") return "es";
   const saved = window.localStorage.getItem("ats_locale");
   return saved && (LOCALES as readonly string[]).includes(saved) ? (saved as Locale) : "es";
@@ -123,7 +123,7 @@ export interface AnalysisSummary {
 
 const LOCAL_ANALYSES_KEY = "ats_analyses_v1";
 
-export function getLocalAnalyses(): AnalysisSummary[] {
+function getLocalAnalyses(): AnalysisSummary[] {
   if (typeof window === "undefined") return [];
   try {
     const parsed = JSON.parse(localStorage.getItem(LOCAL_ANALYSES_KEY) || "[]");
@@ -133,7 +133,7 @@ export function getLocalAnalyses(): AnalysisSummary[] {
   }
 }
 
-export function saveLocalAnalyses(list: AnalysisSummary[]): void {
+function saveLocalAnalyses(list: AnalysisSummary[]): void {
   if (typeof window === "undefined") return;
   try {
     localStorage.setItem(LOCAL_ANALYSES_KEY, JSON.stringify(list.slice(0, 50)));

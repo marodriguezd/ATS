@@ -111,7 +111,7 @@ async function complete(prompt: string, modelId?: string, maxTokens = 512): Prom
   }
 }
 
-export function localFallbackBullet(bullet: string, targetKeywords: string[] = []) {
+function localFallbackBullet(bullet: string, targetKeywords: string[] = []) {
   const cleaned = (bullet || "").trim().replace(/\.+$/, "");
   let kwPhrase = "";
   for (const kw of targetKeywords) {

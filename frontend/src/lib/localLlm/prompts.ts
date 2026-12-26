@@ -3,7 +3,7 @@
  * Mirrors backend/app/core/llm_engine.py FACTUALITY_RULES so the small
  * model obeys the same truthfulness contract as Gemini.
  */
-export const FACTUALITY_RULES =
+const FACTUALITY_RULES =
   "STRICT FACTUALITY RULES: do not invent metrics, percentages, results, " +
   "technologies, responsibilities, employers, dates, degrees or contact details. " +
   "Preserve every factual claim from the original. If evidence is missing, leave it " +
@@ -18,7 +18,7 @@ const LANGUAGE_NAMES: Record<string, string> = {
   zh: "Simplified Chinese",
 };
 
-export function languageInstruction(locale?: string): string {
+function languageInstruction(locale?: string): string {
   const name = LANGUAGE_NAMES[locale ?? "es"] ?? "Spanish";
   return `Write all generated text in ${name}.\n`;
 }

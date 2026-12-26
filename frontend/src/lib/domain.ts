@@ -56,7 +56,7 @@ export interface Recommendation {
   action: string;
 }
 
-export const SECTION_ALIASES: Record<SectionKey, string[]> = {
+const SECTION_ALIASES: Record<SectionKey, string[]> = {
   experience: ["experience", "work experience", "professional experience", "employment", "employment history", "work history", "experiencia", "experiencia laboral", "experiencia profesional", "historial laboral", "trayectoria profesional"],
   projects: ["projects", "technical projects", "selected projects", "personal projects", "proyectos", "proyectos tecnicos", "proyectos destacados"],
   education: ["education", "academic background", "studies", "formacion", "formacion academica", "educacion", "estudios"],
@@ -124,7 +124,7 @@ function normalizeToken(t: string): string {
 // so both engines classify identically.
 import synonymsTable from "./i18n/synonyms.json";
 
-export const TECH_SYNONYMS: Record<string, string[]> = synonymsTable.canonicals;
+const TECH_SYNONYMS: Record<string, string[]> = synonymsTable.canonicals;
 
 // Adjacent-but-not-equivalent canonicals (lower weight). Deliberately
 // small: git does NOT relate to github/gitlab and ci does NOT relate to
@@ -136,7 +136,7 @@ for (const [c, aliases] of Object.entries(TECH_SYNONYMS)) {
   for (const a of aliases) CANONICAL.set(normalizeToken(a), c);
 }
 
-export function getCanonical(term: string): string {
+function getCanonical(term: string): string {
   return CANONICAL.get(normalizeToken(term)) ?? normalizeToken(term);
 }
 
@@ -203,7 +203,7 @@ const STOPWORDS = new Set(("de la el en y a los del se las por un para con no un
 
 const KEY_PHRASES = ["atencion al cliente", "trabajo en equipo", "spring boot", "machine learning", "integracion continua", "desarrollo de aplicaciones multiplataforma", "desarrollo de aplicaciones web", "pruebas unitarias", "control de versiones", "apis rest"];
 
-export function extractJobSignals(jobText: string, maxKeywords = 14): KeywordSignal[] {
+function extractJobSignals(jobText: string, maxKeywords = 14): KeywordSignal[] {
   const norm = (jobText ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const prefIdx = norm.search(/nice to have|preferred|plus|valorable|deseable|bonus/);
   const reqZone = prefIdx >= 0 ? norm.slice(0, prefIdx) : norm;
