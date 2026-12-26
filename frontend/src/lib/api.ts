@@ -92,11 +92,6 @@ export function getLocalModelId(): string {
   return localStorage.getItem(LOCAL_MODEL_KEY) || DEFAULT_LOCAL_MODEL_ID;
 }
 
-export function setLocalLlmConfig(enabled: boolean, modelId: string) {
-  if (typeof window === "undefined") return;
-  localStorage.setItem(LOCAL_ENABLED_KEY, enabled ? "1" : "0");
-  localStorage.setItem(LOCAL_MODEL_KEY, modelId);
-}
 export function currentLocale(): Locale {
   if (typeof window === "undefined") return "es";
   const saved = window.localStorage.getItem("ats_locale");
