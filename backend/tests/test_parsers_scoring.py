@@ -72,3 +72,26 @@ def test_bare_numbers_are_not_evidence():
     )
     result = ATSScorer.score_all(resume, "")
     assert result["impact_details"]["total_metrics_found"] == 0
+
+
+def test_frequency_filter_searches_inside_the_phrase_r1():
+    # R-1 (decided 29 Dec 2026): the frequency filter must drop words
+    # already covered by a found key phrase (searching inside the
+    # phrase), not test dict-key membership. Before the fix, `w in p`
+    # on the dict made the filter inert except for the word "keyword"
+    # itself, which was always dropped.
+    job = (
+        "We are hiring. Machine learning is core to the role. "
+        "Learning learning learning learning systems daily. "
+        "Keyword keyword keyword keyword stuffing happens."
+    )
+    extracted = ATSScorer._extract_job_keywords(job)
+    words = [e["keyword"] for e in extracted]
+    # "machine learning" enters as a phrase...
+    assert "machine learning" in words
+    # ...so its component words must not re-enter by frequency.
+    assert "learning" not in words
+    assert "machine" not in words
+    # And the word "keyword" is no longer dropped by dict-key accident:
+    # repeated enough, it competes as an ordinary frequency candidate.
+    assert "keyword" in words

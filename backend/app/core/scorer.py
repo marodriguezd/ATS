@@ -556,7 +556,7 @@ class ATSScorer:
         for w in words:
             if w in cls.UNIVERSAL_STOPWORDS or len(w) <= 3:
                 continue
-            if any(w in p for p in found):
+            if any(w in p["keyword"] for p in found):
                 continue
             freq[w] = freq.get(w, 0) + 1
         for w in list(freq):
