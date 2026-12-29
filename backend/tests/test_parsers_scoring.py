@@ -89,8 +89,9 @@ def test_frequency_filter_searches_inside_the_phrase_r1():
     words = [e["keyword"] for e in extracted]
     # "machine learning" enters as a phrase...
     assert "machine learning" in words
-    # ...so its component word must not re-enter by frequency.
+    # ...so its component words must not re-enter by frequency.
     assert "learning" not in words
+    assert "machine" not in words
     # And the word "keyword" is no longer dropped by dict-key accident:
     # repeated enough, it competes as an ordinary frequency candidate.
     assert "keyword" in words
