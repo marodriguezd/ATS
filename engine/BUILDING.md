@@ -2,7 +2,7 @@
 
 The calculation core of ATS Resume Suite lives here, in
 [`Blood`](https://blood-lang.org): section/contact extraction from
-plain text and the complete audit scoring (the twelve keys the API
+plain text and the complete audit scoring (the ten keys the API
 returns). The Python backend is the interface shell — HTTP,
 document decoding (PDF/DOCX), storage, export, auto-fix
 transformations, LLM — and calls this engine for every calculation
@@ -39,6 +39,7 @@ this engine is verified against:
 curl -fsSL https://blood-lang.org/install.sh | sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood toolchain install 0.0.25
+blood toolchain default 0.0.25
 ```
 
 CI installs it the same way before running the Gauntlet
@@ -117,7 +118,7 @@ echo '{"op":"score","raw_text":"...","sections":{...},
 ```
 
 One JSON request on stdin, one JSON response on stdout: `parse`
-returns `{sections, contact_info}`; `score` returns the twelve
+returns `{sections, contact_info}`; `score` returns the ten
 scoring keys for the parse dict as given (sections are taken as
 supplied, never re-derived). Malformed requests and unknown ops
 exit 1 with the reason on stderr and stdout untouched.
