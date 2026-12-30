@@ -1,0 +1,104 @@
+== cv 0
+contact|email|-
+contact|phone|+34 600 123 456
+contact|linkedin|-
+contact|github|-
+== section experience
+Backend Developer at DemoLabs (2022-2025). Built REST API services with Python and FastAPI, PostgreSQL schemas and Redis caching. Automated tests with pytest and Docker images for CI. Side project: a Kubernetes-deployed FastAPI service with GitHub Actions pipelines.
+== section skills
+Python, FastAPI, PostgreSQL, Redis, Docker, pytest, Git, Linux, SQL
+== section education
+BSc Computer Science.
+== cv 1
+contact|email|-
+contact|phone|(2021-2024
+contact|linkedin|-
+contact|github|-
+== section experience
+Analista de datos en Grupo Norte (2021-2024). Informes con SQL y Python, limpieza de datos con pandas y cuadros de mando en Power BI. Automatización de informes mensuales.
+== section skills
+SQL, Python, pandas, Power BI, Excel, Git
+== section education
+Grado en Estadística.
+== cv 2
+contact|email|-
+contact|phone|(2020-2025
+contact|linkedin|-
+contact|github|-
+== section experience
+Data Analyst at RetailCo (2020-2025). Built Tableau dashboards and SQL reports over Postgres warehouses; Python notebooks for forecasting. Presented insights to stakeholders.
+== section skills
+SQL, Tableau, Python, Excel, Statistics, A/B testing
+== section education
+MSc Data Science.
+== cv 3
+contact|email|-
+contact|phone|(2024-2025
+contact|linkedin|-
+contact|github|-
+== section experience
+Junior developer (2024-2025). Used git daily for version control and wrote shell scripts; ran ci checks locally before pushing. Deployed a small app to k8s on a home lab.
+== section skills
+git, bash, ci, k8s, Postgres
+== cv 4
+contact|email|maria@example.com
+contact|phone|2020-2024
+contact|linkedin|-
+contact|github|-
+== section experience
+Desarrolladora en Acme 2020-2024.
+== section education
+Grado DAM.
+== section skills
+Python, SQL.
+== cv 5
+contact|email|john@doe.com
+contact|phone|-
+contact|linkedin|-
+contact|github|-
+== section experience
+Built things.
+More jobs.
+== section skills
+Python.
+== section projects
+A robot.
+== cv 6
+contact|email|ana@example.com
+contact|phone|-
+contact|linkedin|-
+contact|github|-
+== section skills
+Python.
+== cv 7
+contact|email|luis@example.com
+contact|phone|-
+contact|linkedin|-
+contact|github|-
+== section experience
+Experience
+Jobs here.
+More jobs.
+== section skills
+Python.
+SQL.
+== cv 8
+contact|email|-
+contact|phone|-
+contact|linkedin|-
+contact|github|-
+== cv 9
+contact|email|-
+contact|phone|-
+contact|linkedin|-
+contact|github|-
+== cv 10
+contact|email|first@example.com
+contact|phone|+34 612 34 56 78
+contact|linkedin|maria-garcia
+contact|github|marodriguezd
+== cv 11
+contact|email|-
+contact|phone|٠١٢٣٤٥٦٧٨٩
+contact|linkedin|-
+contact|github|-

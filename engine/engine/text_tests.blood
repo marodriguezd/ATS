@@ -1,0 +1,51 @@
+namespace ats_engine
+
+test "normalize punctuation variants" {
+    assert ats_engine.text.normalize("Node.js") == "nodejs"
+    assert ats_engine.text.normalize("react js") == "reactjs"
+    assert ats_engine.text.normalize("CI-CD") == "ci/cd"
+    assert ats_engine.text.normalize("  RESTFUL  APIs ") == "rest api"
+    assert ats_engine.text.normalize("Next.JS") == "nextjs"
+}
+
+test "normalize accents and case" {
+    assert ats_engine.text.normalize("Formación Académica") == "formacion academica"
+    assert ats_engine.text.normalize("PostgreSQL") == "postgresql"
+    assert ats_engine.text.normalize("  Git  ") == "git"
+}
+
+test "precision rules stay pinned" {
+    let tables = ats_engine.tables.build_tables()
+    assert ats_engine.match.classify(tables, "GitHub", "I use git daily for version control").cls == "ABSENT"
+    assert ats_engine.match.classify(tables, "CI/CD", "ran ci checks locally").cls == "ABSENT"
+    assert ats_engine.match.classify(tables, "Kubernetes", "deployed to k8s clusters").cls == "ALIAS"
+    assert ats_engine.match.classify(tables, "PostgreSQL", "Worked with Postgres and SQL daily.").cls == "ALIAS"
+    assert ats_engine.match.classify(tables, "Git", "I use git daily").cls == "EXACT"
+}
+
+test "astral characters survive the round trip (H-1)" {
+    let tables = ats_engine.tables.build_tables()
+    assert ats_engine.match.classify(tables, "Python", "Python developer 😀 with FastAPI").cls == "EXACT"
+    assert ats_engine.match.classify(tables, "Python", "Senior Python dev 📱 555-1234").cls == "EXACT"
+    assert ats_engine.match.classify(tables, "Python", "Python developer 𝄞 with FastAPI").cls == "EXACT"
+}
+
+test "python whitespace repertoire (M-1)" {
+    let tables = ats_engine.tables.build_tables()
+    assert ats_engine.match.classify(tables, "artificial intelligence", "artificial intelligence engineer").cls == "EXACT"
+    assert ats_engine.match.classify(tables, "artificial intelligence", "artificial intelligence engineer").cls == "EXACT"
+}
+
+test "letters without NFD decomposition stay themselves (L-1)" {
+    let tables = ats_engine.tables.build_tables()
+    assert ats_engine.match.classify(tables, "ł", "l").cls == "ABSENT"
+    assert ats_engine.match.classify(tables, "æ", "ae").cls == "ABSENT"
+}
+
+test "generated tables: latin extended and dotted capital I (P3 L-3)" {
+    assert ats_engine.text.normalize("Ĝ") == "g"
+    assert ats_engine.text.normalize("Ń") == "n"
+    assert ats_engine.text.normalize("Ạ") == "a"
+    assert ats_engine.text.normalize("İ") == "i"
+    assert ats_engine.text.normalize("Ğ") == "g"
+}

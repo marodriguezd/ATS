@@ -1,0 +1,451 @@
+namespace ats_engine.categories
+
+// The remaining score_all categories (design P5): parseability,
+// format and impact, faithful ports of the ATSScorer calculators.
+// The plain-text entry constants (1 page, no columns, no tables)
+// come from parse_plain_text itself, as in the Python parse dict.
+
+pub struct ParseDetails {
+    score: u64,
+    detected: Vec<str>,
+    missing: Vec<str>,
+    penalties: Vec<str>,
+    email: str,
+    phone: str,
+    linkedin: str,
+    github: str,
+    multi: bool,
+    tables: bool,
+}
+
+pub fn parseability(cv: ats_engine.parse.ParsedCv, m: ats_engine.msgs.Msgs) -> ParseDetails {
+    let score: i64 = 100
+    let penalties: Vec<str> = []
+    let detected: Vec<str> = []
+    for sec in cv.sections {
+        detected.push(sec.name.clone())
+    }
+    let missing: Vec<str> = []
+    let key_sections: Vec<str> = ["experience", "education", "skills"]
+    for key in key_sections {
+        if !detected.contains(key) {
+            missing.push(key.clone())
+        }
+    }
+    if missing.len() > 0 {
+        let deduction = (missing.len() * 15).to_i64()
+        score -= deduction
+        let joined: str = ""
+        let i: u64 = 0
+        while i < missing.len() {
+            if i > 0 {
+                joined.push(", ")
+            }
+            joined.push(missing[i])
+            i += 1
+        }
+        penalties.push(ats_engine.msgs.render_tpl(
+            ats_engine.msgs.get(m, "parse.missing_sections"),
+            ["sections", "points"],
+            [joined, "${deduction}"],
+        ))
+    }
+    if cv.is_multi_column {
+        score -= 25
+        penalties.push(ats_engine.msgs.get(m, "parse.multi_column"))
+    }
+    if cv.has_tables {
+        score -= 15
+        penalties.push(ats_engine.msgs.get(m, "parse.tables"))
+    }
+    if cv.contact.email.len() == 0 {
+        score -= 30
+        penalties.push(ats_engine.msgs.get(m, "parse.email_missing"))
+    }
+    if cv.contact.phone.len() == 0 {
+        score -= 10
+        penalties.push(ats_engine.msgs.get(m, "parse.phone_missing"))
+    }
+    let clamped = if score < 0 { 0 } else if score > 100 { 100 } else { score }
+    ParseDetails {
+        score: clamped.to_u64(),
+        detected: detected,
+        missing: missing,
+        penalties: penalties,
+        email: cv.contact.email.clone(),
+        phone: cv.contact.phone.clone(),
+        linkedin: cv.contact.linkedin.clone(),
+        github: cv.contact.github.clone(),
+        multi: cv.is_multi_column,
+        tables: cv.has_tables,
+    }
+}
+
+pub struct FormatDetails {
+    score: u64,
+    word_count: u64,
+    pages: i64,
+    factors: Vec<str>,
+}
+
+pub fn format_details(cv: ats_engine.parse.ParsedCv, m: ats_engine.msgs.Msgs) -> FormatDetails {
+    let score: i64 = 100
+    let word_count = ats_engine.text.split_ws(cv.raw_text).len()
+    let pages = cv.total_pages
+    let factors: Vec<str> = ["word_count=${word_count}", "pages=${pages}"]
+    if word_count < 250 {
+        score -= 20
+        factors.push(ats_engine.msgs.get(m, "format.short"))
+    } else if word_count > 1200 {
+        score -= 15
+        factors.push(ats_engine.msgs.get(m, "format.dense"))
+    }
+    if pages > 2 {
+        let pts = (pages - 2) * 15
+        score -= pts
+        factors.push(ats_engine.msgs.render_tpl(
+            ats_engine.msgs.get(m, "format.pages_over"),
+            ["points"],
+            ["${pts}"],
+        ))
+    }
+    let clamped = if score < 0 { 0 } else if score > 100 { 100 } else { score }
+    FormatDetails {
+        score: clamped.to_u64(),
+        word_count: word_count,
+        pages: pages,
+        factors: factors,
+    }
+}
+
+// ---------- impact ----------
+
+pub struct ImpactDetails {
+    score: u64,
+    metrics: u64,
+    verbs: u64,
+    star: u64,
+    weak: Vec<str>,
+    action_cov: str,
+    metrics_cov: str,
+}
+
+priv fn split_nl(text: str) -> Vec<str> {
+    let cps = ats_engine.text.to_cps(text)
+    let out: Vec<str> = []
+    let cur: Vec<u32> = []
+    for cp in cps {
+        if cp == 0x0A {
+            out.push(ats_engine.text.from_cps(cur))
+            cur = []
+        } else {
+            cur.push(cp)
+        }
+    }
+    out.push(ats_engine.text.from_cps(cur))
+    out
+}
+
+// The bullet prefix ^([-•*–—\d.]|\&bull\;)\s* : returns the index
+// just past prefix + whitespace, or -1 when the line has no prefix.
+priv fn bullet_end(cps: Vec<u32>) -> i64 {
+    let j: u64 = 0
+    if cps.len() >= 6 && cps[0] == 0x26 && cps[1] == 0x62 && cps[2] == 0x75
+        && cps[3] == 0x6C && cps[4] == 0x6C && cps[5] == 0x3B {
+        j = 6
+    } else if cps.len() > 0 && (cps[0] == 0x2D || cps[0] == 0x2022 || cps[0] == 0x2A
+        || cps[0] == 0x2013 || cps[0] == 0x2014 || cps[0] == 0x2E
+        || ats_engine.text.is_digit_cp(cps[0])) {
+        j = 1
+    } else {
+        return -1
+    }
+    while j < cps.len() && ats_engine.text.is_ws(cps[j]) {
+        j += 1
+    }
+    j.to_i64()
+}
+
+priv fn is_impact_letter(cp: u32) -> bool {
+    (cp >= 0x41 && cp <= 0x5A) || (cp >= 0x61 && cp <= 0x7A)
+        || cp == 0xE1 || cp == 0xE9 || cp == 0xED || cp == 0xF3 || cp == 0xFA
+        || cp == 0xC1 || cp == 0xC9 || cp == 0xCD || cp == 0xD3 || cp == 0xDA
+        || cp == 0xF1 || cp == 0xD1
+}
+
+priv fn first_words(lowered: str, n: u64) -> Vec<str> {
+    let cps = ats_engine.text.to_cps(lowered)
+    let out: Vec<str> = []
+    let cur: Vec<u32> = []
+    for cp in cps {
+        if is_impact_letter(cp) {
+            cur.push(cp)
+        } else {
+            if cur.len() > 0 && out.len() < n {
+                out.push(ats_engine.text.from_cps(cur))
+            }
+            cur = []
+        }
+    }
+    if cur.len() > 0 && out.len() < n {
+        out.push(ats_engine.text.from_cps(cur))
+    }
+    out
+}
+
+priv fn boundary_before(cps: Vec<u32>, i: u64) -> bool {
+    i == 0 || !ats_engine.text.is_word_cp(cps[i - 1])
+}
+
+priv fn boundary_after(cps: Vec<u32>, j: u64) -> bool {
+    j >= cps.len() || !ats_engine.text.is_word_cp(cps[j])
+}
+
+priv fn digits_at(cps: Vec<u32>, i: u64) -> u64 {
+    let n: u64 = 0
+    while i + n < cps.len() && ats_engine.text.is_digit_cp(cps[i + n]) {
+        n += 1
+    }
+    n
+}
+
+// digits with the optional ([.,]\d+) decimal part; returns end index.
+priv fn number_end(cps: Vec<u32>, i: u64) -> u64 {
+    let run = digits_at(cps, i)
+    if run == 0 {
+        i
+    } else {
+        let j = i + run
+        if j + 1 < cps.len() && (cps[j] == 0x2E || cps[j] == 0x2C)
+            && ats_engine.text.is_digit_cp(cps[j + 1]) {
+            j + 1 + digits_at(cps, j + 1)
+        } else {
+            j
+        }
+    }
+}
+
+priv fn skip_ws(cps: Vec<u32>, j: u64) -> u64 {
+    let k = j
+    while k < cps.len() && ats_engine.text.is_ws(cps[k]) {
+        k += 1
+    }
+    k
+}
+
+priv fn word_here(cps: Vec<u32>, j: u64, word: str) -> bool {
+    let w = ats_engine.text.to_cps(word)
+    if j + w.len() > cps.len() {
+        false
+    } else {
+        let ok = true
+        let i: u64 = 0
+        while i < w.len() {
+            if cps[j + i] != w[i] {
+                ok = false
+            }
+            i += 1
+        }
+        ok && boundary_after(cps, j + w.len())
+    }
+}
+
+priv fn any_word_here(cps: Vec<u32>, j: u64, words: Vec<str>) -> bool {
+    for w in words {
+        if word_here(cps, j, w) {
+            return true
+        }
+    }
+    false
+}
+
+priv fn contains_cps(cps: Vec<u32>, needle: Vec<u32>) -> bool {
+    if needle.len() == 0 || needle.len() > cps.len() {
+        false
+    } else {
+        let pos: u64 = 0
+        let found = false
+        while pos + needle.len() <= cps.len() && !found {
+            let same = true
+            let k: u64 = 0
+            while k < needle.len() {
+                if cps[pos + k] != needle[k] {
+                    same = false
+                }
+                k += 1
+            }
+            if same {
+                found = true
+            }
+            pos += 1
+        }
+        found
+    }
+}
+
+// The six METRIC_PATTERNS as existence scanners over the LOWERED
+// text (Python searches them with IGNORECASE; lowering first is the
+// equivalent for the letters these patterns contain).
+priv fn has_metric(lcps: Vec<u32>) -> bool {
+    let suffixes: Vec<str> = ["k", "m", "b", "mil", "millones"]
+    let plus_units: Vec<str> = ["users", "usuarios", "clients", "clientes", "projects", "proyectos", "devices", "dispositivos"]
+    let time_units: Vec<str> = ["seconds", "minutes", "hours", "days", "weeks", "months", "segundos", "minutos", "horas", "días", "dias", "semanas", "meses"]
+    let mults: Vec<str> = ["2x", "3x", "4x", "5x", "10x"]
+    let i: u64 = 0
+    while i < lcps.len() {
+        let cp = lcps[i]
+        if ats_engine.text.is_digit_cp(cp) && boundary_before(lcps, i) {
+            let j = number_end(lcps, i)
+            let k = skip_ws(lcps, j)
+            // pattern 1: number \s* %
+            if k < lcps.len() && lcps[k] == 0x25 {
+                return true
+            }
+            // pattern 3: number \s* suffix\b
+            if any_word_here(lcps, k, suffixes) {
+                return true
+            }
+            // pattern 6: number \s* time-unit\b
+            if any_word_here(lcps, k, time_units) {
+                return true
+            }
+            // pattern 4: digits \s* + \s* unit\b (no decimal part)
+            let d = i + digits_at(lcps, i)
+            let k2 = skip_ws(lcps, d)
+            if k2 < lcps.len() && lcps[k2] == 0x2B {
+                if any_word_here(lcps, skip_ws(lcps, k2 + 1), plus_units) {
+                    return true
+                }
+            }
+        }
+        if cp == 0x24 || cp == 0x20AC || cp == 0xA3 || cp == 0xA5 {
+            // pattern 2: currency \s* number (\s* suffix)? \b
+            // Python backtracks out of the decimal part when what
+            // follows it is a word char ("$5.5a" matches via the
+            // integer end), so both ends are candidate finishes
+            // (critic P5 L-1).
+            let j = skip_ws(lcps, i + 1)
+            if j < lcps.len() && ats_engine.text.is_digit_cp(lcps[j]) {
+                let int_end = j + digits_at(lcps, j)
+                let e = number_end(lcps, j)
+                if boundary_after(lcps, e) || boundary_after(lcps, int_end) {
+                    return true
+                }
+                if any_word_here(lcps, skip_ws(lcps, e), suffixes)
+                    || any_word_here(lcps, skip_ws(lcps, int_end), suffixes) {
+                    return true
+                }
+            }
+        }
+        if boundary_before(lcps, i) && any_word_here(lcps, i, mults) {
+            // pattern 5: \b(2x|3x|4x|5x|10x)\b
+            return true
+        }
+        i += 1
+    }
+    false
+}
+
+priv fn has_outcome(lowered_cps: Vec<u32>, orig_cps: Vec<u32>) -> bool {
+    let hints: Vec<str> = ["reduc", "increm", "improv", "mejor", "optim", "ahorr", "crec", "growth", "uptime", "latenc", "conversion", "revenue", "ventas", "eficiencia", "precision"]
+    for h in hints {
+        if contains_cps(lowered_cps, ats_engine.text.to_cps(h)) {
+            return true
+        }
+    }
+    // (%|[$€£¥]|2x|3x|5x|10x) on the ORIGINAL text, case-sensitive.
+    for cp in orig_cps {
+        if cp == 0x25 || cp == 0x24 || cp == 0x20AC || cp == 0xA3 || cp == 0xA5 {
+            return true
+        }
+    }
+    let lits: Vec<str> = ["2x", "3x", "5x", "10x"]
+    for lit in lits {
+        if contains_cps(orig_cps, ats_engine.text.to_cps(lit)) {
+            return true
+        }
+    }
+    false
+}
+
+pub fn impact(tt: ats_engine.text.TextTables, raw_text: str) -> ImpactDetails {
+    let verbs = ats_engine.verbs.action_verbs()
+    let lines: Vec<str> = []
+    for ln in split_nl(raw_text) {
+        let stripped = ats_engine.text.trim_ws(ln)
+        if ats_engine.text.to_cps(stripped).len() > 15 {
+            lines.push(stripped)
+        }
+    }
+    let bullets: Vec<str> = []
+    for ln in lines {
+        let cps = ats_engine.text.to_cps(ln)
+        if bullet_end(cps) >= 0 || cps.len() > 25 {
+            bullets.push(ln.clone())
+        }
+    }
+    let verb_count: u64 = 0
+    let metric_count: u64 = 0
+    let star: u64 = 0
+    let weak: Vec<str> = []
+    for line in bullets {
+        let cps = ats_engine.text.to_cps(line)
+        let end = bullet_end(cps)
+        let cleaned = if end >= 0 {
+            let tail: Vec<u32> = []
+            let q = end.to_u64()
+            while q < cps.len() {
+                tail.push(cps[q])
+                q += 1
+            }
+            ats_engine.text.from_cps(tail)
+        } else {
+            line.clone()
+        }
+        let lowered = ats_engine.text.lower_str_with(tt, cleaned)
+        let words = first_words(lowered, 4)
+        let has_action = false
+        for w in words {
+            if verbs.contains(w) {
+                has_action = true
+            }
+        }
+        // re.IGNORECASE also folds U+017F (long s) to "s"; the
+        // lowered flow folds it here for the metric/outcome scans
+        // (critic P5 L-2).
+        let lcps_raw = ats_engine.text.to_cps(lowered)
+        let lcps: Vec<u32> = []
+        for cp in lcps_raw {
+            lcps.push(if cp == 0x17F { 0x73 } else { cp })
+        }
+        let metric = has_metric(lcps)
+        let outcome = has_outcome(lcps, ats_engine.text.to_cps(cleaned))
+        if has_action {
+            verb_count += 1
+        }
+        if metric && (outcome || has_action) {
+            metric_count += 1
+        }
+        if has_action && metric && outcome {
+            star += 1
+        } else if !has_action && !metric && weak.len() < 5 {
+            weak.push(line.clone())
+        }
+    }
+    let total_sample = if bullets.len() == 0 { 1 } else { bullets.len() }
+    let denom = if total_sample < 10 { total_sample } else { 10 }
+    let action_ratio = verb_count.to_f64() / denom.to_f64()
+    let action_ratio = if action_ratio > 1.0 { 1.0 } else { action_ratio }
+    let metric_ratio = metric_count.to_f64() / 5.0
+    let metric_ratio = if metric_ratio > 1.0 { 1.0 } else { metric_ratio }
+    let score = (action_ratio * 50.0 + metric_ratio * 50.0).to_u64()
+    ImpactDetails {
+        score: score,
+        metrics: metric_count,
+        verbs: verb_count,
+        star: star,
+        weak: weak,
+        action_cov: "${(action_ratio * 100.0).to_u64()}%",
+        metrics_cov: "${(metric_ratio * 100.0).to_u64()}%",
+    }
+}

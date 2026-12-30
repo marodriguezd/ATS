@@ -1,0 +1,111 @@
+namespace ats_engine.score
+
+// Aggregation of the ATS keyword engine: the weighting and section
+// logic of _calculate_keywords (backend/app/core/scorer.py) over
+// pre-extracted keywords (extraction arrives in P2). analyze_keywords
+// returns the structured report; render produces the canonical
+// serialization v1 that the parity battery diffs and any twin
+// (Rust/Windows, Wasm) must reproduce byte for byte.
+
+pub struct KwInput {
+    pub keyword: str
+    pub tag: str
+}
+
+pub struct AuditInput {
+    pub keywords: Vec<KwInput>
+    pub experience_text: str
+    pub skills_text: str
+    pub raw_text: str
+}
+
+pub struct KeywordDetail {
+    pub keyword: str
+    pub canonical: str
+    pub match_class: str
+    pub section: str
+    pub tag: str
+}
+
+pub struct KeywordReport {
+    pub score: u64
+    pub coverage: u64
+    pub matched: u64
+    pub total: u64
+    pub details: Vec<KeywordDetail>
+}
+
+priv fn tag_weight(tag: str) -> f64 {
+    if tag == "REQUIRED" {
+        1.0
+    } else if tag == "PREFERRED" {
+        0.7
+    } else {
+        0.5
+    }
+}
+
+priv fn is_hit(cls: str) -> bool {
+    cls == "EXACT" || cls == "ALIAS" || cls == "NORMALIZED"
+}
+
+pub fn analyze_keywords(tables: ats_engine.tables.Tables, input: AuditInput) -> KeywordReport {
+    // _calculate_keywords' empty-job early return, completed in P4:
+    // no extracted keywords means the zero report, without looking
+    // at the CV (also covers a job whose extraction came out empty,
+    // where Python's own totals degrade to the same zeros).
+    if input.keywords.len() == 0 {
+        return KeywordReport { score: 0, coverage: 0, matched: 0, total: 0, details: [] }
+    }
+    let exp_text = ats_engine.text.lower_str_with(tables.text, input.experience_text)
+    let skills_text = ats_engine.text.lower_str_with(tables.text, input.skills_text)
+    let details: Vec<KeywordDetail> = []
+    let matched: u64 = 0
+    let acc: f64 = 0.0
+    let max_acc: f64 = 0.0
+    for item in input.keywords {
+        max_acc += tag_weight(item.tag)
+    }
+    if max_acc == 0.0 {
+        max_acc = 1.0
+    }
+    for item in input.keywords {
+        let w = tag_weight(item.tag)
+        let ce = ats_engine.match.classify(tables, item.keyword, exp_text)
+        let cs = ats_engine.match.classify(tables, item.keyword, skills_text)
+        let cr = ats_engine.match.classify(tables, item.keyword, input.raw_text)
+        let canonical = cr.canonical.clone()
+        if is_hit(ce.cls) {
+            matched += 1
+            acc += 1.0 * w
+            details.push(KeywordDetail { keyword: item.keyword.clone(), canonical: canonical, match_class: ce.cls.clone(), section: "experience", tag: item.tag.clone() })
+        } else if is_hit(cs.cls) || is_hit(cr.cls) {
+            matched += 1
+            acc += 0.8 * w
+            let shown = if cs.cls != "ABSENT" { cs.cls.clone() } else { cr.cls.clone() }
+            details.push(KeywordDetail { keyword: item.keyword.clone(), canonical: canonical, match_class: shown, section: "skills_only", tag: item.tag.clone() })
+        } else if ce.cls == "RELATED" || cr.cls == "RELATED" {
+            matched += 1
+            acc += 0.4 * w
+            details.push(KeywordDetail { keyword: item.keyword.clone(), canonical: canonical, match_class: "RELATED", section: "raw_only", tag: item.tag.clone() })
+        } else {
+            details.push(KeywordDetail { keyword: item.keyword.clone(), canonical: canonical, match_class: "ABSENT", section: "absent", tag: item.tag.clone() })
+        }
+    }
+    let total: u64 = input.keywords.len()
+    let total_f: f64 = if total == 0 { 1.0 } else { total.to_f64() }
+    let score_f = acc / max_acc * 100.0
+    let score: u64 = (if score_f > 100.0 { 100.0 } else { score_f }).to_u64()
+    let cov_f = matched.to_f64() / total_f * 100.0
+    let coverage: u64 = (if cov_f > 100.0 { 100.0 } else { cov_f }).to_u64()
+    KeywordReport { score: score, coverage: coverage, matched: matched, total: total, details: details }
+}
+
+pub fn render(report: KeywordReport) -> str {
+    let out: str = ""
+    for d in report.details {
+        out.push("${d.keyword}|${d.canonical}|${d.match_class}|${d.section}|${d.tag}\n")
+    }
+    out.push("SCORE ${report.score} COVERAGE ${report.coverage} MATCHED ${report.matched}/${report.total}\n")
+    out
+}

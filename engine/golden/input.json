@@ -1,0 +1,507 @@
+{
+ "pairs": [
+  {
+   "name": "en-backend",
+   "exp": "Backend Developer at DemoLabs (2022-2025). Built REST API services with Python and FastAPI, PostgreSQL schemas and Redis caching. Automated tests with pytest and Docker images for CI. Side project: a Kubernetes-deployed FastAPI service with GitHub Actions pipelines. ",
+   "skills": "Python, FastAPI, PostgreSQL, Redis, Docker, pytest, Git, Linux, SQL ",
+   "raw": "Alex Example 📱 +34 600 123 456\nBackend Developer\nEXPERIENCE\nBackend Developer at DemoLabs (2022-2025). Built REST API services with Python and FastAPI, PostgreSQL schemas and Redis caching. Automated tests with pytest and Docker images for CI. Side project: a Kubernetes-deployed FastAPI service with GitHub Actions pipelines.\nSKILLS\nPython, FastAPI, PostgreSQL, Redis, Docker, pytest, Git, Linux, SQL\nEDUCATION\nBSc Computer Science.",
+   "keywords": [
+    {
+     "keyword": "python",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "rest",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "aws",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "fastapi",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "postgresql",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "docker",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "kubernetes",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "django",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "pytest",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "redis",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "agile",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "github",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "ci/cd",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "git",
+     "tag": "REQUIRED"
+    }
+   ]
+  },
+  {
+   "name": "es-datos",
+   "exp": "Analista de datos en Grupo Norte (2021-2024). Informes con SQL y Python, limpieza de datos con pandas y cuadros de mando en Power BI. Automatización de informes mensuales. ",
+   "skills": "SQL, Python, pandas, Power BI, Excel, Git ",
+   "raw": "María García\nAnalista de Datos\nEXPERIENCIA LABORAL\nAnalista de datos en Grupo Norte (2021-2024). Informes con SQL y Python, limpieza de datos con pandas y cuadros de mando en Power BI. Automatización de informes mensuales.\nHABILIDADES TÉCNICAS\nSQL, Python, pandas, Power BI, Excel, Git\nFORMACIÓN ACADÉMICA\nGrado en Estadística.",
+   "keywords": [
+    {
+     "keyword": "machine learning",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "bases de datos",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "aws",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "sql",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "python",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "postgresql",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "pandas",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "bi",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "analista",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "requisitos",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "avanzado",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "experiencia",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "visualizacion",
+     "tag": "REQUIRED"
+    }
+   ]
+  },
+  {
+   "name": "en-data",
+   "exp": "Data Analyst at RetailCo (2020-2025). Built Tableau dashboards and SQL reports over Postgres warehouses; Python notebooks for forecasting. Presented insights to stakeholders. ",
+   "skills": "SQL, Tableau, Python, Excel, Statistics, A/B testing ",
+   "raw": "Jordan Lee\nData Analyst\nEXPERIENCE\nData Analyst at RetailCo (2020-2025). Built Tableau dashboards and SQL reports over Postgres warehouses; Python notebooks for forecasting. Presented insights to stakeholders.\nSKILLS\nSQL, Tableau, Python, Excel, Statistics, A/B testing\nEDUCATION\nMSc Data Science.",
+   "keywords": [
+    {
+     "keyword": "machine learning",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "sql",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "python",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "github",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "senior",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "data",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "analyst",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "required",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "skills",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "tableau",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "statistics",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "stakeholder",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "communication",
+     "tag": "REQUIRED"
+    }
+   ]
+  },
+  {
+   "name": "edge-precision",
+   "exp": "Junior developer (2024-2025). Used git daily for version control and wrote shell scripts; ran ci checks locally before pushing. Deployed a small app to k8s on a home lab. ",
+   "skills": "git, bash, ci, k8s, Postgres ",
+   "raw": "Sam Dev\nJunior Developer\nEXPERIENCE\nJunior developer (2024-2025). Used git daily for version control and wrote shell scripts; ran ci checks locally before pushing. Deployed a small app to k8s on a home lab.\nSKILLS\ngit, bash, ci, k8s, Postgres",
+   "keywords": [
+    {
+     "keyword": "aws",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "kubernetes",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "postgresql",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "github",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "terraform",
+     "tag": "PREFERRED"
+    },
+    {
+     "keyword": "ci/cd",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "ci",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "cd",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "platform",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "engineer",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "required",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "administration",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "pipelines",
+     "tag": "REQUIRED"
+    },
+    {
+     "keyword": "preferred",
+     "tag": "PREFERRED"
+    }
+   ]
+  }
+ ],
+ "cases": [
+  {
+   "id": "kw-postgres",
+   "keyword": "PostgreSQL",
+   "text": "Worked with Postgres and SQL daily.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-k8s",
+   "keyword": "Kubernetes",
+   "text": "Deployed to k8s clusters.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-cicd-variant",
+   "keyword": "CI/CD",
+   "text": "Built ci-cd pipelines with GitHub Actions.",
+   "expected": "EXACT"
+  },
+  {
+   "id": "kw-git-vs-github",
+   "keyword": "GitHub",
+   "text": "Used git for version control.",
+   "expected": "ABSENT"
+  },
+  {
+   "id": "kw-ci-vs-cicd",
+   "keyword": "CI/CD",
+   "text": "Ran CI builds on every push.",
+   "expected": "ABSENT"
+  },
+  {
+   "id": "kw-dam",
+   "keyword": "DAM",
+   "text": "Desarrollo de Aplicaciones Multiplataforma (2021-2023).",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-azure-exact",
+   "keyword": "Azure",
+   "text": "Deployed workloads on Microsoft Azure.",
+   "expected": "EXACT"
+  },
+  {
+   "id": "kw-redis-exact",
+   "keyword": "Redis",
+   "text": "Cached sessions with Redis.",
+   "expected": "EXACT"
+  },
+  {
+   "id": "kw-fastapi-alias",
+   "keyword": "FastAPI",
+   "text": "Built a Fast API service.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-llm-alias",
+   "keyword": "LLM",
+   "text": "Fine-tuned large language models.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-genai-alias",
+   "keyword": "Generative AI",
+   "text": "Built GenAI prototypes.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-spring-exact",
+   "keyword": "Spring",
+   "text": "Spring Boot microservices in Java.",
+   "expected": "EXACT"
+  },
+  {
+   "id": "kw-testing-alias",
+   "keyword": "Testing",
+   "text": "Wrote tests with pytest and jest.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-gcp-alias",
+   "keyword": "GCP",
+   "text": "Hosted on Google Cloud.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-nosql-exact",
+   "keyword": "NoSQL",
+   "text": "Modeled data in NoSQL stores.",
+   "expected": "EXACT"
+  },
+  {
+   "id": "kw-deep-learning-alias",
+   "keyword": "Deep Learning",
+   "text": "Applied DL to vision tasks.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-ai-alias",
+   "keyword": "Artificial Intelligence",
+   "text": "AI-driven recommendations engine.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-agile-alias",
+   "keyword": "Agile",
+   "text": "Metodologías ágiles en el equipo.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-scrum-alias",
+   "keyword": "Scrum",
+   "text": "Kanban board and daily standups.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-microservices-alias",
+   "keyword": "Microservices",
+   "text": "Arquitectura de microservicios.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-rest-related-graphql",
+   "keyword": "REST",
+   "text": "Built GraphQL APIs for clients.",
+   "expected": "RELATED"
+  },
+  {
+   "id": "kw-postgres-related-mysql",
+   "keyword": "PostgreSQL",
+   "text": "Administered MySQL databases.",
+   "expected": "RELATED"
+  },
+  {
+   "id": "kw-react-spaced",
+   "keyword": "React",
+   "text": "Built UIs with React JS.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-nodejs-spaced",
+   "keyword": "Node.js",
+   "text": "Node JS runtime services.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-ml-spanish",
+   "keyword": "Machine Learning",
+   "text": "Aprendizaje automático aplicado a datos.",
+   "expected": "ALIAS"
+  },
+  {
+   "id": "kw-github-exact",
+   "keyword": "GitHub",
+   "text": "GitHub Actions pipelines.",
+   "expected": "EXACT"
+  },
+  {
+   "id": "kw-gitlab-vs-git",
+   "keyword": "GitLab",
+   "text": "Used git for version control.",
+   "expected": "ABSENT"
+  },
+  {
+   "id": "kw-git-exact",
+   "keyword": "Git",
+   "text": "Used Git daily.",
+   "expected": "EXACT"
+  },
+  {
+   "id": "kw-kubernetes-absent",
+   "keyword": "Kubernetes",
+   "text": "Deployed with Docker Compose.",
+   "expected": "ABSENT"
+  },
+  {
+   "id": "kw-aws-alias",
+   "keyword": "AWS",
+   "text": "Amazon Web Services infrastructure.",
+   "expected": "ALIAS"
+  }
+ ],
+ "jobs": [
+  {
+   "text": "Backend Python Developer\nRequired: Python, FastAPI or Django, PostgreSQL, Docker, Git, REST API design, pytest.\nPreferred: AWS, Kubernetes, CI/CD, Redis.\nWe work with agile teams and GitHub Actions for continuous integration."
+  },
+  {
+   "text": "Analista de Datos\nRequisitos: SQL avanzado, Python, pandas, experiencia con bases de datos PostgreSQL y visualización con Tableau o Power BI.\nSe valorará: conocimientos de machine learning, AWS y metodologías ágiles."
+  },
+  {
+   "text": "Senior Data Analyst\nRequired skills: SQL, Python, Tableau, statistics, stakeholder communication.\nPreferred: dbt, Snowflake, machine learning, GitHub.\nYou will own dashboards and mentor junior analysts."
+  },
+  {
+   "text": "Platform Engineer\nRequired: GitHub administration, CI/CD pipelines, Kubernetes, PostgreSQL.\nPreferred: Terraform, AWS."
+  },
+  {
+   "text": "We are hiring. Machine learning is core to the role. Learning learning learning learning systems daily. Keyword keyword keyword keyword stuffing happens."
+  },
+  {
+   "text": "Buscamos perfil con AWS, API REST y SQL. Valorable: conocimientos de ML y APIs."
+  },
+  {
+   "text": "Experience with machine-learning? No: machine learning, data analysis; (data analysis) required."
+  },
+  {
+   "text": "Hola."
+  },
+  {
+   "text": "Join our surplus team building surplus tools daily with python and more python"
+  },
+  {
+   "text": "python× python× python× python× docker™ docker™ docker™"
+  },
+  {
+   "text": "alpha alpha alpha alpha beta beta beta gamma gamma delta delta epsilon zeta eta theta iota kappa lambda sigma omega python python python java java rust rust go go typescript"
+  }
+ ],
+ "cvs": [
+  {
+   "text": "Alex Example 📱 +34 600 123 456\nBackend Developer\nEXPERIENCE\nBackend Developer at DemoLabs (2022-2025). Built REST API services with Python and FastAPI, PostgreSQL schemas and Redis caching. Automated tests with pytest and Docker images for CI. Side project: a Kubernetes-deployed FastAPI service with GitHub Actions pipelines.\nSKILLS\nPython, FastAPI, PostgreSQL, Redis, Docker, pytest, Git, Linux, SQL\nEDUCATION\nBSc Computer Science."
+  },
+  {
+   "text": "María García\nAnalista de Datos\nEXPERIENCIA LABORAL\nAnalista de datos en Grupo Norte (2021-2024). Informes con SQL y Python, limpieza de datos con pandas y cuadros de mando en Power BI. Automatización de informes mensuales.\nHABILIDADES TÉCNICAS\nSQL, Python, pandas, Power BI, Excel, Git\nFORMACIÓN ACADÉMICA\nGrado en Estadística."
+  },
+  {
+   "text": "Jordan Lee\nData Analyst\nEXPERIENCE\nData Analyst at RetailCo (2020-2025). Built Tableau dashboards and SQL reports over Postgres warehouses; Python notebooks for forecasting. Presented insights to stakeholders.\nSKILLS\nSQL, Tableau, Python, Excel, Statistics, A/B testing\nEDUCATION\nMSc Data Science."
+  },
+  {
+   "text": "Sam Dev\nJunior Developer\nEXPERIENCE\nJunior developer (2024-2025). Used git daily for version control and wrote shell scripts; ran ci checks locally before pushing. Deployed a small app to k8s on a home lab.\nSKILLS\ngit, bash, ci, k8s, Postgres"
+  },
+  {
+   "text": "María García\nmaria@example.com\n\nExperiencia Laboral\nDesarrolladora en Acme 2020-2024.\n\nFormación Académica\nGrado DAM.\n\nHabilidades Técnicas\nPython, SQL."
+  },
+  {
+   "text": "John Doe\njohn@doe.com\n\nEXPERIENCE:\nBuilt things.\n\nWORK     EXPERIENCE\nMore jobs.\n\n— Skills —\nPython.\n\nProjects\nA robot."
+  },
+  {
+   "text": "Ana\nana@example.com\n\nTechnical Skills And Technologies Overview Page\nNot a header.\n\nTechnical Skills\nPython."
+  },
+  {
+   "text": "Luis\nluis@example.com\n\nExperience\nExperience\nJobs here.\n\nSkills\nPython.\n\nExperience\nMore jobs.\n\nSkills\nSQL."
+  },
+  {
+   "text": "Just a paragraph about my career in software and data over many years working with python and sql daily."
+  },
+  {
+   "text": ""
+  },
+  {
+   "text": "Reach me at first@example.com or second@example.com. Year 2023. Short: 612 345. Real: +34 612 34 56 78. linkedin.com/in/maria-garcia github.com/marodriguezd linkedin.com/pub/other-person"
+  },
+  {
+   "text": "Call me: ٠١٢٣٤٥٦٧٨٩ or +34 600 111 222"
+  }
+ ]
+}

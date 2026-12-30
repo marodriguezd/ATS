@@ -1,0 +1,3 @@
+Analista de Datos
+Requisitos: SQL avanzado, Python, pandas, experiencia con bases de datos PostgreSQL y visualización con Tableau o Power BI.
+Se valorará: conocimientos de machine learning, AWS y metodologías ágiles.

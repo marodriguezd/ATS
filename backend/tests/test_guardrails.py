@@ -98,27 +98,8 @@ def test_engine_catalog_closed_set_and_key_parity():
                 assert isinstance(v, str) and v.strip(), locale
 
 
-def test_engine_output_localized_per_locale():
-    from app.core.messages import messages
-    from app.core.scorer import ATSScorer
-
-    parsed = {
-        "raw_text": "word " * 300,
-        "sections": {},
-        "contact_info": {},
-        "formatting_issues": [
-            {"type": "contact_missing", "severity": "high", "message": "stored"}
-        ],
-    }
-    for locale in ("es", "en", "de", "fr", "it", "zh"):
-        msgs = messages(locale)
-        result = ATSScorer.score_all(dict(parsed), "", locale=locale)
-        assert result["methodology_note"] == msgs["methodology_note"]
-        assert msgs["parse"]["email_missing"] in result["parse_details"]["penalties"]
-        first = result["priority_recommendations"][0]
-        assert first["category"] == msgs["recommendations"]["structure_category"]
-        assert first["action"] == msgs["issues"]["contact_missing"]
-        assert (
-            result["format_details"]["ideal_word_count_range"]
-            == msgs["format"]["ideal_range"]
-        )
+# Localized engine output per locale used to be pinned here against
+# the Python scorer. The calculation now lives in the Blood engine;
+# that property — full scoring output in the six locales, including
+# localized issue messages — is pinned against the frozen golden
+# corpus by backend/tests/test_engine_parity.py.

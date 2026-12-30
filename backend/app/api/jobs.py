@@ -4,7 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
-from app.core.scorer import ATSScorer
+from app.core import engine_client
+from app.core.engine_client import EngineUnavailableError
 from app.db.models import Analysis, JobDescription
 from app.db.session import get_db
 
@@ -19,11 +20,19 @@ class JobCreate(BaseModel):
 
 @router.post("/")
 def create_job(payload: JobCreate, db: Session = Depends(get_db)):
-    # Extract keywords via the public scorer path (no private-method coupling)
-    score_probe = ATSScorer.score_all(
-        {"raw_text": "", "sections": {}, "contact_info": {}, "formatting_issues": []},
-        payload.raw_text,
-    )
+    # Extract keywords via the engine's public scoring path
+    try:
+        score_probe = engine_client.score(
+            {
+                "raw_text": "",
+                "sections": {},
+                "contact_info": {},
+                "formatting_issues": [],
+            },
+            payload.raw_text,
+        )
+    except EngineUnavailableError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
     kw_details = score_probe.get("keyword_details", {})
 
     db_job = JobDescription(

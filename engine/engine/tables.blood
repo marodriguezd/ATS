@@ -1,0 +1,31 @@
+namespace ats_engine.tables
+
+// Synonym tables of the ATS keyword engine, built once from the
+// generated data (data.blood, from frontend/src/lib/i18n/synonyms.json)
+// and injected into every call.
+
+pub struct Tables {
+    pub index: Map<str, str>
+    pub syns: Map<str, Vec<str>>
+    pub related: Map<str, Vec<str>>
+    pub text: ats_engine.text.TextTables
+}
+
+pub fn build_tables() -> Tables {
+    let text = ats_engine.text.build_text_tables()
+    let index = Map.new()
+    let syns = Map.new()
+    for c in ats_engine.data.canonical_entries() {
+        syns.insert(c.name.clone(), c.aliases.clone())
+        for a in c.aliases {
+            index.insert(ats_engine.text.normalize_with(text, a), c.name.clone())
+        }
+    }
+    let related = Map.new()
+    for c in ats_engine.data.related_entries() {
+        related.insert(c.name.clone(), c.aliases.clone())
+    }
+    Tables { index: index, syns: syns, related: related, text: text }
+}
+
+

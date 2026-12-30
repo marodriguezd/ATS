@@ -1,9 +1,14 @@
 """Canonical domain specification for the ATS-readability engine.
 
-Single source of truth for behaviour shared by the Python backend
-and the TypeScript standalone (browser) engine. Both implementations
-MUST conform to this spec; see ``shared/fixtures/ats_conformance.json``
-for executable test vectors.
+The reference implementation of the calculation is the Blood engine
+under ``engine/`` (repo root): section/contact detection, keyword
+matching and audit scoring live there, certified against the frozen
+corpus in ``engine/golden/``. The TypeScript standalone (browser)
+engine MUST conform to this same spec; see
+``shared/fixtures/ats_conformance.json`` for executable test vectors.
+The weights and types below state the spec values the Blood engine
+encodes. (The Python calculation engine that preceded this layout
+retired with the Blood integration and lives in git history.)
 
 Pipeline stages:
   Document ingestion -> Text extraction -> Structural normalization ->
@@ -16,9 +21,9 @@ Key invariants:
     metrics, technologies). Missing data stays missing with a warning.
   - Scores are heuristic audit signals (0-100 per category), NOT
     probabilities of acceptance by any proprietary ATS product.
-  - Backend and standalone engines must produce equivalent section
-    detection, keyword normalization/matching, coverage and score
-    categories for the same input (semantic parity).
+  - The Blood engine and the standalone engine must produce equivalent
+    section detection, keyword normalization/matching, coverage and
+    score categories for the same input (semantic parity).
 """
 
 from __future__ import annotations

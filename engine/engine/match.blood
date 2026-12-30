@@ -1,0 +1,126 @@
+namespace ats_engine.match
+
+// Keyword classification of the ATS keyword engine: exact manual scan
+// implementing the two boundary shapes of _token_present, and
+// classify_keyword_match with its EXACT/ALIAS/NORMALIZED/RELATED/ABSENT
+// classes, mirrored from backend/app/core/synonyms.py.
+
+pub fn get_canonical(tables: ats_engine.tables.Tables, term: str) -> str {
+    let n = ats_engine.text.normalize_with(tables.text, term)
+    tables.index.lookup(n.clone()) ?? n
+}
+
+priv fn get_synonyms(tables: ats_engine.tables.Tables, term: str) -> Vec<str> {
+    let canonical = get_canonical(tables, term)
+    tables.syns.lookup(canonical) ?? [ats_engine.text.trim_ws(ats_engine.text.lower_str_with(tables.text, term))]
+}
+
+priv fn is_word_cp(cp: u32) -> bool {
+    (cp >= 97 && cp <= 122) || (cp >= 48 && cp <= 57) || cp == 0x5F
+}
+
+priv fn is_sep_cp(cp: u32) -> bool {
+    ats_engine.text.is_ws(cp) || cp == 0x2E || cp == 0x2C || cp == 0x3B || cp == 0x3A || cp == 0x28 || cp == 0x29
+}
+
+// _token_present with the two Python regex shapes reimplemented as an
+// exact scan: loose boundaries (edge or [\s.,;:()]) when the needle
+// contains '/' or a space, strict [a-z0-9_] boundaries otherwise.
+priv fn token_present(t: ats_engine.text.TextTables, needle_in: str, text_in: str) -> bool {
+    token_present_norm(ats_engine.text.normalize_with(t, needle_in), ats_engine.text.normalize_with(t, text_in))
+}
+
+// Core with both sides already normalized (normalize is idempotent;
+// classify passes its pre-normalized forms and skips re-normalizing
+// the full text once per synonym/related probe).
+priv fn token_present_norm(needle: str, text: str) -> bool {
+    if needle.is_empty() {
+        false
+    } else {
+        let hay = ats_engine.text.to_cps(text)
+        let ndl = ats_engine.text.to_cps(needle)
+        let loose = needle.contains("/") || ats_engine.text.trim_ws(needle).contains(" ")
+        let found: bool = false
+        let pos: u64 = 0
+        while pos + ndl.len() <= hay.len() {
+            let same: bool = true
+            let k: u64 = 0
+            while k < ndl.len() {
+                if (hay.get(pos + k) ?? 0) != (ndl.get(k) ?? 0) {
+                    same = false
+                }
+                k += 1
+            }
+            if same {
+                let before_ok = if pos == 0 {
+                    true
+                } else if loose {
+                    is_sep_cp(hay.get(pos - 1) ?? 0)
+                } else {
+                    !is_word_cp(hay.get(pos - 1) ?? 0)
+                }
+                let after = pos + ndl.len()
+                let after_ok = if after >= hay.len() {
+                    true
+                } else if loose {
+                    is_sep_cp(hay.get(after) ?? 0)
+                } else {
+                    !is_word_cp(hay.get(after) ?? 0)
+                }
+                if before_ok && after_ok {
+                    found = true
+                }
+            }
+            pos += 1
+        }
+        found
+    }
+}
+
+pub struct Match {
+    pub cls: str
+    pub canonical: str
+}
+
+pub fn classify(tables: ats_engine.tables.Tables, keyword: str, text: str) -> Match {
+    let text_norm = ats_engine.text.strip_accents_with(tables.text, ats_engine.text.lower_str_with(tables.text, text))
+    // _token_present applies normalize_tech_token to the text side
+    // internally; compute that form once here (it is NOT text_norm:
+    // the collapse/replacement pass is part of it) and reuse it for
+    // every probe below.
+    let text_full = ats_engine.text.normalize_with(tables.text, text_norm)
+    let canonical = get_canonical(tables, keyword)
+    let kw_norm = ats_engine.text.normalize_with(tables.text, keyword)
+    if token_present_norm(kw_norm, text_full) {
+        let aliases = tables.syns.lookup(canonical.clone()) ?? []
+        if kw_norm == canonical || aliases.contains(kw_norm.clone()) {
+            if kw_norm == canonical {
+                Match { cls: "EXACT", canonical: canonical }
+            } else {
+                Match { cls: "ALIAS", canonical: canonical }
+            }
+        } else {
+            Match { cls: "NORMALIZED", canonical: canonical }
+        }
+    } else {
+        let result = Match { cls: "ABSENT", canonical: canonical.clone() }
+        let done: bool = false
+        for syn in get_synonyms(tables, keyword) {
+            if !done && token_present_norm(ats_engine.text.normalize_with(tables.text, syn), text_full) {
+                result = Match { cls: "ALIAS", canonical: canonical.clone() }
+                done = true
+            }
+        }
+        if !done {
+            for rel in tables.related.lookup(canonical.clone()) ?? [] {
+                if !done && token_present_norm(ats_engine.text.normalize_with(tables.text, rel), text_full) {
+                    result = Match { cls: "RELATED", canonical: canonical.clone() }
+                    done = true
+                }
+            }
+        }
+        result
+    }
+}
+
+

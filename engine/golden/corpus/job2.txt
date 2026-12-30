@@ -1,0 +1,4 @@
+Senior Data Analyst
+Required skills: SQL, Python, Tableau, statistics, stakeholder communication.
+Preferred: dbt, Snowflake, machine learning, GitHub.
+You will own dashboards and mentor junior analysts.

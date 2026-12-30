@@ -1,0 +1,129 @@
+namespace bench
+
+// Thin bench consumer of ats_engine (SRT4U pattern): reads input.json
+// (frozen keywords + sections from the Python oracle, plus the
+// conformance keyword cases), runs analyze/classify N times, prints
+// the parity report once and the internal compute time.
+// Usage: bench <input.json> <iterations>
+
+@derive(std.Json)
+pub struct KwIn {
+    pub keyword: str
+    pub tag: str
+}
+
+@derive(std.Json)
+pub struct PairIn {
+    pub name: str
+    pub exp: str
+    pub skills: str
+    pub raw: str
+    pub keywords: Vec<KwIn>
+}
+
+@derive(std.Json)
+pub struct CaseIn {
+    pub id: str
+    pub keyword: str
+    pub text: str
+    pub expected: str
+}
+
+@derive(std.Json)
+pub struct JobIn {
+    pub text: str
+}
+
+@derive(std.Json)
+pub struct Input {
+    pub pairs: Vec<PairIn>
+    pub cases: Vec<CaseIn>
+    pub jobs: Vec<JobIn>
+    pub cvs: Vec<JobIn>
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        work() catch { e => { let _ = dbg(e); 1 } }
+    }
+}
+
+priv fn run_all(tables: ats_engine.tables.Tables, input: Input) -> str {
+    let out: str = ""
+    for pair in input.pairs {
+        out.push("== ${pair.name}\n")
+        let kws: Vec<ats_engine.score.KwInput> = []
+        for k in pair.keywords {
+            kws.push(ats_engine.score.KwInput { keyword: k.keyword.clone(), tag: k.tag.clone() })
+        }
+        let report = ats_engine.score.analyze_keywords(tables, ats_engine.score.AuditInput { keywords: kws, experience_text: pair.exp.clone(), skills_text: pair.skills.clone(), raw_text: pair.raw.clone() })
+        out.push(ats_engine.score.render(report))
+    }
+    out.push("== fixture-cases\n")
+    for c in input.cases {
+        let m = ats_engine.match.classify(tables, c.keyword, c.text)
+        out.push("${c.id}|${m.cls}\n")
+    }
+    out
+}
+
+priv fn work() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let args = std.os.args()
+    let path = args.get_cloned(0) ?? "../input.json"
+    let mode = args.get_cloned(1) ?? "1"
+    let content = std.sys.Fs.read_text(path)?
+    let input = std.json.decode<Input>(content)?
+    let tables = ats_engine.tables.build_tables()
+    if mode == "extract" {
+        let out: str = ""
+        let i: u64 = 0
+        for job in input.jobs {
+            out.push("== job ${i}\n")
+            for e in ats_engine.extract.extract_keywords(tables.text, job.text) {
+                out.push("${e.keyword}|${e.tag}|${e.source}\n")
+            }
+            i += 1
+        }
+        std.sys.Stdio.write_out(out)?
+        return 0
+    }
+    if mode == "parse" {
+        let out: str = ""
+        let i: u64 = 0
+        for cv in input.cvs {
+            out.push("== cv ${i}\n")
+            out.push(ats_engine.parse.render_parsed(ats_engine.parse.parse_plain_text(tables.text, cv.text)))
+            i += 1
+        }
+        std.sys.Stdio.write_out(out)?
+        return 0
+    }
+    if mode == "parse-bench" {
+        // Internal timing for the parse (the process-subtraction
+        // method is noise on this VM; critic P3 L-1).
+        let reps = std.num.parse_u64(args.get_cloned(2) ?? "200") ?? 200
+        let started = std.perf.now_ns()
+        let sink: u64 = 0
+        for i in 0..reps {
+            for cv in input.cvs {
+                let parsed = ats_engine.parse.parse_plain_text(tables.text, cv.text)
+                sink += parsed.sections.len()
+            }
+        }
+        let elapsed = std.perf.now_ns() - started
+        let total = reps * input.cvs.len()
+        std.sys.Stdio.write_out("parse_total_ns=${elapsed} cvs=${total} sink=${sink}\n")?
+        return 0
+    }
+    let iters = std.num.parse_u64(mode) ?? 1
+    let report: str = ""
+    let started = std.perf.now_ns()
+    for i in 0..iters {
+        report = run_all(tables, input)
+    }
+    let elapsed = std.perf.now_ns() - started
+    let audits = iters * input.pairs.len()
+    std.sys.Stdio.write_out(report)?
+    std.sys.Stdio.write_out("blood_total_ns=${elapsed} audits=${audits}\n")?
+    0
+}

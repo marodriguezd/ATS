@@ -1,0 +1,8 @@
+Alex Example 📱 +34 600 123 456
+Backend Developer
+EXPERIENCE
+Backend Developer at DemoLabs (2022-2025). Built REST API services with Python and FastAPI, PostgreSQL schemas and Redis caching. Automated tests with pytest and Docker images for CI. Side project: a Kubernetes-deployed FastAPI service with GitHub Actions pipelines.
+SKILLS
+Python, FastAPI, PostgreSQL, Redis, Docker, pytest, Git, Linux, SQL
+EDUCATION
+BSc Computer Science.

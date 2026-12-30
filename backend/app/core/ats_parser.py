@@ -1,27 +1,20 @@
 import io
-import re
 from typing import Any
 
 import docx
 import pdfplumber
 import pypdf
 
+from app.core import engine_client
 from app.core.column_untangler import ColumnUntangler
 
 
 class ATSParser:
-    """Heuristic ATS-readability parser: text extraction, layout signals,
-    section and contact detection. Does NOT reproduce any proprietary
-    ATS product; it surfaces structural parsing risks."""
-
-    # Canonical section detection lives in sections.py (exact normalized
-    # headers; experience and projects are disjoint).
-
-    EMAIL_REGEX = r"[a-zA-Z0-9_.+-]+@[a-zA-Z0-9-]+\.[a-zA-Z0-9-.]+"
-    # Require 8+ digits with separators; avoids matching years like 2023.
-    PHONE_REGEX = r"(?:\+\d{1,3}[-.\s]?)?(?:\(?\d{2,4}\)?[-.\s]?){2,4}\d{2,4}"
-    LINKEDIN_REGEX = r"linkedin\.com\/(?:in|pub)\/([a-zA-Z0-9_-]+)"
-    GITHUB_REGEX = r"github\.com\/([a-zA-Z0-9_-]+)"
+    """Document shell of the parser: text extraction and layout signals
+    for PDF/DOCX/plain text. Section and contact detection are
+    calculated by the Blood engine (``engine_client.parse``). Does NOT
+    reproduce any proprietary ATS product; it surfaces structural
+    parsing risks."""
 
     @classmethod
     def parse_pdf(cls, file_bytes: bytes) -> dict[str, Any]:
@@ -132,8 +125,9 @@ class ATSParser:
                 }
             )
 
-        parsed_sections = cls._extract_sections(effective_text)
-        contact_info = cls._extract_contact_info(effective_text)
+        extracted = engine_client.parse(effective_text)
+        parsed_sections = extracted["sections"]
+        contact_info = extracted["contact_info"]
 
         if not contact_info.get("email"):
             formatting_issues.append(
@@ -189,8 +183,9 @@ class ATSParser:
                     if row_text:
                         full_raw_text += f"\n{row_text}"
 
-        parsed_sections = cls._extract_sections(full_raw_text)
-        contact_info = cls._extract_contact_info(full_raw_text)
+        extracted = engine_client.parse(full_raw_text)
+        parsed_sections = extracted["sections"]
+        contact_info = extracted["contact_info"]
 
         return {
             "raw_text": full_raw_text,
@@ -205,41 +200,14 @@ class ATSParser:
 
     @classmethod
     def parse_plain_text(cls, text: str) -> dict[str, Any]:
+        extracted = engine_client.parse(text)
         return {
             "raw_text": text,
             "raw_ats_view": text.strip(),
             "total_pages": 1,
             "is_multi_column": False,
             "has_tables": False,
-            "contact_info": cls._extract_contact_info(text),
-            "sections": cls._extract_sections(text),
+            "contact_info": extracted["contact_info"],
+            "sections": extracted["sections"],
             "formatting_issues": [],
         }
-
-    @classmethod
-    def _extract_contact_info(cls, text: str) -> dict[str, str | None]:
-        emails = re.findall(cls.EMAIL_REGEX, text)
-        phones = re.findall(cls.PHONE_REGEX, text)
-        linkedins = re.findall(cls.LINKEDIN_REGEX, text)
-        githubs = re.findall(cls.GITHUB_REGEX, text)
-
-        # Clean phones: require >=8 digits to avoid years/dates
-        valid_phone = None
-        for p in phones:
-            digits = re.sub(r"\D", "", p)
-            if len(digits) >= 8 and len(digits) <= 15:
-                valid_phone = p.strip()
-                break
-
-        return {
-            "email": emails[0] if emails else None,
-            "phone": valid_phone,
-            "linkedin": linkedins[0] if linkedins else None,
-            "github": githubs[0] if githubs else None,
-        }
-
-    @classmethod
-    def _extract_sections(cls, text: str) -> dict[str, str]:
-        from app.core.sections import extract_sections as _extract
-
-        return _extract(text)

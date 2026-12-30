@@ -35,3 +35,7 @@ frontend/.storybook/storybook.lock
 
 # Gauntlet phase log (fleet logging standard)
 gauntlet.log
+
+# Blood engine build artifacts (sources live in engine/)
+engine/ats-engine
+engine/bench-blood

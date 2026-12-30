@@ -1,0 +1,10 @@
+namespace ats_engine
+
+// ATS keyword engine, Blood specification (loop P1). Public surface:
+//   ats_engine.tables.build_tables() -> Tables (build once, inject)
+//   ats_engine.match.classify(tables, keyword, text) -> Match
+//   ats_engine.score.analyze_keywords(tables, input) -> KeywordReport
+//   ats_engine.score.render(report) -> str (canonical serialization v1)
+//   ats_engine.extract.extract_keywords(job_text) -> Vec<ExtractedKw> (P2)
+// Behavior mirrors the Python backend (synonyms.py + the keyword path
+// of scorer.py); the parity battery in ../parity.sh is the gate.

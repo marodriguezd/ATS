@@ -1,0 +1,810 @@
+== cv cv00.txt
+python|python|EXACT|experience|REQUIRED
+rest|rest|EXACT|experience|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|EXACT|experience|REQUIRED
+postgresql|postgresql|EXACT|experience|REQUIRED
+docker|docker|EXACT|experience|REQUIRED
+kubernetes|kubernetes|EXACT|experience|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ALIAS|experience|REQUIRED
+redis|redis|EXACT|experience|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|EXACT|experience|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|EXACT|skills_only|REQUIRED
+SCORE 72 COVERAGE 71 MATCHED 10/14
+== cv cv01.txt
+python|python|EXACT|experience|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|EXACT|skills_only|REQUIRED
+SCORE 18 COVERAGE 21 MATCHED 3/14
+== cv cv02.txt
+python|python|EXACT|experience|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|ALIAS|experience|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ALIAS|skills_only|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 22 COVERAGE 21 MATCHED 3/14
+== cv cv03.txt
+python|python|ABSENT|absent|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|ALIAS|skills_only|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ALIAS|experience|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|EXACT|experience|REQUIRED
+SCORE 20 COVERAGE 21 MATCHED 3/14
+== cv cv04.txt
+python|python|EXACT|skills_only|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 9 COVERAGE 14 MATCHED 2/14
+== cv cv05.txt
+python|python|EXACT|skills_only|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 6 COVERAGE 7 MATCHED 1/14
+== cv cv06.txt
+python|python|EXACT|skills_only|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 6 COVERAGE 7 MATCHED 1/14
+== cv cv07.txt
+python|python|EXACT|skills_only|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 9 COVERAGE 14 MATCHED 2/14
+== cv cv08.txt
+python|python|EXACT|skills_only|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 9 COVERAGE 14 MATCHED 2/14
+== cv cv09.txt
+python|python|ABSENT|absent|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 0 COVERAGE 0 MATCHED 0/14
+== cv cv10.txt
+python|python|ABSENT|absent|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|EXACT|skills_only|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 4 COVERAGE 7 MATCHED 1/14
+== cv cv11.txt
+python|python|ABSENT|absent|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 0 COVERAGE 0 MATCHED 0/14
+== cv cv12.txt
+python|python|EXACT|skills_only|REQUIRED
+rest|rest|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+docker|docker|ABSENT|absent|REQUIRED
+kubernetes|kubernetes|ABSENT|absent|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ABSENT|absent|REQUIRED
+redis|redis|ABSENT|absent|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|ABSENT|absent|REQUIRED
+SCORE 9 COVERAGE 14 MATCHED 2/14
+== cv cv00.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|experience|REQUIRED
+postgresql|postgresql|EXACT|experience|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 22 COVERAGE 23 MATCHED 3/13
+== cv cv01.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|EXACT|experience|REQUIRED
+python|python|EXACT|experience|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+pandas|pandas|EXACT|experience|REQUIRED
+bi|bi|EXACT|experience|REQUIRED
+analista|analista|EXACT|experience|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|EXACT|skills_only|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 50 COVERAGE 53 MATCHED 7/13
+== cv cv02.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|EXACT|experience|REQUIRED
+python|python|EXACT|experience|REQUIRED
+postgresql|postgresql|ALIAS|experience|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 24 COVERAGE 23 MATCHED 3/13
+== cv cv03.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|ABSENT|absent|REQUIRED
+postgresql|postgresql|ALIAS|skills_only|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 6 COVERAGE 7 MATCHED 1/13
+== cv cv04.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|EXACT|skills_only|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 22 COVERAGE 30 MATCHED 4/13
+== cv cv05.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 6 COVERAGE 7 MATCHED 1/13
+== cv cv06.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 6 COVERAGE 7 MATCHED 1/13
+== cv cv07.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 16 COVERAGE 23 MATCHED 3/13
+== cv cv08.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 16 COVERAGE 23 MATCHED 3/13
+== cv cv09.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 0 COVERAGE 0 MATCHED 0/13
+== cv cv10.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 0 COVERAGE 0 MATCHED 0/13
+== cv cv11.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|ABSENT|absent|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 0 COVERAGE 0 MATCHED 0/13
+== cv cv12.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+pandas|pandas|ABSENT|absent|REQUIRED
+bi|bi|ABSENT|absent|REQUIRED
+analista|analista|ABSENT|absent|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|EXACT|skills_only|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 22 COVERAGE 30 MATCHED 4/13
+== cv cv00.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|experience|REQUIRED
+github|github|EXACT|experience|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|EXACT|skills_only|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 26 COVERAGE 30 MATCHED 4/13
+== cv cv01.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|EXACT|experience|REQUIRED
+python|python|EXACT|experience|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|ABSENT|absent|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 16 COVERAGE 15 MATCHED 2/13
+== cv cv02.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|EXACT|experience|REQUIRED
+python|python|EXACT|experience|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|EXACT|experience|REQUIRED
+analyst|analyst|EXACT|experience|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|EXACT|skills_only|REQUIRED
+tableau|tableau|EXACT|experience|REQUIRED
+statistics|statistics|EXACT|skills_only|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 53 COVERAGE 53 MATCHED 7/13
+== cv cv03.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|ABSENT|absent|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|EXACT|skills_only|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 6 COVERAGE 7 MATCHED 1/13
+== cv cv04.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|ABSENT|absent|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 12 COVERAGE 15 MATCHED 2/13
+== cv cv05.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|EXACT|skills_only|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 12 COVERAGE 15 MATCHED 2/13
+== cv cv06.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|EXACT|skills_only|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 12 COVERAGE 15 MATCHED 2/13
+== cv cv07.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|EXACT|skills_only|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 19 COVERAGE 23 MATCHED 3/13
+== cv cv08.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|EXACT|skills_only|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|ABSENT|absent|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 19 COVERAGE 23 MATCHED 3/13
+== cv cv09.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|ABSENT|absent|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|ABSENT|absent|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 0 COVERAGE 0 MATCHED 0/13
+== cv cv10.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|ABSENT|absent|REQUIRED
+github|github|EXACT|skills_only|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|ABSENT|absent|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 4 COVERAGE 7 MATCHED 1/13
+== cv cv11.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|ABSENT|absent|REQUIRED
+python|python|ABSENT|absent|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|ABSENT|absent|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 0 COVERAGE 0 MATCHED 0/13
+== cv cv12.txt
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|EXACT|skills_only|REQUIRED
+python|python|EXACT|skills_only|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|ABSENT|absent|REQUIRED
+analyst|analyst|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|ABSENT|absent|REQUIRED
+tableau|tableau|ABSENT|absent|REQUIRED
+statistics|statistics|ABSENT|absent|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 12 COVERAGE 15 MATCHED 2/13
+== cv cv00.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|EXACT|experience|REQUIRED
+postgresql|postgresql|EXACT|experience|REQUIRED
+github|github|EXACT|experience|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|EXACT|experience|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|EXACT|experience|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 38 COVERAGE 35 MATCHED 5/14
+== cv cv01.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 3 COVERAGE 7 MATCHED 1/14
+== cv cv02.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|ALIAS|experience|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 7 COVERAGE 7 MATCHED 1/14
+== cv cv03.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ALIAS|experience|REQUIRED
+postgresql|postgresql|ALIAS|skills_only|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|EXACT|experience|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 21 COVERAGE 21 MATCHED 3/14
+== cv cv04.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 3 COVERAGE 7 MATCHED 1/14
+== cv cv05.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 0 COVERAGE 0 MATCHED 0/14
+== cv cv06.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 0 COVERAGE 0 MATCHED 0/14
+== cv cv07.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 3 COVERAGE 7 MATCHED 1/14
+== cv cv08.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 3 COVERAGE 7 MATCHED 1/14
+== cv cv09.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 0 COVERAGE 0 MATCHED 0/14
+== cv cv10.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+github|github|EXACT|skills_only|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 6 COVERAGE 7 MATCHED 1/14
+== cv cv11.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|ABSENT|absent|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 0 COVERAGE 0 MATCHED 0/14
+== cv cv12.txt
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ABSENT|absent|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|ABSENT|absent|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 3 COVERAGE 7 MATCHED 1/14
+== cv cv00.txt
+SCORE 0 COVERAGE 0 MATCHED 0/0
+== cv cv00.txt
+SCORE 0 COVERAGE 0 MATCHED 0/0

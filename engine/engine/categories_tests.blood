@@ -1,0 +1,68 @@
+namespace ats_engine
+
+test "impact: star bullet and weak bullet (P5)" {
+    let tt = ats_engine.text.build_text_tables()
+    let text = "Summary\nEngineer with experience.\n\nExperience\n- Led a team that reduced latency by 30% in 3 months.\n- Responsible for various office tasks and duties."
+    let d = ats_engine.categories.impact(tt, text)
+    assert d.score == 35
+    assert d.metrics == 1
+    assert d.verbs == 1
+    assert d.star == 1
+    assert d.weak.len() == 1
+    assert d.action_cov == "50%"
+    assert d.metrics_cov == "20%"
+}
+
+test "parseability: missing section and phone penalties (P5)" {
+    let tables = ats_engine.tables.build_tables()
+    let cv = ats_engine.parse.parse_plain_text(tables.text, "Ana\na@b.co\n\nExperience\nDid things with Python.\n\nSkills\nPython.")
+    let m = ats_engine.msgs.build_msgs("es")
+    let d = ats_engine.categories.parseability(cv, m)
+    assert d.score == 75
+    assert d.missing.len() == 1
+    assert d.penalties.len() == 2
+}
+
+test "recommendations: low coverage goes critical first (P5)" {
+    let tables = ats_engine.tables.build_tables()
+    let cv = "Ana\na@b.co\n\nExperience\nDid things with Python.\n\nSkills\nPython."
+    let job = "We need a Python developer with Kubernetes, Terraform, GraphQL, Rust and Go experience."
+    let r = ats_engine.audit.audit_full(tables, cv, job, "es")
+    assert r.recommendations.len() > 0
+    assert r.recommendations[0].category == "Alineación con la oferta"
+    assert r.recommendations[0].priority == "Crítica"
+}
+
+test "locale normalization falls back to es (P5)" {
+    // Python checks the full tag against the closed set: "en_US"
+    // normalizes to "en-us", which is not in it, so it falls back.
+    assert ats_engine.msgs.normalize_locale("en_US") == "es"
+    assert ats_engine.msgs.normalize_locale("EN") == "en"
+    assert ats_engine.msgs.normalize_locale("zh-Hans") == "zh"
+    assert ats_engine.msgs.normalize_locale("pt") == "es"
+    assert ats_engine.msgs.normalize_locale("") == "es"
+}
+
+test "format word-count boundary at 250 (P5 L-4)" {
+    let tables = ats_engine.tables.build_tables()
+    let m = ats_engine.msgs.build_msgs("es")
+    let words: str = ""
+    let i: u64 = 0
+    while i < 249 {
+        words.push("word ")
+        i += 1
+    }
+    let cv249 = ats_engine.parse.parse_plain_text(tables.text, words)
+    assert ats_engine.categories.format_details(cv249, m).score == 80
+    words.push("word")
+    let cv250 = ats_engine.parse.parse_plain_text(tables.text, words)
+    assert ats_engine.categories.format_details(cv250, m).score == 100
+}
+
+test "impact: currency backtracking and long-s fold (P5 L-1/L-2)" {
+    let tt = ats_engine.text.build_text_tables()
+    let d1 = ats_engine.categories.impact(tt, "Experience\n- Managed the $5.5a budget line for the whole team.")
+    assert d1.metrics == 1
+    let d2 = ats_engine.categories.impact(tt, "Experience\n- Led the cutover with 5 ſeconds to spare in the plan.")
+    assert d2.metrics == 1
+}

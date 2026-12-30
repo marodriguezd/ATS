@@ -1,0 +1,100 @@
+namespace ats_engine_cli
+
+// ats-engine: batch keyword audit over plain-text CVs (P4).
+//   ats-engine <job.txt> <cv1.txt> [cv2.txt ...]
+// Exit codes: 0 ok, 2 usage, 3 unreadable file, 1 unclassified
+// internal error (main() catch-all). The CLI is only
+// I/O; the audit itself is ats_engine.audit.audit_cv.
+
+priv fn read_file(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    std.sys.Fs.read_text(path)?
+}
+
+priv fn run() -> u8 needs { std.sys.Fs, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let args = std.os.args()
+    let full = false
+    let serve_mode = false
+    let locale = "es"
+    let positional: Vec<str> = []
+    let ai: u64 = 0
+    while ai < args.len() {
+        let a = args.get_cloned(ai) ?? ""
+        if a == "--full" {
+            full = true
+        } else if a == "--serve" {
+            serve_mode = true
+        } else if a == "--locale" {
+            ai += 1
+            locale = args.get_cloned(ai) ?? "es"
+        } else {
+            positional.push(a)
+        }
+        ai += 1
+    }
+    if serve_mode {
+        // Service mode (P8a): one JSON request on stdin, one JSON
+        // response on stdout. Errors go to stderr with exit 1 and
+        // stdout stays clean.
+        let bytes = std.sys.Stdio.read_all_bytes(std.u64.MAX)?
+        let bad_utf8 = false
+        let text = try {
+            bytes.to_str()?
+        } catch {
+            std.Malformed { .. } => {
+                bad_utf8 = true
+                ""
+            },
+        }
+        if bad_utf8 {
+            std.sys.Stdio.eprintln("error: request is not valid UTF-8")
+            return 1
+        }
+        let tables_s = ats_engine.tables.build_tables()
+        let res = ats_engine.serve.serve(tables_s, text)
+        if res.ok {
+            std.sys.Stdio.write_out(res.body)?
+            std.sys.Stdio.write_out("\n")?
+            return 0
+        }
+        std.sys.Stdio.eprintln(res.body)
+        return 1
+    }
+    if positional.len() < 2 {
+        std.sys.Stdio.eprintln("usage: ats-engine [--full] [--locale xx] <job.txt> <cv1.txt> [cv2.txt ...] | ats-engine --serve")
+        return 2
+    }
+    let job_path = positional[0].clone()
+    let job_failed = false
+    let job_text = read_file(job_path) catch { std.sys.IoError { .. } => { job_failed = true; "" }, std.Malformed { .. } => { job_failed = true; "" } }
+    if job_failed {
+        std.sys.Stdio.eprintln("error: cannot read ${job_path}")
+        return 3
+    }
+    let tables = ats_engine.tables.build_tables()
+    let out: str = ""
+    let i: u64 = 1
+    while i < positional.len() {
+        let path = positional[i].clone()
+        let failed = false
+        let cv_text = read_file(path) catch { std.sys.IoError { .. } => { failed = true; "" }, std.Malformed { .. } => { failed = true; "" } }
+        if failed {
+            std.sys.Stdio.eprintln("error: cannot read ${path}")
+            return 3
+        }
+        out.push("== cv ${path}\n")
+        if full {
+            out.push(ats_engine.audit.render_full(ats_engine.audit.audit_full(tables, cv_text, job_text, locale)))
+        } else {
+            out.push(ats_engine.score.render(ats_engine.audit.audit_cv(tables, cv_text, job_text)))
+        }
+        i += 1
+    }
+    std.sys.Stdio.write_out(out)?
+    0
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host } {
+        run() catch { e => { let _ = dbg(e); 1 } }
+    }
+}

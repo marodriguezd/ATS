@@ -1,0 +1,11 @@
+María García
+maria@example.com
+
+Experiencia Laboral
+Desarrolladora en Acme 2020-2024.
+
+Formación Académica
+Grado DAM.
+
+Habilidades Técnicas
+Python, SQL.

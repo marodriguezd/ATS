@@ -1,4 +1,9 @@
-"""Parser adversarial suite + scoring sanity."""
+"""Parser adversarial suite + scoring sanity.
+
+Parsing and scoring are calculated by the Blood engine; these tests
+exercise them through the app's own paths (ATSParser orchestration
+and engine_client), never through a Python reimplementation.
+"""
 
 import io
 import os
@@ -6,8 +11,8 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from app.core import engine_client
 from app.core.ats_parser import ATSParser
-from app.core.scorer import ATSScorer
 
 
 def test_accented_spanish_and_contact():
@@ -54,13 +59,13 @@ def test_job_zones_and_weights():
         "Built Python APIs.\n\nEDUCATION\nDAM.\n\nTECHNICAL SKILLS\nPython, SQL."
     )
     job = "We require Python and SQL. Nice to have: Kubernetes."
-    result = ATSScorer.score_all(resume, job)
+    result = engine_client.score(resume, job)
     tags = {k["keyword"]: k["tag"] for k in result["keyword_details"]["keywords"]}
     assert tags.get("kubernetes") == "PREFERRED"
     assert result["weights"]["keyword_match"] == 0.40
     assert "methodology_note" in result
     # no-job scoring excludes keyword weight
-    plain = ATSScorer.score_all(resume, "")
+    plain = engine_client.score(resume, "")
     assert plain["breakdown"]["keyword_match"] == 0
     assert "keyword_match" not in plain["weights"]
 
@@ -70,28 +75,5 @@ def test_bare_numbers_are_not_evidence():
         "Alex\nalex@example.com\n\nWORK EXPERIENCE\nWorked in 2023 on 3 projects.\n\n"
         "EDUCATION\nDAM.\n\nTECHNICAL SKILLS\nPython."
     )
-    result = ATSScorer.score_all(resume, "")
+    result = engine_client.score(resume, "")
     assert result["impact_details"]["total_metrics_found"] == 0
-
-
-def test_frequency_filter_searches_inside_the_phrase_r1():
-    # R-1 (decided 29 Dec 2026): the frequency filter must drop words
-    # already covered by a found key phrase (searching inside the
-    # phrase), not test dict-key membership. Before the fix, `w in p`
-    # on the dict made the filter inert except for the word "keyword"
-    # itself, which was always dropped.
-    job = (
-        "We are hiring. Machine learning is core to the role. "
-        "Learning learning learning learning systems daily. "
-        "Keyword keyword keyword keyword stuffing happens."
-    )
-    extracted = ATSScorer._extract_job_keywords(job)
-    words = [e["keyword"] for e in extracted]
-    # "machine learning" enters as a phrase...
-    assert "machine learning" in words
-    # ...so its component words must not re-enter by frequency.
-    assert "learning" not in words
-    assert "machine" not in words
-    # And the word "keyword" is no longer dropped by dict-key accident:
-    # repeated enough, it competes as an ordinary frequency candidate.
-    assert "keyword" in words

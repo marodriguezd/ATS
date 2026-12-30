@@ -1,0 +1,358 @@
+namespace ats_engine.audit
+
+// The keyword-category audit composed end to end (P4): parse the
+// raw CV, extract the job's keywords, mount the section texts
+// exactly as ATSScorer._calculate_keywords does, and score. This is
+// the composition the production API reaches through score_all for
+// this category; the other categories are the open P5 decision.
+
+priv fn section_text(cv: ats_engine.parse.ParsedCv, name: str) -> str {
+    for sec in cv.sections {
+        if sec.name == name {
+            return sec.content.clone()
+        }
+    }
+    ""
+}
+
+priv fn kw_from_parsed(tables: ats_engine.tables.Tables, parsed: ats_engine.parse.ParsedCv, cv_text: str, job_text: str) -> ats_engine.score.KeywordReport {
+    let keywords = ats_engine.extract.extract_keywords(tables.text, job_text)
+    let exp_src: str = "${section_text(parsed, "experience")} ${section_text(parsed, "projects")}"
+    let skills_src: str = "${section_text(parsed, "skills")} ${section_text(parsed, "education")}"
+    let kws: Vec<ats_engine.score.KwInput> = []
+    for k in keywords {
+        kws.push(ats_engine.score.KwInput { keyword: k.keyword.clone(), tag: k.tag.clone() })
+    }
+    let input = ats_engine.score.AuditInput {
+        keywords: kws,
+        raw_text: cv_text.clone(),
+        experience_text: exp_src,
+        skills_text: skills_src,
+    }
+    ats_engine.score.analyze_keywords(tables, input)
+}
+
+pub fn audit_cv(tables: ats_engine.tables.Tables, cv_text: str, job_text: str) -> ats_engine.score.KeywordReport {
+    let parsed = ats_engine.parse.parse_plain_text(tables.text, cv_text)
+    kw_from_parsed(tables, parsed, cv_text, job_text)
+}
+
+// ---------- the full audit (P5: score_all) ----------
+
+pub struct Recommendation {
+    category: str,
+    priority: str,
+    action: str,
+}
+
+pub struct FullReport {
+    overall: u64,
+    has_job: bool,
+    parse: ats_engine.categories.ParseDetails,
+    kw: ats_engine.score.KeywordReport,
+    impact: ats_engine.categories.ImpactDetails,
+    format: ats_engine.categories.FormatDetails,
+    recommendations: Vec<Recommendation>,
+    // P8a: the localized formatting issues and the contact record
+    // as given, the two score_all outputs the plain-text canonical
+    // serialization never printed (its issues are always []).
+    issues: Vec<ats_engine.issues.Issue>,
+    contact_fields: Vec<ats_engine.issues.JField>,
+    methodology: str,
+    parse_explanation: str,
+    parse_limitations: str,
+    kw_note: str,
+    kw_explanation: str,
+    kw_limitations: str,
+    impact_explanation: str,
+    impact_limitations: str,
+    format_ideal: str,
+    format_explanation: str,
+    format_limitations: str,
+}
+
+priv fn kw_missing(kw: ats_engine.score.KeywordReport) -> Vec<str> {
+    let out: Vec<str> = []
+    for d in kw.details {
+        if d.match_class == "ABSENT" {
+            out.push(d.keyword.clone())
+        }
+    }
+    out
+}
+
+priv fn join_csv(items: Vec<str>) -> str {
+    let out: str = ""
+    let i: u64 = 0
+    while i < items.len() {
+        if i > 0 {
+            out.push(", ")
+        }
+        out.push(items[i])
+        i += 1
+    }
+    out
+}
+
+// The score_all input as data (P8a): everything score_all reads
+// from the parse dict, supplied by whoever holds the parse — the
+// plain-text parser here, the stored PDF/DOCX parse on the serve
+// surface. Sections and issues are taken AS GIVEN (the auto-fixer
+// scores synthetic sections that must not be re-derived).
+pub struct ScoreInput {
+    raw_text: str,
+    sections: Vec<ats_engine.parse.Section>,
+    contact: ats_engine.parse.ContactInfo,
+    contact_fields: Vec<ats_engine.issues.JField>,
+    total_pages: i64,
+    is_multi_column: bool,
+    has_tables: bool,
+    issues: Vec<ats_engine.issues.Issue>,
+    job_text: str,
+    locale: str,
+}
+
+priv fn contact_fields_of(c: ats_engine.parse.ContactInfo) -> Vec<ats_engine.issues.JField> {
+    let out: Vec<ats_engine.issues.JField> = []
+    let names: Vec<str> = ["email", "phone", "linkedin", "github"]
+    let vals: Vec<str> = [c.email.clone(), c.phone.clone(), c.linkedin.clone(), c.github.clone()]
+    let i: u64 = 0
+    while i < names.len() {
+        if vals[i].len() == 0 {
+            out.push(ats_engine.issues.JField { name: names[i].clone(), value: .JNull })
+        } else {
+            out.push(ats_engine.issues.JField { name: names[i].clone(), value: .JStr(vals[i].clone()) })
+        }
+        i += 1
+    }
+    out
+}
+
+// score_all itself, decomposed: localize the issues, run the four
+// categories over the given parse record, weight, recommend. This
+// is the single scoring core; audit_full (plain text) and the
+// serve surface both feed it.
+pub fn score_parsed(tables: ats_engine.tables.Tables, input: ScoreInput) -> FullReport {
+    let m = ats_engine.msgs.build_msgs(input.locale)
+    let im = ats_engine.issues.build_issue_msgs(input.locale)
+    let tm = ats_engine.issues.build_type_map()
+    let localized = ats_engine.issues.localize_all(im, tm, input.issues)
+    let parsed = ats_engine.parse.ParsedCv {
+        raw_text: input.raw_text.clone(),
+        contact: input.contact.clone(),
+        sections: input.sections.clone(),
+        total_pages: input.total_pages,
+        is_multi_column: input.is_multi_column,
+        has_tables: input.has_tables,
+    }
+    let parse = ats_engine.categories.parseability(parsed, m)
+    let imp = ats_engine.categories.impact(tables.text, input.raw_text)
+    let fmt = ats_engine.categories.format_details(parsed, m)
+    let kw = kw_from_parsed(tables, parsed, input.raw_text, input.job_text)
+    let has_job = ats_engine.text.trim_ws(input.job_text).len() > 0
+    let overall_f = if has_job {
+        kw.score.to_f64() * 0.40 + imp.score.to_f64() * 0.25
+            + parse.score.to_f64() * 0.20 + fmt.score.to_f64() * 0.15
+    } else {
+        imp.score.to_f64() * 0.40 + parse.score.to_f64() * 0.35 + fmt.score.to_f64() * 0.25
+    }
+    let overall = overall_f.to_u64()
+    let overall = if overall > 100 { 100 } else { overall }
+    // _generate_priority_recommendations, in its own order: one
+    // structure rec per high-severity (localized) issue first.
+    let recs: Vec<Recommendation> = []
+    for iss in localized {
+        if ats_engine.issues.field_str(iss.fields, "severity") == "high" {
+            recs.push(Recommendation {
+                category: ats_engine.msgs.get(m, "recommendations.structure_category"),
+                priority: ats_engine.msgs.get(m, "recommendations.priority_high"),
+                action: ats_engine.issues.field_str(iss.fields, "message"),
+            })
+        }
+    }
+    let missing = kw_missing(kw)
+    if kw.total >= 4 && kw.coverage < 35 {
+        let first6: Vec<str> = []
+        let i: u64 = 0
+        while i < missing.len() && i < 6 {
+            first6.push(missing[i].clone())
+            i += 1
+        }
+        recs.push(Recommendation {
+            category: ats_engine.msgs.get(m, "recommendations.low_coverage_category"),
+            priority: ats_engine.msgs.get(m, "recommendations.priority_critical"),
+            action: ats_engine.msgs.render_tpl(
+                ats_engine.msgs.get(m, "recommendations.low_coverage_action"),
+                ["coverage", "missing"],
+                ["${kw.coverage}", join_csv(first6)],
+            ),
+        })
+    } else if missing.len() > 0 {
+        let first6: Vec<str> = []
+        let i: u64 = 0
+        while i < missing.len() && i < 6 {
+            first6.push(missing[i].clone())
+            i += 1
+        }
+        recs.push(Recommendation {
+            category: ats_engine.msgs.get(m, "recommendations.keywords_category"),
+            priority: ats_engine.msgs.get(m, "recommendations.priority_high"),
+            action: ats_engine.msgs.render_tpl(
+                ats_engine.msgs.get(m, "recommendations.keywords_action"),
+                ["missing"],
+                [join_csv(first6)],
+            ),
+        })
+    }
+    if imp.metrics < 3 {
+        recs.push(Recommendation {
+            category: ats_engine.msgs.get(m, "recommendations.impact_category"),
+            priority: ats_engine.msgs.get(m, "recommendations.priority_medium"),
+            action: ats_engine.msgs.get(m, "recommendations.impact_action"),
+        })
+    }
+    if imp.weak.len() > 0 {
+        recs.push(Recommendation {
+            category: ats_engine.msgs.get(m, "recommendations.verbs_category"),
+            priority: ats_engine.msgs.get(m, "recommendations.priority_medium"),
+            action: ats_engine.msgs.get(m, "recommendations.verbs_action"),
+        })
+    }
+    let recs = if recs.len() > 5 {
+        let cut: Vec<Recommendation> = []
+        let i: u64 = 0
+        while i < 5 {
+            cut.push(recs[i].clone())
+            i += 1
+        }
+        cut
+    } else {
+        recs
+    }
+    FullReport {
+        overall: overall,
+        has_job: has_job,
+        parse: parse,
+        kw: kw,
+        impact: imp,
+        format: fmt,
+        recommendations: recs,
+        issues: localized,
+        contact_fields: input.contact_fields.clone(),
+        methodology: ats_engine.msgs.get(m, "methodology_note"),
+        parse_explanation: ats_engine.msgs.get(m, "parse.explanation"),
+        parse_limitations: ats_engine.msgs.get(m, "parse.limitations"),
+        kw_note: if has_job { "" } else { ats_engine.msgs.get(m, "keywords.note_no_job") },
+        kw_explanation: if has_job { ats_engine.msgs.get(m, "keywords.explanation") } else { "" },
+        kw_limitations: if has_job { ats_engine.msgs.get(m, "keywords.limitations") } else { "" },
+        impact_explanation: ats_engine.msgs.get(m, "impact.explanation"),
+        impact_limitations: ats_engine.msgs.get(m, "impact.limitations"),
+        format_ideal: ats_engine.msgs.get(m, "format.ideal_range"),
+        format_explanation: ats_engine.msgs.get(m, "format.explanation"),
+        format_limitations: ats_engine.msgs.get(m, "format.limitations"),
+    }
+}
+
+pub fn audit_full(tables: ats_engine.tables.Tables, cv_text: str, job_text: str, locale: str) -> FullReport {
+    let parsed = ats_engine.parse.parse_plain_text(tables.text, cv_text)
+    score_parsed(tables, ScoreInput {
+        raw_text: cv_text.clone(),
+        sections: parsed.sections.clone(),
+        contact: parsed.contact.clone(),
+        contact_fields: contact_fields_of(parsed.contact),
+        total_pages: 1,
+        is_multi_column: false,
+        has_tables: false,
+        issues: [],
+        job_text: job_text.clone(),
+        locale: locale.clone(),
+    })
+}
+
+priv fn field_or_dash(v: str) -> str {
+    if v.len() == 0 { "-" } else { v.clone() }
+}
+
+// Canonical serialization v1 of the full audit (any twin
+// reproduces it; see DISENO-P5).
+pub fn render_full(r: FullReport) -> str {
+    let out: str = ""
+    out.push("overall|${r.overall}\n")
+    out.push("breakdown|parseability|${r.parse.score}\n")
+    out.push("breakdown|keyword_match|${r.kw.score}\n")
+    out.push("breakdown|impact|${r.impact.score}\n")
+    out.push("breakdown|format|${r.format.score}\n")
+    if r.has_job {
+        out.push("weights|keyword_match|0.4\n")
+        out.push("weights|evidence|0.25\n")
+        out.push("weights|parseability|0.2\n")
+        out.push("weights|format|0.15\n")
+    } else {
+        out.push("weights|keyword_match|-\n")
+        out.push("weights|evidence|0.4\n")
+        out.push("weights|parseability|0.35\n")
+        out.push("weights|format|0.25\n")
+    }
+    out.push("methodology|${r.methodology}\n")
+    out.push("parse|detected|${join_csv(r.parse.detected)}\n")
+    out.push("parse|missing|${join_csv(r.parse.missing)}\n")
+    for pen in r.parse.penalties {
+        out.push("parse|penalty|${pen}\n")
+    }
+    out.push("parse|contact|email|${field_or_dash(r.parse.email)}\n")
+    out.push("parse|contact|phone|${field_or_dash(r.parse.phone)}\n")
+    out.push("parse|contact|linkedin|${field_or_dash(r.parse.linkedin)}\n")
+    out.push("parse|contact|github|${field_or_dash(r.parse.github)}\n")
+    out.push("parse|explanation|${r.parse_explanation}\n")
+    out.push("parse|limitations|${r.parse_limitations}\n")
+    out.push("kw|begin\n")
+    out.push(ats_engine.score.render(r.kw))
+    if r.has_job {
+        out.push("kw|explanation|${r.kw_explanation}\n")
+        out.push("kw|limitations|${r.kw_limitations}\n")
+    } else {
+        out.push("kw|note|${r.kw_note}\n")
+    }
+    let matched_list: Vec<str> = []
+    let in_exp: Vec<str> = []
+    let in_skills: Vec<str> = []
+    for d in r.kw.details {
+        if d.match_class != "ABSENT" {
+            matched_list.push(d.keyword.clone())
+        }
+        if d.section == "experience" {
+            in_exp.push(d.keyword.clone())
+        }
+        if d.section == "skills_only" || d.section == "raw_only" {
+            in_skills.push(d.keyword.clone())
+        }
+    }
+    out.push("kw|matched_list|${join_csv(matched_list)}\n")
+    out.push("kw|missing_list|${join_csv(kw_missing(r.kw))}\n")
+    out.push("kw|in_experience|${join_csv(in_exp)}\n")
+    out.push("kw|in_skills_only|${join_csv(in_skills)}\n")
+    out.push("impact|metrics|${r.impact.metrics}\n")
+    out.push("impact|verbs|${r.impact.verbs}\n")
+    out.push("impact|star|${r.impact.star}\n")
+    let wi: u64 = 0
+    while wi < r.impact.weak.len() && wi < 3 {
+        out.push("impact|weak|${r.impact.weak[wi]}\n")
+        wi += 1
+    }
+    out.push("impact|action_coverage|${r.impact.action_cov}\n")
+    out.push("impact|metrics_coverage|${r.impact.metrics_cov}\n")
+    out.push("impact|explanation|${r.impact_explanation}\n")
+    out.push("impact|limitations|${r.impact_limitations}\n")
+    out.push("format|word_count|${r.format.word_count}\n")
+    out.push("format|pages|${r.format.pages}\n")
+    for f in r.format.factors {
+        out.push("format|factor|${f}\n")
+    }
+    out.push("format|ideal_range|${r.format_ideal}\n")
+    out.push("format|explanation|${r.format_explanation}\n")
+    out.push("format|limitations|${r.format_limitations}\n")
+    for rec in r.recommendations {
+        out.push("rec|${rec.category}|${rec.priority}|${rec.action}\n")
+    }
+    out
+}

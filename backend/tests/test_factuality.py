@@ -6,6 +6,7 @@ import sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
+from app.core import engine_client
 from app.core.ats_parser import ATSParser
 from app.core.auto_fixer import ATSAutoFixer
 from app.core.exporter import ATSExporter
@@ -39,7 +40,7 @@ def _parsed():
             "linkedin": None,
             "github": None,
         },
-        "sections": ATSParser._extract_sections(SOURCE),
+        "sections": engine_client.parse(SOURCE)["sections"],
         "formatting_issues": [],
     }
 

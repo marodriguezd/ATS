@@ -15,9 +15,9 @@ introduced that is absent from the source text.
 import re
 from typing import Any
 
+from app.core import engine_client
 from app.core.exporter import ATSExporter
 from app.core.messages import messages, render
-from app.core.scorer import ATSScorer
 
 _METRIC_RE = re.compile(r"\d+\s*%|\b\d+x\b|[\$€£¥]\s*\d+|\b\d{4}\b", re.IGNORECASE)
 
@@ -105,7 +105,7 @@ class ATSAutoFixer:
             },
             "formatting_issues": [],
         }
-        perfected_score = ATSScorer.score_all(score_input, job_text, locale=locale)
+        perfected_score = engine_client.score(score_input, job_text, locale=locale)
         cls._factual_consistency_check(raw_text, ats_clean_data, warnings, msgs)
         return {
             "ats_clean_data": ats_clean_data,
