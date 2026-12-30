@@ -1,0 +1,124 @@
+namespace ats_engine.jsonw
+
+// A small compositional JSON writer (P8a). std.json's derive
+// encoder cannot express the score response: formatting issues
+// carry heterogeneous param values that must round-trip with
+// their original JSON types. The writer emits compact JSON with
+// Python-compatible string escaping (quotes, backslash, control
+// characters as \n \r \t \b \f or \u00xx; everything else raw
+// UTF-8, which json.loads reads identically).
+
+priv fn hex_digit(n: u32) -> str {
+    let cps = ats_engine.text.to_cps("0123456789abcdef")
+    ats_engine.text.from_cps([cps[n]])
+}
+
+// A quoted, escaped JSON string literal.
+pub fn q(s: str) -> str {
+    let out: str = "\""
+    for cp in ats_engine.text.to_cps(s) {
+        if cp == 0x22 {
+            out.push("\\\"")
+        } else if cp == 0x5C {
+            out.push("\\\\")
+        } else if cp == 0x0A {
+            out.push("\\n")
+        } else if cp == 0x0D {
+            out.push("\\r")
+        } else if cp == 0x09 {
+            out.push("\\t")
+        } else if cp == 0x08 {
+            out.push("\\b")
+        } else if cp == 0x0C {
+            out.push("\\f")
+        } else if cp < 0x20 {
+            out.push("\\u00")
+            out.push(hex_digit(cp / 16))
+            out.push(hex_digit(cp % 16))
+        } else {
+            let one: Vec<u32> = [cp]
+            out.push(ats_engine.text.from_cps(one))
+        }
+    }
+    out.push("\"")
+    out
+}
+
+// "name":raw-value
+pub fn pair(name: str, raw: str) -> str {
+    "${q(name)}:${raw}"
+}
+
+pub fn pair_str(name: str, v: str) -> str {
+    pair(name, q(v))
+}
+
+pub fn pair_int(name: str, v: i64) -> str {
+    pair(name, "${v}")
+}
+
+pub fn pair_bool(name: str, v: bool) -> str {
+    pair(name, if v { "true" } else { "false" })
+}
+
+pub fn obj(fields: Vec<str>) -> str {
+    let out: str = "{"
+    let i: u64 = 0
+    while i < fields.len() {
+        if i > 0 {
+            out.push(",")
+        }
+        out.push(fields[i])
+        i += 1
+    }
+    out.push("}")
+    out
+}
+
+pub fn arr(items: Vec<str>) -> str {
+    let out: str = "["
+    let i: u64 = 0
+    while i < items.len() {
+        if i > 0 {
+            out.push(",")
+        }
+        out.push(items[i])
+        i += 1
+    }
+    out.push("]")
+    out
+}
+
+pub fn str_arr(items: Vec<str>) -> str {
+    let out: Vec<str> = []
+    for it in items {
+        out.push(q(it))
+    }
+    arr(out)
+}
+
+// An issue field value, re-emitted with its original JSON type.
+pub fn jval(v: ats_engine.issues.JVal) -> str {
+    match v {
+        .JStr(s) => q(s),
+        .JNum(raw) => raw.clone(),
+        .JBool(b) => if b { "true" } else { "false" },
+        .JNull => "null",
+        .JRaw(raw) => raw.clone(),
+        .JObj(fs) => {
+            let parts: Vec<str> = []
+            for f in fs {
+                parts.push(pair(f.name, jval(f.value)))
+            }
+            obj(parts)
+        },
+    }
+}
+
+pub fn issue(i: ats_engine.issues.Issue) -> str {
+    let parts: Vec<str> = []
+    for f in i.fields {
+        parts.push(pair(f.name, jval(f.value)))
+    }
+    obj(parts)
+}

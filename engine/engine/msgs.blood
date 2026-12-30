@@ -1,0 +1,69 @@
+namespace ats_engine.msgs
+
+// Localized engine messages (design P5): the catalog subset the
+// scorer uses, generated into ats_engine.msgdata from the shared
+// engine_messages.json. Lookup is by dotted key.
+
+pub struct Msgs {
+    map: Map<str, str>,
+    locale: str,
+}
+
+// messages.normalize_locale: lowercase, '_' -> '-', any zh-* -> zh,
+// anything outside the closed set falls back to "es".
+pub fn normalize_locale(locale: str) -> str {
+    let loc = ats_engine.text.lower_str(locale).replace("_", "-")
+    if loc.starts_with("zh") {
+        "zh"
+    } else if loc == "es" || loc == "en" || loc == "de" || loc == "fr" || loc == "it" {
+        loc
+    } else {
+        "es"
+    }
+}
+
+pub fn build_msgs(locale: str) -> Msgs {
+    let loc = normalize_locale(locale)
+    let vals = if loc == "en" {
+        ats_engine.msgdata.vals_en()
+    } else if loc == "de" {
+        ats_engine.msgdata.vals_de()
+    } else if loc == "fr" {
+        ats_engine.msgdata.vals_fr()
+    } else if loc == "it" {
+        ats_engine.msgdata.vals_it()
+    } else if loc == "zh" {
+        ats_engine.msgdata.vals_zh()
+    } else {
+        ats_engine.msgdata.vals_es()
+    }
+    let map = Map.new()
+    let keys = ats_engine.msgdata.keys()
+    let i: u64 = 0
+    while i < keys.len() {
+        map.insert(keys[i].clone(), vals[i].clone())
+        i += 1
+    }
+    Msgs { map: map, locale: loc }
+}
+
+pub fn get(m: Msgs, key: str) -> str {
+    m.map.lookup(key) ?? ""
+}
+
+// messages.render: Python str.format for the catalog's simple
+// {name} placeholders (no escaped braces in the used templates —
+// verified against the catalog in DISENO-P5).
+pub fn render_tpl(template: str, names: Vec<str>, values: Vec<str>) -> str {
+    let out = template.clone()
+    let i: u64 = 0
+    while i < names.len() {
+        let needle: str = ""
+        needle.push("{")
+        needle.push(names[i])
+        needle.push("}")
+        out = out.replace(needle, values[i])
+        i += 1
+    }
+    out
+}

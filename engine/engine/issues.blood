@@ -1,0 +1,265 @@
+namespace ats_engine.issues
+
+// Formatting issues as ordered JSON values, and the port of
+// messages.localize_issue (P8a). An issue is an ordered field list
+// because localize_issue returns the stored dict with only its
+// `message` replaced: every other key (type, severity, source,
+// page, params, and anything foreign) must round-trip untouched,
+// in order. Scalars keep their JSON token text (JNum) so numbers
+// re-emit verbatim, exactly as Python's json round-trip of the
+// stored dict would keep them.
+
+pub enum JVal {
+    JStr(str),
+    JNum(str),
+    JBool(bool),
+    JNull,
+    JObj(Vec<JField>),
+    // A nested array, kept as its raw JSON token text and
+    // re-emitted verbatim (the parsers never produce one inside an
+    // issue; it exists so foreign payloads round-trip whole).
+    JRaw(str),
+}
+
+pub struct JField {
+    name: str,
+    value: JVal,
+}
+
+pub struct Issue {
+    fields: Vec<JField>,
+}
+
+pub fn find_field(fields: Vec<JField>, name: str) -> Option<JVal> {
+    for f in fields {
+        if f.name == name {
+            return .Some(f.value.clone())
+        }
+    }
+    .None
+}
+
+// The field's string value, or "" when absent or not a string.
+// Mirrors Python comparisons against issue.get(name): a missing or
+// non-string value never equals a catalog string either way.
+pub fn field_str(fields: Vec<JField>, name: str) -> str {
+    match find_field(fields, name) {
+        .Some(.JStr(s)) => s.clone(),
+        _ => "",
+    }
+}
+
+pub fn has_field(fields: Vec<JField>, name: str) -> bool {
+    for f in fields {
+        if f.name == name {
+            return true
+        }
+    }
+    false
+}
+
+// Python str(value) for the scalar shapes a param can take in the
+// parsers' own payloads (str and int). JObj is the one shape this
+// port refuses (render fails, issue kept verbatim — Python would
+// have rendered the dict repr; the parsers never produce it).
+priv fn stringify(v: JVal) -> Option<str> {
+    match v {
+        .JStr(s) => .Some(s.clone()),
+        .JNum(raw) => .Some(raw.clone()),
+        .JBool(b) => .Some(if b { "True" } else { "False" }),
+        .JNull => .Some("None"),
+        .JObj(_) => .None,
+        .JRaw(_) => .None,
+    }
+}
+
+// messages(locale)["issues"] as a lookup map, from the generated
+// issuedata (same discipline as ats_engine.msgs.build_msgs).
+pub fn build_issue_msgs(locale: str) -> Map<str, str> {
+    let loc = ats_engine.msgs.normalize_locale(locale)
+    let vals = if loc == "en" {
+        ats_engine.issuedata.vals_en()
+    } else if loc == "de" {
+        ats_engine.issuedata.vals_de()
+    } else if loc == "fr" {
+        ats_engine.issuedata.vals_fr()
+    } else if loc == "it" {
+        ats_engine.issuedata.vals_it()
+    } else if loc == "zh" {
+        ats_engine.issuedata.vals_zh()
+    } else {
+        ats_engine.issuedata.vals_es()
+    }
+    let map = Map.new()
+    let keys = ats_engine.issuedata.keys()
+    let i: u64 = 0
+    while i < keys.len() {
+        map.insert(keys[i].clone(), vals[i].clone())
+        i += 1
+    }
+    map
+}
+
+// _ISSUE_KEYS (minus the table_detected special case) as a map.
+pub fn build_type_map() -> Map<str, str> {
+    let map = Map.new()
+    let types = ats_engine.issuedata.type_keys()
+    let vals = ats_engine.issuedata.type_vals()
+    let i: u64 = 0
+    while i < types.len() {
+        map.insert(types[i].clone(), vals[i].clone())
+        i += 1
+    }
+    map
+}
+
+// Python str.format(**params) restricted to the catalog's actual
+// templates (verified: only {name} with [a-z_]+ names, plus the
+// {{ }} escapes str.format defines). Any failure Python would
+// raise — KeyError for a missing name, IndexError for a positional
+// {}, ValueError for a lone brace — returns None here, and the
+// caller keeps the stored issue, exactly like localize_issue's
+// try/except. params are looked up lazily: an unreferenced param
+// is never stringified (Python only fails on referenced names).
+priv fn render_issue_tpl(
+    template: str,
+    params: Vec<JField>,
+    page: Option<JVal>,
+) -> Option<str> {
+    let cps = ats_engine.text.to_cps(template)
+    let out: str = ""
+    let i: u64 = 0
+    while i < cps.len() {
+        let cp = cps[i]
+        if cp == 0x7B {
+            // '{'
+            if i + 1 < cps.len() && cps[i + 1] == 0x7B {
+                out.push("{")
+                i += 2
+            } else {
+                let j = i + 1
+                let name: Vec<u32> = []
+                while j < cps.len() && cps[j] != 0x7D {
+                    let c = cps[j]
+                    let ok = (c >= 0x61 && c <= 0x7A) || (c >= 0x41 && c <= 0x5A)
+                        || (c >= 0x30 && c <= 0x39) || c == 0x5F
+                    if !ok {
+                        return .None
+                    }
+                    name.push(c)
+                    j += 1
+                }
+                if j >= cps.len() || name.len() == 0 {
+                    // unterminated, or "{}" (positional: IndexError)
+                    return .None
+                }
+                let key = ats_engine.text.from_cps(name)
+                let found = find_field(params, key)
+                let val: Option<JVal> = match found {
+                    .Some(v) => .Some(v),
+                    .None => {
+                        if key == "page" {
+                            page
+                        } else {
+                            .None
+                        }
+                    },
+                }
+                match val {
+                    .Some(v) => {
+                        match stringify(v) {
+                            .Some(s) => {
+                                out.push(s)
+                            },
+                            .None => {
+                                return .None
+                            },
+                        }
+                    },
+                    .None => {
+                        return .None
+                    },
+                }
+                i = j + 1
+            }
+        } else if cp == 0x7D {
+            // '}'
+            if i + 1 < cps.len() && cps[i + 1] == 0x7D {
+                out.push("}")
+                i += 2
+            } else {
+                return .None
+            }
+        } else {
+            let one: Vec<u32> = [cp]
+            out.push(ats_engine.text.from_cps(one))
+            i += 1
+        }
+    }
+    .Some(out)
+}
+
+// messages.localize_issue, faithfully: re-render the stored
+// issue's message in the locale when its type maps to a catalog
+// template; keep the stored issue verbatim otherwise (unknown
+// type, missing template, or a render Python would fail).
+pub fn localize_issue(im: Map<str, str>, tm: Map<str, str>, issue: Issue) -> Issue {
+    let itype = field_str(issue.fields, "type")
+    let key = if itype == "table_detected" {
+        if field_str(issue.fields, "source") == "docx" {
+            "table_detected_docx"
+        } else {
+            "table_detected_pdf"
+        }
+    } else {
+        match tm.lookup(itype) {
+            .Some(k) => k.clone(),
+            .None => return issue.clone(),
+        }
+    }
+    let template = match im.lookup(key) {
+        .Some(t) => t.clone(),
+        .None => return issue.clone(),
+    }
+    // params = dict(issue.get("params") or {}): only an object
+    // contributes params; null/absent means empty (a non-object
+    // truthy params makes Python raise — the serve boundary
+    // rejects that shape as a malformed request instead).
+    let params: Vec<JField> = match find_field(issue.fields, "params") {
+        .Some(.JObj(fs)) => fs.clone(),
+        _ => [],
+    }
+    // if "page" in issue: params.setdefault("page", issue["page"])
+    let page: Option<JVal> = if has_field(params, "page") {
+        .None
+    } else {
+        find_field(issue.fields, "page")
+    }
+    match render_issue_tpl(template, params, page) {
+        .Some(rendered) => {
+            let out: Vec<JField> = []
+            let replaced = false
+            for f in issue.fields {
+                if f.name == "message" && !replaced {
+                    out.push(JField { name: f.name.clone(), value: .JStr(rendered.clone()) })
+                    replaced = true
+                } else {
+                    out.push(f.clone())
+                }
+            }
+            if !replaced {
+                out.push(JField { name: "message", value: .JStr(rendered) })
+            }
+            Issue { fields: out }
+        },
+        .None => issue.clone(),
+    }
+}
+
+pub fn localize_all(im: Map<str, str>, tm: Map<str, str>, issues: Vec<Issue>) -> Vec<Issue> {
+    let out: Vec<Issue> = []
+    for iss in issues {
+        out.push(localize_issue(im, tm, iss))
+    }
+    out
+}

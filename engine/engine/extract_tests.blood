@@ -1,0 +1,128 @@
+namespace ats_engine
+
+test "zones: preferred marker tags the tail (P2)" {
+    let kws = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "We require Python and SQL. Nice to have: Kubernetes.")
+    let kube = ""
+    let py = ""
+    for k in kws {
+        if k.keyword == "kubernetes" {
+            kube = k.tag.clone()
+        }
+        if k.keyword == "python" {
+            py = k.tag.clone()
+        }
+    }
+    assert kube == "PREFERRED"
+    assert py == "REQUIRED"
+}
+
+test "r1 corrected filter: phrase components stay out, keyword competes (P2)" {
+    let kws = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "We are hiring. Machine learning is core to the role. Learning learning learning learning systems daily. Keyword keyword keyword keyword stuffing happens.")
+    let has_phrase = false
+    let has_learning = false
+    let has_keyword = false
+    for k in kws {
+        if k.keyword == "machine learning" {
+            has_phrase = true
+        }
+        if k.keyword == "learning" {
+            has_learning = true
+        }
+        if k.keyword == "keyword" {
+            has_keyword = true
+        }
+    }
+    assert has_phrase
+    assert !has_learning
+    assert has_keyword
+}
+
+test "plus inside surplus splits the zone (P2 quirk)" {
+    let kws = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "Join our surplus team building surplus tools daily with python and more python")
+    let surplus_tag = ""
+    for k in kws {
+        if k.keyword == "surplus" {
+            surplus_tag = k.tag.clone()
+        }
+    }
+    // The marker cuts the FIRST "surplus" ("sur|plus"), but the second
+    // occurrence sits whole inside the preferred zone -> PREFERRED.
+    // (Hand-derived CONTEXTUAL on the first pass; the Python oracle
+    // corrected it — the battery, not intuition, is the spec.)
+    assert surplus_tag == "PREFERRED"
+}
+
+test "marker at the start: no required zone (P2)" {
+    let kws = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "Nice to have: Python, Kubernetes and Docker experience")
+    let any_required = false
+    let py_pref = false
+    for k in kws {
+        if k.tag == "REQUIRED" {
+            any_required = true
+        }
+        if k.keyword == "python" && k.tag == "PREFERRED" {
+            py_pref = true
+        }
+    }
+    assert !any_required
+    assert py_pref
+}
+
+test "no marker: everything required (P2)" {
+    let kws = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "We require Python and SQL daily")
+    let py = ""
+    for k in kws {
+        if k.keyword == "python" {
+            py = k.tag.clone()
+        }
+    }
+    assert py == "REQUIRED"
+}
+
+test "findall lengths: 20 letters in, 21 out (P2)" {
+    let inside = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "abcdefghijklmnopqrst abcdefghijklmnopqrst abcdefghijklmnopqrst")
+    let has20 = false
+    for k in inside {
+        if k.keyword == "abcdefghijklmnopqrst" {
+            has20 = true
+        }
+    }
+    assert has20
+    let outside = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "abcdefghijklmnopqrstu abcdefghijklmnopqrstu abcdefghijklmnopqrstu")
+    let has21 = false
+    for k in outside {
+        if k.keyword == "abcdefghijklmnopqrstu" {
+            has21 = true
+        }
+    }
+    assert !has21
+}
+
+test "underscores and digits block the boundaries (P2)" {
+    let kws = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "machine_learning machine_learning machine_learning python3 python3 python3")
+    for k in kws {
+        assert k.keyword != "machine learning"
+        assert k.keyword != "machine"
+        assert k.keyword != "learning"
+        assert k.keyword != "python"
+    }
+}
+
+test "unicode symbols are not word characters (P2 M-1)" {
+    let kws = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "python× python× python× python×")
+    let has_python = false
+    for k in kws {
+        if k.keyword == "python" {
+            has_python = true
+        }
+    }
+    assert has_python
+    let kws2 = ats_engine.extract.extract_keywords(ats_engine.text.build_text_tables(), "×machine learning ×machine learning")
+    let has_phrase = false
+    for k in kws2 {
+        if k.keyword == "machine learning" {
+            has_phrase = true
+        }
+    }
+    assert has_phrase
+}

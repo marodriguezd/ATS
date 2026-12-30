@@ -6,10 +6,11 @@ from sqlalchemy.orm import Session
 
 from app.api.settings import effective_gemini_key, effective_provider
 from app.config import settings
+from app.core import engine_client
 from app.core.auto_fixer import ATSAutoFixer
+from app.core.engine_client import EngineUnavailableError
 from app.core.exporter import ATSExporter
 from app.core.llm_engine import LLMEngine
-from app.core.scorer import ATSScorer
 from app.db.models import Analysis, JobDescription, Resume
 from app.db.session import get_db
 
@@ -89,9 +90,12 @@ def run_audit(payload: AuditRequest, db: Session = Depends(get_db)):
 
     resume_parsed = _load_parsed(resume)
 
-    score_result = ATSScorer.score_all(
-        resume_parsed, job_text, locale=payload.locale or "es"
-    )
+    try:
+        score_result = engine_client.score(
+            resume_parsed, job_text, locale=payload.locale or "es"
+        )
+    except EngineUnavailableError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
 
     db_analysis = Analysis(
         resume_id=resume.id,
@@ -208,11 +212,14 @@ async def auto_fix_resume(payload: AutoFixRequest, db: Session = Depends(get_db)
 
     parsed = _load_parsed(resume)
 
-    fix_result = await ATSAutoFixer.auto_fix_resume(
-        parsed,
-        (payload.job_text or "")[: settings.MAX_JOB_TEXT_CHARS],
-        locale=payload.locale or "en",
-    )
+    try:
+        fix_result = await ATSAutoFixer.auto_fix_resume(
+            parsed,
+            (payload.job_text or "")[: settings.MAX_JOB_TEXT_CHARS],
+            locale=payload.locale or "en",
+        )
+    except EngineUnavailableError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
     clean_data = fix_result["ats_clean_data"]
     perfected_score = fix_result["perfected_score"]
 

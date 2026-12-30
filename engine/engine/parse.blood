@@ -1,0 +1,411 @@
+namespace ats_engine.parse
+
+// Plain-text CV parser: a faithful port of ATSParser.parse_plain_text,
+// _extract_contact_info (ats_parser.py) and sections.py. Absent
+// contact fields are "" (a match can never be empty, so the sentinel
+// is unambiguous). See DISENO-P3.md.
+
+pub struct ContactInfo {
+    email: str,
+    phone: str,
+    linkedin: str,
+    github: str,
+}
+
+pub struct Section {
+    name: str,
+    content: str,
+}
+
+pub struct ParsedCv {
+    raw_text: str,
+    contact: ContactInfo,
+    sections: Vec<Section>,
+    // Layout metadata of the parse dict (score_all reads these):
+    // the plain-text entry constants are 1 / false / false, and the
+    // serve surface (P8a) supplies the stored values for PDF/DOCX
+    // parses. total_pages is already resolved with Python's
+    // `get("total_pages", 1) or 1` by whoever builds the record.
+    total_pages: i64,
+    is_multi_column: bool,
+    has_tables: bool,
+}
+
+// ---------- sections ----------
+
+// sections.py _normalize_header: another normalization, NOT the
+// synonyms one — after lower+strip-accents, everything outside
+// [a-z0-9 ] becomes a space, runs collapse, trim.
+pub fn normalize_header(tt: ats_engine.text.TextTables, line: str) -> str {
+    let base = ats_engine.text.norm_keep_ws_with(tt, ats_engine.text.trim_ws(line))
+    let out: Vec<u32> = []
+    let last_space = true
+    for cp in ats_engine.text.to_cps(base) {
+        let keep = (cp >= 0x61 && cp <= 0x7A) || (cp >= 0x30 && cp <= 0x39)
+        if keep {
+            out.push(cp)
+            last_space = false
+        } else if !last_space {
+            out.push(0x20)
+            last_space = true
+        }
+    }
+    if out.len() > 0 && out[out.len() - 1] == 0x20 {
+        let cut: Vec<u32> = []
+        let i: u64 = 0
+        while i + 1 < out.len() {
+            cut.push(out[i])
+            i += 1
+        }
+        ats_engine.text.from_cps(cut)
+    } else {
+        ats_engine.text.from_cps(out)
+    }
+}
+
+pub fn detect_section_header(tt: ats_engine.text.TextTables, line: str) -> str {
+    let trimmed = ats_engine.text.trim_ws(line)
+    if trimmed.len() == 0 {
+        ""
+    } else if ats_engine.text.to_cps(trimmed).len() > 48 {
+        ""
+    } else if ats_engine.text.split_ws(trimmed).len() > 4 {
+        ""
+    } else {
+        let norm = normalize_header(tt, trimmed)
+        let aliases = ats_engine.sectionsdata.aliases()
+        let sections = ats_engine.sectionsdata.sections()
+        let found = ""
+        let i: u64 = 0
+        while i < aliases.len() {
+            if aliases[i] == norm {
+                found = sections[i].clone()
+            }
+            i += 1
+        }
+        found
+    }
+}
+
+priv fn split_lines(text: str) -> Vec<str> {
+    let cps = ats_engine.text.to_cps(text)
+    let out: Vec<str> = []
+    let cur: Vec<u32> = []
+    for cp in cps {
+        if cp == 0x0A {
+            out.push(ats_engine.text.from_cps(cur))
+            cur = []
+        } else {
+            cur.push(cp)
+        }
+    }
+    out.push(ats_engine.text.from_cps(cur))
+    out
+}
+
+priv fn join_lines(lines: Vec<str>, from: u64, to: u64) -> str {
+    let out: str = ""
+    let i = from
+    while i < to {
+        if i > from {
+            out.push("\n")
+        }
+        out.push(lines[i])
+        i += 1
+    }
+    out
+}
+
+pub fn extract_sections(tt: ats_engine.text.TextTables, text: str) -> Vec<Section> {
+    let lines = split_lines(text)
+    let hit_lines: Vec<u64> = []
+    let hit_names: Vec<str> = []
+    let i: u64 = 0
+    while i < lines.len() {
+        let sec = detect_section_header(tt, lines[i])
+        if sec.len() > 0 {
+            let dup = hit_names.len() > 0
+                && hit_names[hit_names.len() - 1] == sec
+                && hit_lines[hit_lines.len() - 1] == i - 1
+            if !dup {
+                hit_lines.push(i)
+                hit_names.push(sec)
+            }
+        }
+        i += 1
+    }
+    let out: Vec<Section> = []
+    let h: u64 = 0
+    while h < hit_lines.len() {
+        let start = hit_lines[h]
+        let end = if h + 1 < hit_lines.len() { hit_lines[h + 1] } else { lines.len() }
+        let content = ats_engine.text.trim_ws(join_lines(lines, start + 1, end))
+        let name = hit_names[h].clone()
+        let have = false
+        let idx: u64 = 0
+        let j: u64 = 0
+        while j < out.len() {
+            if out[j].name == name {
+                have = true
+                idx = j
+            }
+            j += 1
+        }
+        if have {
+            if out[idx].content.len() > 0 {
+                let joined: str = "${out[idx].content}\n${content}"
+                let merged = ats_engine.text.trim_ws(joined)
+                out[idx] = Section { name: name, content: merged }
+            } else {
+                out[idx] = Section { name: name, content: content }
+            }
+        } else {
+            out.push(Section { name: name, content: content })
+        }
+        h += 1
+    }
+    out
+}
+
+// ---------- contact ----------
+
+priv fn is_local_char(cp: u32) -> bool {
+    (cp >= 0x30 && cp <= 0x39) || (cp >= 0x41 && cp <= 0x5A) || (cp >= 0x61 && cp <= 0x7A)
+        || cp == 0x5F || cp == 0x2E || cp == 0x2B || cp == 0x2D
+}
+
+priv fn is_domain_char(cp: u32) -> bool {
+    (cp >= 0x30 && cp <= 0x39) || (cp >= 0x41 && cp <= 0x5A) || (cp >= 0x61 && cp <= 0x7A)
+        || cp == 0x2D || cp == 0x2E
+}
+
+priv fn is_slug_char(cp: u32) -> bool {
+    (cp >= 0x30 && cp <= 0x39) || (cp >= 0x41 && cp <= 0x5A) || (cp >= 0x61 && cp <= 0x7A)
+        || cp == 0x2D || cp == 0x5F
+}
+
+priv fn sub_str(cps: Vec<u32>, a: u64, b: u64) -> str {
+    let out: Vec<u32> = []
+    let i = a
+    while i < b {
+        out.push(cps[i])
+        i += 1
+    }
+    ats_engine.text.from_cps(out)
+}
+
+priv fn find_email(cps: Vec<u32>) -> str {
+    let i: u64 = 0
+    while i < cps.len() {
+        if cps[i] == 0x40 {
+            let s = i
+            while s > 0 && is_local_char(cps[s - 1]) {
+                s -= 1
+            }
+            if s < i {
+                let e = i + 1
+                while e < cps.len() && is_domain_char(cps[e]) {
+                    e += 1
+                }
+                let rlen = e - (i + 1)
+                let p: u64 = 0
+                let dot: i64 = -1
+                while p < rlen {
+                    if cps[i + 1 + p] == 0x2E {
+                        dot = p.to_i64()
+                        p = rlen
+                    } else {
+                        p += 1
+                    }
+                }
+                if dot >= 1 && dot.to_u64() <= rlen - 2 {
+                    return sub_str(cps, s, e)
+                }
+            }
+        }
+        i += 1
+    }
+    ""
+}
+
+priv fn is_sep(cp: u32) -> bool {
+    cp == 0x2D || cp == 0x2E || ats_engine.text.is_ws(cp)
+}
+
+priv fn digit_run(cps: Vec<u32>, pos: u64) -> u64 {
+    let n: u64 = 0
+    while pos + n < cps.len() && ats_engine.text.is_digit_cp(cps[pos + n]) {
+        n += 1
+    }
+    n
+}
+
+// One phone group (paren? digits{2,4} paren? sep?) with the regex's
+// greedy variant order, recursing into the rest of the pattern.
+priv fn phone_groups(cps: Vec<u32>, pos: u64, done: u64) -> i64 {
+    if done < 4 {
+        let open_opts: Vec<bool> = if pos < cps.len() && cps[pos] == 0x28 { [true, false] } else { [false] }
+        for op in open_opts {
+            let p1 = pos + (if op { 1 } else { 0 })
+            let run = digit_run(cps, p1)
+            if run >= 2 {
+                let top = if run > 4 { 4 } else { run }
+                let dl = top
+                while dl >= 2 {
+                    let p2 = p1 + dl
+                    let close_opts: Vec<bool> = if p2 < cps.len() && cps[p2] == 0x29 { [true, false] } else { [false] }
+                    for cl in close_opts {
+                        let p3 = p2 + (if cl { 1 } else { 0 })
+                        let sep_opts: Vec<bool> = if p3 < cps.len() && is_sep(cps[p3]) { [true, false] } else { [false] }
+                        for sp in sep_opts {
+                            let p4 = p3 + (if sp { 1 } else { 0 })
+                            let r = phone_groups(cps, p4, done + 1)
+                            if r >= 0 {
+                                return r
+                            }
+                        }
+                    }
+                    dl -= 1
+                }
+            }
+        }
+    }
+    if done >= 2 {
+        let run = digit_run(cps, pos)
+        if run >= 2 {
+            let take = if run > 4 { 4 } else { run }
+            return (pos + take).to_i64()
+        }
+    }
+    -1
+}
+
+priv fn phone_at(cps: Vec<u32>, s: u64) -> i64 {
+    if s < cps.len() && cps[s] == 0x2B {
+        let run = digit_run(cps, s + 1)
+        if run >= 1 {
+            let top = if run > 3 { 3 } else { run }
+            let pl = top
+            while pl >= 1 {
+                let p = s + 1 + pl
+                let sep_opts: Vec<bool> = if p < cps.len() && is_sep(cps[p]) { [true, false] } else { [false] }
+                for sp in sep_opts {
+                    let r = phone_groups(cps, p + (if sp { 1 } else { 0 }), 0)
+                    if r >= 0 {
+                        return r
+                    }
+                }
+                pl -= 1
+            }
+        }
+    }
+    phone_groups(cps, s, 0)
+}
+
+priv fn find_phone(cps: Vec<u32>) -> str {
+    let matches: Vec<str> = []
+    let s: u64 = 0
+    while s < cps.len() {
+        let e = phone_at(cps, s)
+        if e > s.to_i64() {
+            matches.push(sub_str(cps, s, e.to_u64()))
+            s = e.to_u64()
+        } else {
+            s += 1
+        }
+    }
+    for m in matches {
+        let digits: u64 = 0
+        for cp in ats_engine.text.to_cps(m) {
+            if ats_engine.text.is_digit_cp(cp) {
+                digits += 1
+            }
+        }
+        if digits >= 8 && digits <= 15 {
+            return ats_engine.text.trim_ws(m)
+        }
+    }
+    ""
+}
+
+priv fn starts_with_at(cps: Vec<u32>, pos: u64, lit: str) -> bool {
+    let l = ats_engine.text.to_cps(lit)
+    if pos + l.len() > cps.len() {
+        false
+    } else {
+        let ok = true
+        let i: u64 = 0
+        while i < l.len() {
+            if cps[pos + i] != l[i] {
+                ok = false
+            }
+            i += 1
+        }
+        ok
+    }
+}
+
+priv fn find_slug(cps: Vec<u32>, site: str, prefixes: Vec<str>) -> str {
+    let i: u64 = 0
+    while i < cps.len() {
+        if starts_with_at(cps, i, site) {
+            let base = i + ats_engine.text.to_cps(site).len()
+            for pre in prefixes {
+                if starts_with_at(cps, base, pre) {
+                    let start = base + ats_engine.text.to_cps(pre).len()
+                    let e = start
+                    while e < cps.len() && is_slug_char(cps[e]) {
+                        e += 1
+                    }
+                    if e > start {
+                        return sub_str(cps, start, e)
+                    }
+                }
+            }
+        }
+        i += 1
+    }
+    ""
+}
+
+pub fn extract_contact(text: str) -> ContactInfo {
+    let cps = ats_engine.text.to_cps(text)
+    ContactInfo {
+        email: find_email(cps),
+        phone: find_phone(cps),
+        linkedin: find_slug(cps, "linkedin.com/", ["in/", "pub/"]),
+        github: find_slug(cps, "github.com/", [""]),
+    }
+}
+
+// ---------- the parse ----------
+
+pub fn parse_plain_text(tt: ats_engine.text.TextTables, text: str) -> ParsedCv {
+    ParsedCv {
+        raw_text: text.clone(),
+        contact: extract_contact(text),
+        sections: extract_sections(tt, text),
+        total_pages: 1,
+        is_multi_column: false,
+        has_tables: false,
+    }
+}
+
+priv fn field(v: str) -> str {
+    if v.len() == 0 { "-" } else { v.clone() }
+}
+
+// Canonical serialization v1 of the parse (any twin reproduces it).
+pub fn render_parsed(cv: ParsedCv) -> str {
+    let out: str = ""
+    out.push("contact|email|${field(cv.contact.email)}\n")
+    out.push("contact|phone|${field(cv.contact.phone)}\n")
+    out.push("contact|linkedin|${field(cv.contact.linkedin)}\n")
+    out.push("contact|github|${field(cv.contact.github)}\n")
+    for sec in cv.sections {
+        out.push("== section ${sec.name}\n")
+        out.push(sec.content)
+        out.push("\n")
+    }
+    out
+}

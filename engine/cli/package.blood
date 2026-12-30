@@ -1,0 +1,8 @@
+Package {
+    name: "ats_engine_cli"
+    version: "0.1.0"
+    entry: "ats_engine_cli.main"
+    deps: [
+        Dep { name: "ats_engine", source: .Path { path: "../engine" } }
+    ]
+}

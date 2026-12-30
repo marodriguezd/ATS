@@ -1,0 +1,4 @@
+Backend Python Developer
+Required: Python, FastAPI or Django, PostgreSQL, Docker, Git, REST API design, pytest.
+Preferred: AWS, Kubernetes, CI/CD, Redis.
+We work with agile teams and GitHub Actions for continuous integration.

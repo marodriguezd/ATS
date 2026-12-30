@@ -1,0 +1,8 @@
+María García
+Analista de Datos
+EXPERIENCIA LABORAL
+Analista de datos en Grupo Norte (2021-2024). Informes con SQL y Python, limpieza de datos con pandas y cuadros de mando en Power BI. Automatización de informes mensuales.
+HABILIDADES TÉCNICAS
+SQL, Python, pandas, Power BI, Excel, Git
+FORMACIÓN ACADÉMICA
+Grado en Estadística.

@@ -1,0 +1,29 @@
+namespace ats_engine
+
+test "section headers: accents and punctuation (P3)" {
+    assert ats_engine.parse.detect_section_header(ats_engine.text.build_text_tables(), "Formación Académica") == "education"
+    assert ats_engine.parse.detect_section_header(ats_engine.text.build_text_tables(), "EXPERIENCE:") == "experience"
+    assert ats_engine.parse.detect_section_header(ats_engine.text.build_text_tables(), "Habilidades") == "skills"
+    assert ats_engine.parse.detect_section_header(ats_engine.text.build_text_tables(), "— Proyectos —") == "projects"
+}
+
+test "section headers: rejected lines (P3)" {
+    assert ats_engine.parse.detect_section_header(ats_engine.text.build_text_tables(), "A very long header line with words") == ""
+    assert ats_engine.parse.detect_section_header(ats_engine.text.build_text_tables(), "") == ""
+    assert ats_engine.parse.detect_section_header(ats_engine.text.build_text_tables(), "Random sentence here") == ""
+}
+
+test "contact scanners: domain dot and phone length (P3)" {
+    let c1 = ats_engine.parse.extract_contact("mail me at a@b or call 612 345")
+    assert c1.email == ""
+    assert c1.phone == ""
+    let c2 = ats_engine.parse.extract_contact("mail me at a@b.co or call +34 612 34 56 78")
+    assert c2.email == "a@b.co"
+    assert c2.phone == "+34 612 34 56 78"
+}
+
+test "contact scanners: slugs (P3)" {
+    let c = ats_engine.parse.extract_contact("see linkedin.com/in/maria-garcia and github.com/marodriguezd")
+    assert c.linkedin == "maria-garcia"
+    assert c.github == "marodriguezd"
+}

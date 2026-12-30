@@ -1,0 +1,351 @@
+namespace ats_engine.extract
+
+// Job keyword extraction: a faithful port of _split_job_zones and
+// _extract_job_keywords (backend/app/core/scorer.py), R-1 fix included
+// (the frequency filter searches inside the found phrase). All offsets
+// and boundaries are computed in codepoint space; see DISENO-P2.md.
+
+
+
+pub struct ExtractedKw {
+    keyword: str,
+    tag: str,
+    source: str,
+}
+
+priv fn markers() -> Vec<str> {
+    ["nice to have", "preferred", "plus", "valorable", "valoraremos", "se valorara", "deseable", "bonus"]
+}
+
+priv fn contains_cps(hay: Vec<u32>, needle: Vec<u32>) -> bool {
+    if needle.len() == 0 || needle.len() > hay.len() {
+        false
+    } else {
+        let found = false
+        let i = 0
+        while i + needle.len() <= hay.len() {
+            let same = true
+            let j = 0
+            while j < needle.len() {
+                if hay[i + j] != needle[j] {
+                    same = false
+                }
+                j += 1
+            }
+            if same {
+                found = true
+            }
+            i += 1
+        }
+        found
+    }
+}
+
+priv fn find_cps(hay: Vec<u32>, needle: Vec<u32>) -> (bool, u64) {
+    if needle.len() == 0 || needle.len() > hay.len() {
+        (false, 0)
+    } else {
+        let found = false
+        let at: u64 = 0
+        let i = 0
+        while i + needle.len() <= hay.len() && !found {
+            let same = true
+            let j = 0
+            while j < needle.len() {
+                if hay[i + j] != needle[j] {
+                    same = false
+                }
+                j += 1
+            }
+            if same {
+                found = true
+                at = i
+            }
+            i += 1
+        }
+        (found, at)
+    }
+}
+
+// re.search(r"\b<escaped needle>\b", hay): the \b assertions compare
+// the wordness of the neighbouring text characters with the wordness
+// of the needle's own edge characters.
+pub fn phrase_present(needle: Vec<u32>, hay: Vec<u32>) -> bool {
+    if needle.len() == 0 || needle.len() > hay.len() {
+        false
+    } else {
+        let hit = false
+        let i = 0
+        while i + needle.len() <= hay.len() {
+            let same = true
+            let j = 0
+            while j < needle.len() {
+                if hay[i + j] != needle[j] {
+                    same = false
+                }
+                j += 1
+            }
+            if same {
+                let left_word = i > 0 && ats_engine.text.is_word_cp(hay[i - 1])
+                let left_ok = left_word != ats_engine.text.is_word_cp(needle[0])
+                let end = i + needle.len()
+                let right_word = end < hay.len() && ats_engine.text.is_word_cp(hay[end])
+                let right_ok = right_word != ats_engine.text.is_word_cp(needle[needle.len() - 1])
+                if left_ok && right_ok {
+                    hit = true
+                }
+            }
+            i += 1
+        }
+        hit
+    }
+}
+
+pub fn split_zones(tt: ats_engine.text.TextTables, job_text: str) -> (str, str) {
+    let norm = ats_engine.text.to_cps(ats_engine.text.norm_keep_ws_with(tt, job_text))
+    let orig = ats_engine.text.to_cps(job_text)
+    let have = false
+    let cut: u64 = 0
+    for m in markers() {
+        let res = find_cps(norm, ats_engine.text.to_cps(m))
+        if res.0 && (!have || res.1 < cut) {
+            have = true
+            cut = res.1
+        }
+    }
+    if !have {
+        (job_text.clone(), "")
+    } else {
+        let req: Vec<u32> = []
+        let pref: Vec<u32> = []
+        let i = 0
+        while i < orig.len() {
+            if i < cut {
+                req.push(orig[i])
+            } else {
+                pref.push(orig[i])
+            }
+            i += 1
+        }
+        (ats_engine.text.from_cps(req), ats_engine.text.from_cps(pref))
+    }
+}
+
+priv fn freq_index(words: Vec<str>, w: str) -> u64 {
+    let idx = words.len()
+    let i = 0
+    while i < words.len() {
+        if words[i] == w {
+            idx = i
+        }
+        i += 1
+    }
+    idx
+}
+
+priv fn contains_str(hay: str, needle: str) -> bool {
+    contains_cps(ats_engine.text.to_cps(hay), ats_engine.text.to_cps(needle))
+}
+
+priv fn in_list(list: Vec<str>, w: str) -> bool {
+    for x in list {
+        if x == w {
+            return true
+        }
+    }
+    false
+}
+
+// Maximal runs of [a-z] in the normalized text, kept when the regex
+// \b[a-z]{3,20}\b would match them: length 3..20 and \b at both ends
+// (neighbours outside the run must be non-word).
+priv fn freq_words(full: Vec<u32>) -> Vec<str> {
+    let out: Vec<str> = []
+    let i = 0
+    while i < full.len() {
+        let cp = full[i]
+        if cp >= 0x61 && cp <= 0x7A {
+            let start = i
+            while i < full.len() && full[i] >= 0x61 && full[i] <= 0x7A {
+                i += 1
+            }
+            let len = i - start
+            let left_ok = start == 0 || !ats_engine.text.is_word_cp(full[start - 1])
+            let right_ok = i >= full.len() || !ats_engine.text.is_word_cp(full[i])
+            if len >= 3 && len <= 20 && left_ok && right_ok {
+                let run: Vec<u32> = []
+                let k = start
+                while k < i {
+                    run.push(full[k])
+                    k += 1
+                }
+                out.push(ats_engine.text.from_cps(run))
+            }
+        } else {
+            i += 1
+        }
+    }
+    out
+}
+
+// Maximal runs of [A-Z] in the ORIGINAL text, \b[A-Z]{2,6}\b.
+priv fn acronyms(job_text: str) -> Vec<str> {
+    let cps = ats_engine.text.to_cps(job_text)
+    let out: Vec<str> = []
+    let i = 0
+    while i < cps.len() {
+        let cp = cps[i]
+        if cp >= 0x41 && cp <= 0x5A {
+            let start = i
+            while i < cps.len() && cps[i] >= 0x41 && cps[i] <= 0x5A {
+                i += 1
+            }
+            let len = i - start
+            let left_ok = start == 0 || !ats_engine.text.is_word_cp(cps[start - 1])
+            let right_ok = i >= cps.len() || !ats_engine.text.is_word_cp(cps[i])
+            if len >= 2 && len <= 6 && left_ok && right_ok {
+                let run: Vec<u32> = []
+                let k = start
+                while k < i {
+                    run.push(cps[k] + 32)
+                    k += 1
+                }
+                out.push(ats_engine.text.from_cps(run))
+            }
+        } else {
+            i += 1
+        }
+    }
+    out
+}
+
+priv fn tag_for(pn: Vec<u32>, pref_norm: str, pref_cps: Vec<u32>, req_cps: Vec<u32>) -> str {
+    if pref_norm.len() > 0 && phrase_present(pn, pref_cps) {
+        "PREFERRED"
+    } else if phrase_present(pn, req_cps) {
+        "REQUIRED"
+    } else {
+        "CONTEXTUAL"
+    }
+}
+
+pub fn extract_keywords(tt: ats_engine.text.TextTables, job_text: str) -> Vec<ExtractedKw> {
+    let zones = split_zones(tt, job_text)
+    let req_norm = ats_engine.text.norm_keep_ws_with(tt, zones.0)
+    let pref_norm = ats_engine.text.norm_keep_ws_with(tt, zones.1)
+    let full_norm = ats_engine.text.norm_keep_ws_with(tt, job_text)
+    let req_cps = ats_engine.text.to_cps(req_norm)
+    let pref_cps = ats_engine.text.to_cps(pref_norm)
+    let full_cps = ats_engine.text.to_cps(full_norm)
+    let stopwords = ats_engine.extractdata.stopwords()
+    let found: Vec<ExtractedKw> = []
+    let seen: Vec<str> = []
+
+    for phrase in ats_engine.extractdata.key_phrases() {
+        let pn = ats_engine.text.strip_accents_with(tt, phrase)
+        if phrase_present(ats_engine.text.to_cps(pn), full_cps) && !in_list(seen, phrase) {
+            seen.push(phrase.clone())
+            found.push(ExtractedKw { keyword: phrase.clone(), tag: tag_for(ats_engine.text.to_cps(pn), pref_norm, pref_cps, req_cps), source: "phrase" })
+        }
+    }
+
+    // freq: insertion-ordered (word, count) pairs
+    let words_seen: Vec<str> = []
+    let counts: Vec<i64> = []
+    for w in freq_words(full_cps) {
+        if in_list(stopwords, w) || ats_engine.text.to_cps(w).len() <= 3 {
+            continue
+        }
+        let covered = false
+        for f in found {
+            if contains_str(f.keyword, w) {
+                covered = true
+            }
+        }
+        if !covered {
+            let idx = freq_index(words_seen, w)
+            if idx < words_seen.len() {
+                counts[idx] = counts[idx] + 1
+            } else {
+                words_seen.push(w.clone())
+                counts.push(1)
+            }
+        }
+    }
+    let i = 0
+    while i < words_seen.len() {
+        if in_list(ats_engine.extractdata.priority_terms(), words_seen[i]) {
+            counts[i] = counts[i] * 3
+        }
+        i += 1
+    }
+    for kw in ats_engine.extractdata.tech_keywords() {
+        if phrase_present(ats_engine.text.to_cps(kw), full_cps) {
+            let idx = freq_index(words_seen, kw)
+            if idx < words_seen.len() {
+                counts[idx] = counts[idx] + 5
+            } else {
+                words_seen.push(kw.clone())
+                counts.push(5)
+            }
+        }
+    }
+    for acr in acronyms(job_text) {
+        if !in_list(stopwords, acr) {
+            let idx = freq_index(words_seen, acr)
+            if idx < words_seen.len() {
+                counts[idx] = counts[idx] + 4
+            } else {
+                words_seen.push(acr.clone())
+                counts.push(4)
+            }
+        }
+    }
+
+    // stable ranking by count desc: repeated first-max selection
+    let remaining: Vec<i64> = []
+    let k = 0
+    while k < counts.len() {
+        remaining.push(counts[k])
+        k += 1
+    }
+    let ranked: Vec<str> = []
+    let left = words_seen.len()
+    while left > 0 {
+        let best: u64 = 0
+        let best_val: i64 = -1
+        let j: u64 = 0
+        while j < words_seen.len() {
+            if remaining[j] > best_val {
+                best_val = remaining[j]
+                best = j
+            }
+            j += 1
+        }
+        ranked.push(words_seen[best].clone())
+        remaining[best] = -1
+        left -= 1
+    }
+
+    let room: u64 = if found.len() >= 14 { 0 } else { 14 - found.len() }
+    let t: u64 = 0
+    while t < room && t < ranked.len() {
+        let w = ranked[t]
+        if !in_list(seen, w) {
+            seen.push(w.clone())
+            found.push(ExtractedKw { keyword: w.clone(), tag: tag_for(ats_engine.text.to_cps(w), pref_norm, pref_cps, req_cps), source: "frequency" })
+        }
+        t += 1
+    }
+    if found.len() > 14 {
+        let cut: Vec<ExtractedKw> = []
+        let q: u64 = 0
+        while q < 14 {
+            cut.push(found[q].clone())
+            q += 1
+        }
+        cut
+    } else {
+        found
+    }
+}

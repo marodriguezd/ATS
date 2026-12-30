@@ -1,0 +1,14 @@
+John Doe
+john@doe.com
+
+EXPERIENCE:
+Built things.
+
+WORK     EXPERIENCE
+More jobs.
+
+— Skills —
+Python.
+
+Projects
+A robot.

@@ -1,0 +1,113 @@
+== job 0
+python|REQUIRED|frequency
+rest|REQUIRED|frequency
+aws|PREFERRED|frequency
+fastapi|REQUIRED|frequency
+postgresql|REQUIRED|frequency
+docker|REQUIRED|frequency
+kubernetes|PREFERRED|frequency
+django|REQUIRED|frequency
+pytest|REQUIRED|frequency
+redis|PREFERRED|frequency
+agile|PREFERRED|frequency
+github|PREFERRED|frequency
+ci/cd|PREFERRED|frequency
+git|REQUIRED|frequency
+== job 1
+machine learning|PREFERRED|phrase
+bases de datos|REQUIRED|phrase
+aws|PREFERRED|frequency
+sql|REQUIRED|frequency
+python|REQUIRED|frequency
+postgresql|REQUIRED|frequency
+pandas|REQUIRED|frequency
+bi|REQUIRED|frequency
+analista|REQUIRED|frequency
+requisitos|REQUIRED|frequency
+avanzado|REQUIRED|frequency
+experiencia|REQUIRED|frequency
+visualizacion|REQUIRED|frequency
+== job 2
+machine learning|PREFERRED|phrase
+sql|REQUIRED|frequency
+python|REQUIRED|frequency
+github|PREFERRED|frequency
+senior|REQUIRED|frequency
+data|REQUIRED|frequency
+analyst|REQUIRED|frequency
+required|REQUIRED|frequency
+skills|REQUIRED|frequency
+tableau|REQUIRED|frequency
+statistics|REQUIRED|frequency
+stakeholder|REQUIRED|frequency
+communication|REQUIRED|frequency
+== job 3
+aws|PREFERRED|frequency
+kubernetes|REQUIRED|frequency
+postgresql|REQUIRED|frequency
+github|REQUIRED|frequency
+terraform|PREFERRED|frequency
+ci/cd|REQUIRED|frequency
+ci|REQUIRED|frequency
+cd|REQUIRED|frequency
+platform|REQUIRED|frequency
+engineer|REQUIRED|frequency
+required|REQUIRED|frequency
+administration|REQUIRED|frequency
+pipelines|REQUIRED|frequency
+preferred|PREFERRED|frequency
+== job 4
+machine learning|REQUIRED|phrase
+keyword|REQUIRED|frequency
+hiring|REQUIRED|frequency
+core|REQUIRED|frequency
+role|REQUIRED|frequency
+systems|REQUIRED|frequency
+daily|REQUIRED|frequency
+stuffing|REQUIRED|frequency
+happens|REQUIRED|frequency
+== job 5
+rest|REQUIRED|frequency
+aws|REQUIRED|frequency
+sql|REQUIRED|frequency
+api|REQUIRED|frequency
+ml|PREFERRED|frequency
+buscamos|REQUIRED|frequency
+perfil|REQUIRED|frequency
+valorable|PREFERRED|frequency
+conocimientos|PREFERRED|frequency
+apis|PREFERRED|frequency
+== job 6
+machine learning|REQUIRED|phrase
+data|REQUIRED|frequency
+analysis|REQUIRED|frequency
+experience|REQUIRED|frequency
+required|REQUIRED|frequency
+== job 7
+hola|REQUIRED|frequency
+== job 8
+python|PREFERRED|frequency
+surplus|PREFERRED|frequency
+join|REQUIRED|frequency
+team|PREFERRED|frequency
+building|PREFERRED|frequency
+tools|PREFERRED|frequency
+daily|PREFERRED|frequency
+== job 9
+python|REQUIRED|frequency
+docker|REQUIRED|frequency
+== job 10
+python|REQUIRED|frequency
+typescript|REQUIRED|frequency
+java|REQUIRED|frequency
+alpha|REQUIRED|frequency
+beta|REQUIRED|frequency
+gamma|REQUIRED|frequency
+delta|REQUIRED|frequency
+rust|REQUIRED|frequency
+epsilon|REQUIRED|frequency
+zeta|REQUIRED|frequency
+theta|REQUIRED|frequency
+iota|REQUIRED|frequency
+kappa|REQUIRED|frequency
+lambda|REQUIRED|frequency

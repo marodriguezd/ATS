@@ -1,0 +1,8 @@
+Package {
+    name: "bench"
+    version: "0.1.0"
+    entry: "bench.main"
+    deps: [
+        Dep { name: "ats_engine", source: .Path { path: "../engine" } }
+    ]
+}

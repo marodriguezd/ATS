@@ -1,0 +1,125 @@
+namespace ats_engine
+
+// localize_issue (P8a): the cases the plain-text path never
+// exercised, checked against the real messages.py semantics.
+
+priv fn iss(fields: Vec<ats_engine.issues.JField>) -> ats_engine.issues.Issue {
+    ats_engine.issues.Issue { fields: fields.clone() }
+}
+
+priv fn f_str(name: str, v: str) -> ats_engine.issues.JField {
+    ats_engine.issues.JField { name: name.clone(), value: .JStr(v.clone()) }
+}
+
+priv fn f_num(name: str, v: str) -> ats_engine.issues.JField {
+    ats_engine.issues.JField { name: name.clone(), value: .JNum(v.clone()) }
+}
+
+priv fn msg_of(i: ats_engine.issues.Issue) -> str {
+    ats_engine.issues.field_str(i.fields, "message")
+}
+
+test "localize: multi_column_detected renders {page} from the page field (P8a)" {
+    let im = ats_engine.issues.build_issue_msgs("es")
+    let tm = ats_engine.issues.build_type_map()
+    let stored = iss([
+        f_str("type", "multi_column_detected"),
+        f_str("severity", "high"),
+        f_str("message", "texto guardado"),
+        f_num("page", "2"),
+    ])
+    let out = ats_engine.issues.localize_issue(im, tm, stored)
+    assert msg_of(out) == "Página 2: Posible diseño a doble columna. Los parsers ATS suelen mezclar el texto de izquierda a derecha de forma incoherente."
+    // everything else round-trips untouched
+    assert ats_engine.issues.field_str(out.fields, "severity") == "high"
+    assert ats_engine.issues.has_field(out.fields, "page")
+}
+
+test "localize: multi_column_detected without page keeps the stored message (P8a)" {
+    let im = ats_engine.issues.build_issue_msgs("en")
+    let tm = ats_engine.issues.build_type_map()
+    let stored = iss([
+        f_str("type", "multi_column_detected"),
+        f_str("severity", "high"),
+        f_str("message", "stored text"),
+    ])
+    let out = ats_engine.issues.localize_issue(im, tm, stored)
+    assert msg_of(out) == "stored text"
+}
+
+test "localize: table_detected splits by source (P8a)" {
+    let im = ats_engine.issues.build_issue_msgs("en")
+    let tm = ats_engine.issues.build_type_map()
+    let pdf = iss([
+        f_str("type", "table_detected"),
+        f_str("severity", "high"),
+        f_str("source", "pdf"),
+        f_str("message", "x"),
+        f_num("page", "1"),
+    ])
+    assert msg_of(ats_engine.issues.localize_issue(im, tm, pdf)) == "Page 1: Data tables detected. Many ATS fail to associate cell text in the correct order."
+    let docx = iss([
+        f_str("type", "table_detected"),
+        f_str("severity", "medium"),
+        f_str("source", "docx"),
+        f_str("message", "x"),
+    ])
+    assert msg_of(ats_engine.issues.localize_issue(im, tm, docx)) == "The document contains Word tables. Although DOCX is ATS-readable, complex tables can lose hierarchy."
+    // no source at all degrades to the pdf wording, like Python
+    let bare = iss([f_str("type", "table_detected"), f_str("message", "x"), f_num("page", "3")])
+    assert msg_of(ats_engine.issues.localize_issue(im, tm, bare)) == "Page 3: Data tables detected. Many ATS fail to associate cell text in the correct order."
+}
+
+test "localize: params-driven templates (parser_error, length_warning) (P8a)" {
+    let im = ats_engine.issues.build_issue_msgs("es")
+    let tm = ats_engine.issues.build_type_map()
+    let err = iss([
+        f_str("type", "parser_error"),
+        f_str("severity", "high"),
+        f_str("message", "viejo"),
+        ats_engine.issues.JField {
+            name: "params",
+            value: .JObj([f_str("detail", "RuntimeError")]),
+        },
+    ])
+    assert msg_of(ats_engine.issues.localize_issue(im, tm, err)) == "No se pudo extraer texto del PDF: RuntimeError"
+    let len = iss([
+        f_str("type", "length_warning"),
+        f_str("severity", "medium"),
+        f_num("page", "3"),
+        ats_engine.issues.JField {
+            name: "params",
+            value: .JObj([f_num("pages", "3")]),
+        },
+    ])
+    let out = ats_engine.issues.localize_issue(im, tm, len)
+    assert msg_of(out) == "Tu CV tiene 3 páginas. Se recomienda mantenerlo en 1 o máximo 2 páginas para candidatos senior."
+    // a params page wins over the field page (setdefault semantics)
+    let both = iss([
+        f_str("type", "length_warning"),
+        f_num("page", "9"),
+        ats_engine.issues.JField {
+            name: "params",
+            value: .JObj([f_num("pages", "4"), f_num("page", "5")]),
+        },
+    ])
+    let out2 = ats_engine.issues.localize_issue(im, tm, both)
+    assert ats_engine.issues.has_field(out2.fields, "message")
+}
+
+test "localize: unknown type and missing message field (P8a)" {
+    let im = ats_engine.issues.build_issue_msgs("es")
+    let tm = ats_engine.issues.build_type_map()
+    let alien = iss([
+        f_str("type", "alien_issue"),
+        f_str("severity", "high"),
+        f_str("message", "keep me"),
+    ])
+    assert msg_of(ats_engine.issues.localize_issue(im, tm, alien)) == "keep me"
+    // known type without a stored message gains one at the end
+    let bare = iss([f_str("type", "contact_missing"), f_str("severity", "high")])
+    let out = ats_engine.issues.localize_issue(im, tm, bare)
+    assert msg_of(out) == "No se detectó un correo electrónico accesible por texto plano. El ATS descartará tu perfil si no puede contactarte."
+    assert out.fields.len() == 3
+    assert out.fields[2].name == "message"
+}

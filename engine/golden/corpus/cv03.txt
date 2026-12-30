@@ -1,0 +1,6 @@
+Sam Dev
+Junior Developer
+EXPERIENCE
+Junior developer (2024-2025). Used git daily for version control and wrote shell scripts; ran ci checks locally before pushing. Deployed a small app to k8s on a home lab.
+SKILLS
+git, bash, ci, k8s, Postgres

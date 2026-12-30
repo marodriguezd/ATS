@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 
 from app.config import settings
 from app.core.ats_parser import ATSParser
+from app.core.engine_client import EngineUnavailableError
 from app.core.exporter import ATSExporter
 from app.db.models import Resume
 from app.db.session import get_db
@@ -93,6 +94,8 @@ async def upload_resume(
             file_type = "txt"
     except HTTPException:
         raise
+    except EngineUnavailableError as e:
+        raise HTTPException(status_code=503, detail=str(e)) from e
     except Exception as e:
         raise HTTPException(
             status_code=422, detail=f"Could not parse document: {type(e).__name__}"

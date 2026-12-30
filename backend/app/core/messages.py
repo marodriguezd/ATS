@@ -1,9 +1,12 @@
-"""Localized engine messages — single source of truth.
+"""Localized shell messages — single source of truth.
 
-The catalog lives in ``frontend/src/lib/i18n/engine_messages.json`` and is
-shared verbatim with the TypeScript standalone engine, so both engines emit
-identical analysis output per locale (parity is guardrail-tested). Locales
-are the closed set: es, en, de, fr, it, zh (Simplified Chinese).
+The catalog lives in ``frontend/src/lib/i18n/engine_messages.json``.
+This module serves the texts the Python shell itself renders (auto-fix
+warnings, LLM prompts and fallbacks). The analysis output per locale
+is produced by the Blood engine, which reads the same catalog through
+its generated data (``engine/msgdata.blood``); the catalog's closed
+locale set and key parity are guardrail-tested. Locales are the closed
+set: es, en, de, fr, it, zh (Simplified Chinese).
 """
 
 import json
@@ -22,19 +25,6 @@ _CATALOG_PATH = (
     / "i18n"
     / "engine_messages.json"
 )
-
-# Issue type -> (catalog key, params builder). The parser stores type +
-# params with each formatting issue so the audit layer can re-render the
-# message in the requested locale regardless of the parse-time locale.
-_ISSUE_KEYS = {
-    "table_detected": None,  # pdf vs docx wording differs; handled below
-    "multi_column_detected": "multi_column_detected",
-    "parser_error": "parser_error",
-    "parser_warning": "parser_warning",
-    "length_warning": "length_warning",
-    "contact_missing": "contact_missing",
-    "contact_warning": "contact_warning",
-}
 
 
 def normalize_locale(locale: str | None) -> str:
@@ -57,30 +47,3 @@ def messages(locale: str | None) -> dict[str, Any]:
 
 def render(template: str, **params: Any) -> str:
     return template.format(**params)
-
-
-def localize_issue(issue: dict[str, Any], locale: str | None) -> dict[str, Any]:
-    """Re-render a stored formatting issue's message in ``locale``.
-
-    Issues keep their stored message when the type is unknown, so older or
-    foreign payloads degrade gracefully.
-    """
-    msgs = messages(locale)["issues"]
-    itype = issue.get("type")
-    params = dict(issue.get("params") or {})
-    if "page" in issue:
-        params.setdefault("page", issue["page"])
-    if itype == "table_detected":
-        key = (
-            "table_detected_docx"
-            if issue.get("source") == "docx"
-            else "table_detected_pdf"
-        )
-    else:
-        key = _ISSUE_KEYS.get(itype or "")
-    if key and key in msgs:
-        try:
-            return {**issue, "message": render(msgs[key], **params)}
-        except (KeyError, IndexError):
-            return issue
-    return issue

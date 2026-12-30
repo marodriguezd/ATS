@@ -1,0 +1,93 @@
+== en-backend
+python|python|EXACT|experience|REQUIRED
+rest|rest|EXACT|experience|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+fastapi|fastapi|EXACT|experience|REQUIRED
+postgresql|postgresql|EXACT|experience|REQUIRED
+docker|docker|EXACT|experience|REQUIRED
+kubernetes|kubernetes|EXACT|experience|PREFERRED
+django|django|ABSENT|absent|REQUIRED
+pytest|testing|ALIAS|experience|REQUIRED
+redis|redis|EXACT|experience|PREFERRED
+agile|agile|ABSENT|absent|PREFERRED
+github|github|EXACT|experience|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|PREFERRED
+git|git|EXACT|skills_only|REQUIRED
+SCORE 72 COVERAGE 71 MATCHED 10/14
+== es-datos
+machine learning|machine learning|ABSENT|absent|PREFERRED
+bases de datos|bases de datos|ABSENT|absent|REQUIRED
+aws|aws|ABSENT|absent|PREFERRED
+sql|sql|EXACT|experience|REQUIRED
+python|python|EXACT|experience|REQUIRED
+postgresql|postgresql|RELATED|raw_only|REQUIRED
+pandas|pandas|EXACT|experience|REQUIRED
+bi|bi|EXACT|experience|REQUIRED
+analista|analista|EXACT|experience|REQUIRED
+requisitos|requisitos|ABSENT|absent|REQUIRED
+avanzado|avanzado|ABSENT|absent|REQUIRED
+experiencia|experiencia|EXACT|skills_only|REQUIRED
+visualizacion|visualizacion|ABSENT|absent|REQUIRED
+SCORE 50 COVERAGE 53 MATCHED 7/13
+== en-data
+machine learning|machine learning|ABSENT|absent|PREFERRED
+sql|sql|EXACT|experience|REQUIRED
+python|python|EXACT|experience|REQUIRED
+github|github|ABSENT|absent|PREFERRED
+senior|senior|ABSENT|absent|REQUIRED
+data|data|EXACT|experience|REQUIRED
+analyst|analyst|EXACT|experience|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+skills|skills|EXACT|skills_only|REQUIRED
+tableau|tableau|EXACT|experience|REQUIRED
+statistics|statistics|EXACT|skills_only|REQUIRED
+stakeholder|stakeholder|ABSENT|absent|REQUIRED
+communication|communication|ABSENT|absent|REQUIRED
+SCORE 53 COVERAGE 53 MATCHED 7/13
+== edge-precision
+aws|aws|ABSENT|absent|PREFERRED
+kubernetes|kubernetes|ALIAS|experience|REQUIRED
+postgresql|postgresql|ALIAS|skills_only|REQUIRED
+github|github|ABSENT|absent|REQUIRED
+terraform|terraform|ABSENT|absent|PREFERRED
+ci/cd|ci/cd|ABSENT|absent|REQUIRED
+ci|ci|EXACT|experience|REQUIRED
+cd|cd|ABSENT|absent|REQUIRED
+platform|platform|ABSENT|absent|REQUIRED
+engineer|engineer|ABSENT|absent|REQUIRED
+required|required|ABSENT|absent|REQUIRED
+administration|administration|ABSENT|absent|REQUIRED
+pipelines|pipelines|ABSENT|absent|REQUIRED
+preferred|preferred|ABSENT|absent|PREFERRED
+SCORE 21 COVERAGE 21 MATCHED 3/14
+== fixture-cases
+kw-postgres|ALIAS
+kw-k8s|ALIAS
+kw-cicd-variant|EXACT
+kw-git-vs-github|ABSENT
+kw-ci-vs-cicd|ABSENT
+kw-dam|ALIAS
+kw-azure-exact|EXACT
+kw-redis-exact|EXACT
+kw-fastapi-alias|ALIAS
+kw-llm-alias|ALIAS
+kw-genai-alias|ALIAS
+kw-spring-exact|EXACT
+kw-testing-alias|ALIAS
+kw-gcp-alias|ALIAS
+kw-nosql-exact|EXACT
+kw-deep-learning-alias|ALIAS
+kw-ai-alias|ALIAS
+kw-agile-alias|ALIAS
+kw-scrum-alias|ALIAS
+kw-microservices-alias|ALIAS
+kw-rest-related-graphql|RELATED
+kw-postgres-related-mysql|RELATED
+kw-react-spaced|ALIAS
+kw-nodejs-spaced|ALIAS
+kw-ml-spanish|ALIAS
+kw-github-exact|EXACT
+kw-gitlab-vs-git|ABSENT
+kw-git-exact|EXACT
+kw-kubernetes-absent|ABSENT
+kw-aws-alias|ALIAS

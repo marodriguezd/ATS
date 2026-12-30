@@ -1,0 +1,8 @@
+Jordan Lee
+Data Analyst
+EXPERIENCE
+Data Analyst at RetailCo (2020-2025). Built Tableau dashboards and SQL reports over Postgres warehouses; Python notebooks for forecasting. Presented insights to stakeholders.
+SKILLS
+SQL, Tableau, Python, Excel, Statistics, A/B testing
+EDUCATION
+MSc Data Science.

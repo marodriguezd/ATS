@@ -1,0 +1,307 @@
+namespace ats_engine.text
+
+// Text layer of the ATS keyword engine: lowering, accent stripping and
+// token normalization, mirrored step for step from
+// backend/app/core/synonyms.py (strip_accents / normalize_tech_token).
+
+pub fn to_cps(s: str) -> Vec<u32> {
+    // Manual UTF-8 decode (house precedent, SRT4U handmatch): str.chars()
+    // yields the refined Char type; the matchers want plain code points.
+    let out: Vec<u32> = []
+    let i: u64 = 0
+    while i < s.len() {
+        let b0 = s.byte(i).to_u32()
+        if b0 < 0x80 {
+            out.push(b0)
+            i += 1
+        } else if b0 < 0xE0 {
+            let b1 = s.byte(i + 1).to_u32()
+            out.push(((b0 & 0x1F) << 6) | (b1 & 0x3F))
+            i += 2
+        } else if b0 < 0xF0 {
+            let b1 = s.byte(i + 1).to_u32()
+            let b2 = s.byte(i + 2).to_u32()
+            out.push(((b0 & 0x0F) << 12) | ((b1 & 0x3F) << 6) | (b2 & 0x3F))
+            i += 3
+        } else {
+            let b1 = s.byte(i + 1).to_u32()
+            let b2 = s.byte(i + 2).to_u32()
+            let b3 = s.byte(i + 3).to_u32()
+            out.push(((b0 & 0x07) << 18) | ((b1 & 0x3F) << 12) | ((b2 & 0x3F) << 6) | (b3 & 0x3F))
+            i += 4
+        }
+    }
+    out
+}
+
+pub fn from_cps(cps: Vec<u32>) -> str {
+    let b = std.bytes.Bytes.new()
+    for cp in cps {
+        if cp < 0x80 {
+            b.push_byte(cp.to_u8())
+        } else if cp < 0x800 {
+            b.push_byte((0xC0 + (cp / 64)).to_u8())
+            b.push_byte((0x80 + (cp % 64)).to_u8())
+        } else if cp < 0x10000 {
+            b.push_byte((0xE0 + (cp / 4096)).to_u8())
+            b.push_byte((0x80 + ((cp / 64) % 64)).to_u8())
+            b.push_byte((0x80 + (cp % 64)).to_u8())
+        } else {
+            b.push_byte((0xF0 + (cp / 262144)).to_u8())
+            b.push_byte((0x80 + ((cp / 4096) % 64)).to_u8())
+            b.push_byte((0x80 + ((cp / 64) % 64)).to_u8())
+            b.push_byte((0x80 + (cp % 64)).to_u8())
+        }
+    }
+    b.to_str() ?? ""
+}
+
+pub fn is_ws(cp: u32) -> bool {
+    // The full Python \s repertoire on str (normalize collapses it and
+    // the loose token boundary uses it): ASCII controls, NEL, NBSP,
+    // Ogham space, the U+2000 family, line/paragraph separators, narrow
+    // NBSP, medium math space and the ideographic space. Word-pasted
+    // text brings U+2003/U+202F for real.
+    (cp >= 0x09 && cp <= 0x0D) || (cp >= 0x1C && cp <= 0x1F) || cp == 0x20
+        || cp == 0x85 || cp == 0xA0 || cp == 0x1680 || (cp >= 0x2000 && cp <= 0x200A)
+        || cp == 0x2028 || cp == 0x2029 || cp == 0x202F || cp == 0x205F || cp == 0x3000
+}
+
+// Case and decomposition come from the tables generated out of
+// unicodedata (ats_engine.textdata): lower_seq is Python's str.lower()
+// per codepoint (complete; U+0130 expands to i + combining dot, which
+// the NFD pass then reduces to i), nfd_base is the NFD decomposition
+// with Mn marks dropped (bounded to cp < 0x3000; see the generator).
+// The generated tables are rebuilt per string operation, never per
+// codepoint (a per-char rebuild measured ~20x slower); each public
+// string function builds a TextTables once and threads it through.
+pub struct TextTables {
+    lk: Vec<u32>,
+    lv: Vec<str>,
+    nk: Vec<u32>,
+    nv: Vec<str>,
+}
+
+pub fn build_text_tables() -> TextTables {
+    TextTables {
+        lk: ats_engine.textdata.lower_keys(),
+        lv: ats_engine.textdata.lower_vals(),
+        nk: ats_engine.textdata.nfd_keys(),
+        nv: ats_engine.textdata.nfd_vals(),
+    }
+}
+
+priv fn lookup_cp(keys: Vec<u32>, vals: Vec<str>, cp: u32) -> Vec<u32> {
+    let lo: u64 = 0
+    let hi: u64 = keys.len()
+    while lo < hi {
+        let mid = (lo + hi) / 2
+        if keys[mid] == cp {
+            return to_cps(vals[mid])
+        } else if keys[mid] < cp {
+            lo = mid + 1
+        } else {
+            hi = mid
+        }
+    }
+    [cp]
+}
+
+priv fn lower_seq(t: TextTables, cp: u32) -> Vec<u32> {
+    lookup_cp(t.lk, t.lv, cp)
+}
+
+priv fn nfd_base(t: TextTables, cp: u32) -> Vec<u32> {
+    lookup_cp(t.nk, t.nv, cp)
+}
+
+priv fn accent_base(t: TextTables, cp: u32) -> Vec<u32> {
+    nfd_base(t, cp)
+}
+
+pub fn lower_str_with(t: TextTables, s: str) -> str {
+    let out: Vec<u32> = []
+    for c in to_cps(s) {
+        for lc in lower_seq(t, c) {
+            out.push(lc)
+        }
+    }
+    from_cps(out)
+}
+
+pub fn strip_accents_with(t: TextTables, s: str) -> str {
+    let out: Vec<u32> = []
+    for c in to_cps(s) {
+        for m in accent_base(t, c) {
+            out.push(m)
+        }
+    }
+    from_cps(out)
+}
+
+priv fn collapse_ws(s: str) -> str {
+    let out: Vec<u32> = []
+    let in_run: bool = false
+    for c in to_cps(s) {
+        if is_ws(c) {
+            if !in_run {
+                out.push(0x20)
+            }
+            in_run = true
+        } else {
+            out.push(c)
+            in_run = false
+        }
+    }
+    from_cps(out)
+}
+
+priv fn strip_dot_space(s: str) -> str {
+    let cps = to_cps(s)
+    let start: u64 = 0
+    let end: u64 = cps.len()
+    let i: u64 = 0
+    while i < cps.len() && ((cps.get(i) ?? 0) == 0x20 || (cps.get(i) ?? 0) == 0x2E) {
+        i += 1
+    }
+    start = i
+    let j: u64 = cps.len()
+    while j > start && ((cps.get(j - 1) ?? 0) == 0x20 || (cps.get(j - 1) ?? 0) == 0x2E) {
+        j -= 1
+    }
+    end = j
+    let out: Vec<u32> = []
+    let k: u64 = start
+    while k < end {
+        out.push(cps.get(k) ?? 0)
+        k += 1
+    }
+    from_cps(out)
+}
+
+pub fn trim_ws(s: str) -> str {
+    let cps = to_cps(s)
+    let i: u64 = 0
+    while i < cps.len() && is_ws(cps.get(i) ?? 0) {
+        i += 1
+    }
+    let j: u64 = cps.len()
+    while j > i && is_ws(cps.get(j - 1) ?? 0) {
+        j -= 1
+    }
+    let out: Vec<u32> = []
+    let k: u64 = i
+    while k < j {
+        out.push(cps.get(k) ?? 0)
+        k += 1
+    }
+    from_cps(out)
+}
+
+// normalize_tech_token, step for step with the Python original.
+pub fn normalize_with(t: TextTables, s: str) -> str {
+    let u = strip_accents_with(t, lower_str_with(t, trim_ws(s)))
+    let t2 = u.replace("–", "-").replace("—", "-")
+    let t3 = collapse_ws(t2)
+    let t4 = t3.replace("react.js", "reactjs").replace("react js", "reactjs")
+        .replace("node.js", "nodejs").replace("node js", "nodejs")
+        .replace("next.js", "nextjs").replace("next js", "nextjs")
+        .replace("ci-cd", "ci/cd")
+        .replace("restful apis", "rest api").replace("restful api", "rest api")
+        .replace("rest apis", "rest api")
+    strip_dot_space(t4)
+}
+
+
+// Python \w for the \b assertions of the extraction regexes: ASCII
+// alphanumerics and underscore, plus any codepoint >= 0x80 that is
+// not whitespace or common punctuation (letters and marks dominate
+// there in real CV/job text).
+pub fn is_word_cp(cp: u32) -> bool {
+    if cp < 0x80 {
+        (cp >= 0x30 && cp <= 0x39) || (cp >= 0x41 && cp <= 0x5A) || (cp >= 0x61 && cp <= 0x7A) || cp == 0x5F
+    } else {
+        // Python \w is str.isalnum() + '_': letters and digits are
+        // word; symbols (Sm/So/Sc), controls and combining marks are
+        // NOT (critic probes P2 M-1: x, divide, TM signs glued to a
+        // keyword). The exclusions below close that demonstrated
+        // family; full isalnum tables are not reproduced.
+        !is_ws(cp) && !(cp >= 0x80 && cp <= 0x9F) && !(cp >= 0x300 && cp <= 0x36F)
+            && cp != 0xD7 && cp != 0xF7 && cp != 0x2122
+            && !(cp >= 0x2190 && cp <= 0x2BFF)
+            && !(cp >= 0x2000 && cp <= 0x206F) && !(cp >= 0x2E00 && cp <= 0x2E7F)
+            && !(cp >= 0x3001 && cp <= 0x303F) && !(cp >= 0xFF01 && cp <= 0xFF0F)
+            && !(cp >= 0xFF1A && cp <= 0xFF20) && !(cp >= 0xFF3B && cp <= 0xFF40)
+            && !(cp >= 0xFF5B && cp <= 0xFF65) && !(cp >= 0xA1 && cp <= 0xBF)
+    }
+}
+
+// lower + strip accents WITHOUT collapsing whitespace: the zone
+// offsets and the \b searches of _split_job_zones/_extract_job_keywords
+// run on strip_accents(text.lower()), whose indices must stay aligned
+// with the original text.
+pub fn norm_keep_ws_with(t: TextTables, s: str) -> str {
+    let out: Vec<u32> = []
+    for c in to_cps(s) {
+        for lc in lower_seq(t, c) {
+            for m in nfd_base(t, lc) {
+                out.push(m)
+            }
+        }
+    }
+    from_cps(out)
+}
+
+// Python \d: any codepoint of Unicode category Nd. The ranges are
+// generated from unicodedata into ats_engine.digits (design P3).
+pub fn is_digit_cp(cp: u32) -> bool {
+    let los = ats_engine.digits.nd_lo()
+    let his = ats_engine.digits.nd_hi()
+    let i = 0
+    while i < los.len() {
+        if cp >= los[i] && cp <= his[i] {
+            return true
+        }
+        i += 1
+    }
+    false
+}
+
+// Split on whitespace runs (Python str.split() with no arguments).
+pub fn split_ws(s: str) -> Vec<str> {
+    let cps = to_cps(s)
+    let out: Vec<str> = []
+    let cur: Vec<u32> = []
+    for cp in cps {
+        if is_ws(cp) {
+            if cur.len() > 0 {
+                out.push(from_cps(cur))
+                cur = []
+            }
+        } else {
+            cur.push(cp)
+        }
+    }
+    if cur.len() > 0 {
+        out.push(from_cps(cur))
+    }
+    out
+}
+
+// Plain wrappers build the text tables per call. Hot paths use the
+// *_with variants with tables built once (see ats_engine.tables).
+pub fn lower_str(s: str) -> str {
+    lower_str_with(build_text_tables(), s)
+}
+
+pub fn strip_accents(s: str) -> str {
+    strip_accents_with(build_text_tables(), s)
+}
+
+pub fn norm_keep_ws(s: str) -> str {
+    norm_keep_ws_with(build_text_tables(), s)
+}
+
+pub fn normalize(s: str) -> str {
+    normalize_with(build_text_tables(), s)
+}

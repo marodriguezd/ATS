@@ -1,0 +1,19 @@
+namespace ats_engine
+
+test "audit composition: empty job is the zero report (P4)" {
+    let tables = ats_engine.tables.build_tables()
+    let report = ats_engine.audit.audit_cv(tables, "Experience\nPython developer.", "")
+    assert report.score == 0
+    assert report.matched == 0
+    assert report.total == 0
+}
+
+test "audit composition: sections feed the keyword score (P4)" {
+    let tables = ats_engine.tables.build_tables()
+    let cv = "Jane Doe\njane@example.com\n\nExperience\nPython developer building APIs with Python and SQL.\n\nSkills\nPython, SQL, Git."
+    let job = "We need a Python developer with SQL and Git experience."
+    let report = ats_engine.audit.audit_cv(tables, cv, job)
+    assert report.total > 0
+    assert report.matched > 0
+    assert report.score > 0
+}

@@ -1,22 +1,37 @@
 # AGENTS.md — ATS Resume Suite
 
-**The Gauntlet is the law.** `./gauntlet.sh` — format check (ruff format),
-lint with warnings as errors (ruff + ESLint), types (tsc), full suites
-(pytest + vitest), guardrail tests — runs locally and in CI on every PR
-(`.github/workflows/ci.yml` runs exactly that script). Nothing is done
-until it passes end to end.
+**The Gauntlet is the law.** `./gauntlet.sh` — engine build (Blood),
+format check (ruff format), lint with warnings as errors (ruff + ESLint),
+types (tsc), full suites (pytest + vitest), guardrail tests — runs locally
+and in CI on every PR (`.github/workflows/ci.yml` runs exactly that script;
+CI installs the pinned Blood toolchain first). Nothing is done until it
+passes end to end.
 
 ## What this is
 
 Transparent, heuristic ATS-readability analyzer. Never claim it simulates a
 proprietary ATS or predicts hiring outcomes — that honesty is the product.
+
+**The calculation lives in the Blood engine** (`engine/`, binary
+`engine/ats-engine`, built by the Gauntlet's phase 0): section/contact
+extraction and the complete audit scoring are Blood; the Python backend is
+the interface shell (HTTP, PDF/DOCX decoding, storage, export, auto-fix
+transformations, LLM) and calls the engine through
+`backend/app/core/engine_client.py` — with no Python fallback (a missing
+engine is a 503, never a silent second implementation). The Python
+calculation engine retired with this integration and lives in git history
+(pre-integration main); the frozen corpus in `engine/golden/` — generated
+once from it — is the engine's permanent certification, verified by
+`engine/parity_gold.sh` and by `backend/tests/test_engine_parity.py`
+(the serve matrix through the real client). See `engine/BUILDING.md`.
+
 Enforced where mechanizable: `backend/tests/test_factuality.py` (auto-fix and
 LLM paths never invent emails, companies, dates, degrees, or metrics),
-`test_sections.py` (experience ≠ projects), `test_synonyms.py` +
 `frontend/tests/domain.test.ts` (lexical precision: `Git` ≠ `GitHub`),
 export→re-parse tests in `test_parsers_scoring.py`, and the cross-engine
-conformance fixtures (`shared/fixtures/ats_conformance.json`, run by both
-suites). Dual-engine parity is therefore a test result, not a promise.
+conformance fixtures (`shared/fixtures/ats_conformance.json`, run by the
+frontend suite; the standalone TS engine of the demo stays bound by them).
+Engine parity is therefore a test result, not a promise.
 
 ## Mechanized rules (do not re-litigate in prose)
 
@@ -88,5 +103,9 @@ in the app; the newly added dependency itself is clean.
   for the LLM engine (environment variable only as fallback), and the API
   never returns key material. (The settings flow is test-covered in
   `backend/tests/test_settings.py`; the logging half cannot be.)
-- A behavior change in one engine that the conformance fixtures cannot
-  express still owes the other engine the same change, fixtures first.
+- A calculation behavior change lands in the Blood engine (the source of
+  truth) and owes the standalone TS engine the same change; where the
+  conformance fixtures cannot express it, fixtures first. Changing engine
+  behavior also means the frozen corpus in `engine/golden/` no longer
+  certifies it — re-freezing the corpus is a deliberate, documented
+  decision, never a battery side effect.

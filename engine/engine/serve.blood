@@ -1,0 +1,495 @@
+namespace ats_engine.serve
+
+// The service surface (P8a): one JSON request in, one JSON
+// response out, so the app can call the engine as its calculation
+// core. Two ops:
+//   {"op":"parse","text":...}            -> {sections, contact_info}
+//   {"op":"score", ...parse dict...}     -> the 12 score_all keys
+// The bulk of the request decodes with std.json's typed derive;
+// formatting_issues walk the Cursor API instead, because an
+// issue's params mix strings and numbers and must round-trip with
+// their original JSON types (see ats_engine.issues).
+
+@derive(std.Json)
+pub struct OpReq {
+    pub op: str
+}
+
+@derive(std.Json)
+pub struct ParseReq {
+    pub op: str
+    pub text: Option<str>
+}
+
+@derive(std.Json)
+pub struct ScoreReq {
+    pub op: str
+    pub raw_text: Option<str>
+    pub sections: Option<Map<str, str>>
+    pub contact_info: Option<Map<str, Option<str>>>
+    pub total_pages: Option<i64>
+    pub is_multi_column: Option<bool>
+    pub has_tables: Option<bool>
+    pub job_text: Option<str>
+    pub locale: Option<str>
+}
+
+pub struct ServeResult {
+    pub ok: bool,
+    pub body: str,
+}
+
+priv fn err(msg: str) -> ServeResult {
+    ServeResult { ok: false, body: msg.clone() }
+}
+
+priv fn ok(body: str) -> ServeResult {
+    ServeResult { ok: true, body: body.clone() }
+}
+
+priv fn decode_op(request: str) -> Option<OpReq> {
+    try {
+        .Some(std.json.decode<OpReq>(request)?)
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+}
+
+priv fn decode_parse_req(request: str) -> Option<ParseReq> {
+    try {
+        .Some(std.json.decode<ParseReq>(request)?)
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+}
+
+priv fn decode_score_req(request: str) -> Option<ScoreReq> {
+    try {
+        .Some(std.json.decode<ScoreReq>(request)?)
+    } catch {
+        std.json.Bad { .. } => .None,
+    }
+}
+
+// ---------- formatting_issues via Cursor ----------
+
+priv fn jval_of(c: std.json.Cursor) -> ats_engine.issues.JVal fails { std.json.Bad, std.Malformed } {
+    match c.kind()? {
+        .Str => .JStr(c.as_str()?),
+        .Number => {
+            let raw = c.raw()?
+            .JNum(raw.to_str()?)
+        },
+        .Bool => .JBool(c.as_bool()?),
+        .Null => .JNull,
+        .Object => .JObj(obj_fields(c)?),
+        .Array => {
+            let raw = c.raw()?
+            .JRaw(raw.to_str()?)
+        },
+    }
+}
+
+priv fn obj_fields(c: std.json.Cursor) -> Vec<ats_engine.issues.JField> fails { std.json.Bad, std.Malformed } {
+    let out: Vec<ats_engine.issues.JField> = []
+    let cur = c
+    while true {
+        let f = cur.next_field()?
+        match f {
+            .Some(fv) => {
+                let name = fv.key_raw.to_str()?
+                let value = jval_of(fv.value)?
+                // Duplicate keys keep Python dict semantics (what
+                // json.loads produces): the key stays at its first
+                // position and the LAST value wins (critic P8a L-3).
+                let replaced = false
+                let i: u64 = 0
+                while i < out.len() {
+                    if out[i].name == name {
+                        out[i] = ats_engine.issues.JField { name: name.clone(), value: value.clone() }
+                        replaced = true
+                        break
+                    }
+                    i += 1
+                }
+                if !replaced {
+                    out.push(ats_engine.issues.JField { name: name, value: value })
+                }
+            },
+            .None => break,
+        }
+    }
+    out
+}
+
+// Python truthiness of a JSON number token: zero in any spelling
+// (0, 0.0, 0e5, -0) is falsy; anything else is truthy. A token the
+// float parser refuses (not producible by the Cursor) counts as
+// truthy, i.e. malformed downstream.
+priv fn num_is_truthy(raw: str) -> bool {
+    try {
+        std.num.parse_f64(raw)? != 0.0
+    } catch {
+        std.Malformed { .. } => true,
+    }
+}
+
+// A JRaw carries an array's raw token text; the array is
+// Python-falsy only when it has no elements (nothing but
+// whitespace between the brackets).
+priv fn raw_array_is_empty(raw: str) -> bool {
+    let solid: Vec<u32> = []
+    for cp in ats_engine.text.to_cps(raw) {
+        if cp != 0x20 && cp != 0x09 && cp != 0x0A && cp != 0x0D {
+            solid.push(cp)
+        }
+    }
+    solid.len() == 2 && solid[0] == 0x5B && solid[1] == 0x5D
+}
+
+// A non-object params is malformed only when Python would raise on
+// it: `dict(issue.get("params") or {})` turns a FALSY params
+// (false, 0, "", []) into {} and scores, but a truthy non-object
+// raises (critic P8a M-1).
+priv fn params_is_bad(v: ats_engine.issues.JVal) -> bool {
+    match v {
+        .JObj(_) => false,
+        .JNull => false,
+        .JBool(b) => b,
+        .JStr(s) => s.len() > 0,
+        .JNum(raw) => num_is_truthy(raw),
+        .JRaw(raw) => !raw_array_is_empty(raw),
+    }
+}
+
+// None means the stored shape is one Python would raise on (issues
+// not an array, an element not an object, a truthy non-object
+// params, an object/array issue `type` — unhashable for
+// _ISSUE_KEYS.get): the serve boundary reports it as a malformed
+// request instead of guessing.
+priv fn extract_issues_inner(request: str) -> Option<Vec<ats_engine.issues.Issue>> fails { std.json.Bad, std.Malformed } {
+    let root = std.json.Cursor.new(std.bytes.of_str(request))
+    let f = root.get_field("formatting_issues")?
+    match f {
+        .None => .Some([]),
+        .Some(ic) => {
+            match ic.kind()? {
+                .Array => {
+                    let out: Vec<ats_engine.issues.Issue> = []
+                    let cur = ic
+                    while true {
+                        let el = cur.next_elem()?
+                        match el {
+                            .Some(ec) => {
+                                match ec.kind()? {
+                                    .Object => {
+                                        let fields = obj_fields(ec)?
+                                        let p = ats_engine.issues.find_field(fields, "params")
+                                        let bad_params = match p {
+                                            .Some(v) => params_is_bad(v),
+                                            .None => false,
+                                        }
+                                        // An object/array `type` is
+                                        // unhashable in Python:
+                                        // _ISSUE_KEYS.get raises
+                                        // TypeError (critic P8a L-4).
+                                        let bad_type = match ats_engine.issues.find_field(fields, "type") {
+                                            .Some(.JObj(_)) => true,
+                                            .Some(.JRaw(_)) => true,
+                                            _ => false,
+                                        }
+                                        if bad_params || bad_type {
+                                            return .None
+                                        }
+                                        out.push(ats_engine.issues.Issue { fields: fields })
+                                    },
+                                    _ => return .None,
+                                }
+                            },
+                            .None => break,
+                        }
+                    }
+                    .Some(out)
+                },
+                _ => .None,
+            }
+        },
+    }
+}
+
+priv fn extract_issues(request: str) -> Option<Vec<ats_engine.issues.Issue>> {
+    try {
+        extract_issues_inner(request)?
+    } catch {
+        std.json.Bad { .. } => .None,
+        std.Malformed { .. } => .None,
+    }
+}
+
+// ---------- op: parse ----------
+
+priv fn contact_json(c: ats_engine.parse.ContactInfo) -> str {
+    let pairs: Vec<str> = []
+    let names: Vec<str> = ["email", "phone", "linkedin", "github"]
+    let vals: Vec<str> = [c.email.clone(), c.phone.clone(), c.linkedin.clone(), c.github.clone()]
+    let i: u64 = 0
+    while i < names.len() {
+        if vals[i].len() == 0 {
+            pairs.push(ats_engine.jsonw.pair(names[i], "null"))
+        } else {
+            pairs.push(ats_engine.jsonw.pair_str(names[i], vals[i]))
+        }
+        i += 1
+    }
+    ats_engine.jsonw.obj(pairs)
+}
+
+priv fn serve_parse(tables: ats_engine.tables.Tables, request: str) -> ServeResult {
+    let req = match decode_parse_req(request) {
+        .Some(r) => r,
+        .None => return err("invalid parse request"),
+    }
+    let text = match req.text {
+        .Some(t) => t.clone(),
+        .None => return err("parse op requires a string 'text'"),
+    }
+    let parsed = ats_engine.parse.parse_plain_text(tables.text, text)
+    let sec_pairs: Vec<str> = []
+    for sec in parsed.sections {
+        sec_pairs.push(ats_engine.jsonw.pair_str(sec.name, sec.content))
+    }
+    ok(ats_engine.jsonw.obj([
+        ats_engine.jsonw.pair("sections", ats_engine.jsonw.obj(sec_pairs)),
+        ats_engine.jsonw.pair("contact_info", contact_json(parsed.contact)),
+    ]))
+}
+
+// ---------- op: score ----------
+
+priv struct KwLists {
+    matched: Vec<str>,
+    missing: Vec<str>,
+    in_exp: Vec<str>,
+    in_skills: Vec<str>,
+}
+
+priv fn kw_lists(kw: ats_engine.score.KeywordReport) -> KwLists {
+    let matched: Vec<str> = []
+    let missing: Vec<str> = []
+    let in_exp: Vec<str> = []
+    let in_skills: Vec<str> = []
+    for d in kw.details {
+        if d.match_class != "ABSENT" {
+            matched.push(d.keyword.clone())
+        } else {
+            missing.push(d.keyword.clone())
+        }
+        if d.section == "experience" {
+            in_exp.push(d.keyword.clone())
+        }
+        if d.section == "skills_only" || d.section == "raw_only" {
+            in_skills.push(d.keyword.clone())
+        }
+    }
+    KwLists { matched: matched, missing: missing, in_exp: in_exp, in_skills: in_skills }
+}
+
+priv fn score_json(r: ats_engine.audit.FullReport) -> str {
+    let breakdown = ats_engine.jsonw.obj([
+        ats_engine.jsonw.pair_int("parseability", r.parse.score.to_i64()),
+        ats_engine.jsonw.pair_int("keyword_match", r.kw.score.to_i64()),
+        ats_engine.jsonw.pair_int("impact", r.impact.score.to_i64()),
+        ats_engine.jsonw.pair_int("format", r.format.score.to_i64()),
+    ])
+    let weights = if r.has_job {
+        "{\"keyword_match\":0.4,\"evidence\":0.25,\"parseability\":0.2,\"format\":0.15}"
+    } else {
+        "{\"evidence\":0.4,\"parseability\":0.35,\"format\":0.25}"
+    }
+    let cf_pairs: Vec<str> = []
+    for f in r.contact_fields {
+        cf_pairs.push(ats_engine.jsonw.pair(f.name, ats_engine.jsonw.jval(f.value)))
+    }
+    let parse_details = ats_engine.jsonw.obj([
+        ats_engine.jsonw.pair("detected_sections", ats_engine.jsonw.str_arr(r.parse.detected)),
+        ats_engine.jsonw.pair("missing_sections", ats_engine.jsonw.str_arr(r.parse.missing)),
+        ats_engine.jsonw.pair("contact_found", ats_engine.jsonw.obj(cf_pairs)),
+        ats_engine.jsonw.pair("penalties", ats_engine.jsonw.str_arr(r.parse.penalties)),
+        ats_engine.jsonw.pair_str("explanation", r.parse_explanation),
+        ats_engine.jsonw.pair("limitations", ats_engine.jsonw.arr([ats_engine.jsonw.q(r.parse_limitations)])),
+        ats_engine.jsonw.pair("raw_observations", ats_engine.jsonw.obj([
+            ats_engine.jsonw.pair_bool("is_multi_column", r.parse.multi),
+            ats_engine.jsonw.pair_bool("has_tables", r.parse.tables),
+        ])),
+    ])
+    let lists = kw_lists(r.kw)
+    let kw_details = if r.has_job {
+        let det: Vec<str> = []
+        for d in r.kw.details {
+            det.push(ats_engine.jsonw.obj([
+                ats_engine.jsonw.pair_str("keyword", d.keyword),
+                ats_engine.jsonw.pair_str("canonical", d.canonical),
+                ats_engine.jsonw.pair_str("match_class", d.match_class),
+                ats_engine.jsonw.pair_str("section", d.section),
+                ats_engine.jsonw.pair_str("tag", d.tag),
+            ]))
+        }
+        ats_engine.jsonw.obj([
+            ats_engine.jsonw.pair_int("total_extracted_keywords", r.kw.total.to_i64()),
+            ats_engine.jsonw.pair("matched_keywords", ats_engine.jsonw.str_arr(lists.matched)),
+            ats_engine.jsonw.pair("missing_keywords", ats_engine.jsonw.str_arr(lists.missing)),
+            ats_engine.jsonw.pair("in_experience", ats_engine.jsonw.str_arr(lists.in_exp)),
+            ats_engine.jsonw.pair("in_skills_only", ats_engine.jsonw.str_arr(lists.in_skills)),
+            ats_engine.jsonw.pair_int("coverage_pct", r.kw.coverage.to_i64()),
+            ats_engine.jsonw.pair("keywords", ats_engine.jsonw.arr(det)),
+            ats_engine.jsonw.pair_str("explanation", r.kw_explanation),
+            ats_engine.jsonw.pair("limitations", ats_engine.jsonw.arr([ats_engine.jsonw.q(r.kw_limitations)])),
+        ])
+    } else {
+        ats_engine.jsonw.obj([
+            ats_engine.jsonw.pair("matched_keywords", "[]"),
+            ats_engine.jsonw.pair("missing_keywords", "[]"),
+            ats_engine.jsonw.pair("in_experience", "[]"),
+            ats_engine.jsonw.pair("in_skills_only", "[]"),
+            ats_engine.jsonw.pair_int("coverage_pct", 0),
+            ats_engine.jsonw.pair_str("note", r.kw_note),
+            ats_engine.jsonw.pair("keywords", "[]"),
+        ])
+    }
+    let weak3: Vec<str> = []
+    let wi: u64 = 0
+    while wi < r.impact.weak.len() && wi < 3 {
+        weak3.push(r.impact.weak[wi].clone())
+        wi += 1
+    }
+    let impact_details = ats_engine.jsonw.obj([
+        ats_engine.jsonw.pair_int("total_metrics_found", r.impact.metrics.to_i64()),
+        ats_engine.jsonw.pair_int("action_verbs_count", r.impact.verbs.to_i64()),
+        ats_engine.jsonw.pair_int("star_bullets_count", r.impact.star.to_i64()),
+        ats_engine.jsonw.pair("weak_bullets_examples", ats_engine.jsonw.str_arr(weak3)),
+        ats_engine.jsonw.pair_str("action_verb_coverage", r.impact.action_cov),
+        ats_engine.jsonw.pair_str("metrics_coverage", r.impact.metrics_cov),
+        ats_engine.jsonw.pair_str("explanation", r.impact_explanation),
+        ats_engine.jsonw.pair("limitations", ats_engine.jsonw.arr([ats_engine.jsonw.q(r.impact_limitations)])),
+    ])
+    let format_details = ats_engine.jsonw.obj([
+        ats_engine.jsonw.pair_int("word_count", r.format.word_count.to_i64()),
+        ats_engine.jsonw.pair_int("pages", r.format.pages),
+        ats_engine.jsonw.pair_str("ideal_word_count_range", r.format_ideal),
+        ats_engine.jsonw.pair_str("explanation", r.format_explanation),
+        ats_engine.jsonw.pair("limitations", ats_engine.jsonw.arr([ats_engine.jsonw.q(r.format_limitations)])),
+        ats_engine.jsonw.pair("contributing_factors", ats_engine.jsonw.str_arr(r.format.factors)),
+    ])
+    let issues_json: Vec<str> = []
+    for iss in r.issues {
+        issues_json.push(ats_engine.jsonw.issue(iss))
+    }
+    let recs_json: Vec<str> = []
+    for rec in r.recommendations {
+        recs_json.push(ats_engine.jsonw.obj([
+            ats_engine.jsonw.pair_str("category", rec.category),
+            ats_engine.jsonw.pair_str("priority", rec.priority),
+            ats_engine.jsonw.pair_str("action", rec.action),
+        ]))
+    }
+    ats_engine.jsonw.obj([
+        ats_engine.jsonw.pair_int("overall_score", r.overall.to_i64()),
+        ats_engine.jsonw.pair("breakdown", breakdown),
+        ats_engine.jsonw.pair("weights", weights),
+        ats_engine.jsonw.pair_str("methodology_note", r.methodology),
+        ats_engine.jsonw.pair("parse_details", parse_details),
+        ats_engine.jsonw.pair("keyword_details", kw_details),
+        ats_engine.jsonw.pair("impact_details", impact_details),
+        ats_engine.jsonw.pair("format_details", format_details),
+        ats_engine.jsonw.pair("formatting_issues", ats_engine.jsonw.arr(issues_json)),
+        ats_engine.jsonw.pair("priority_recommendations", ats_engine.jsonw.arr(recs_json)),
+    ])
+}
+
+priv fn serve_score(tables: ats_engine.tables.Tables, request: str) -> ServeResult {
+    let req = match decode_score_req(request) {
+        .Some(r) => r,
+        .None => return err("invalid score request"),
+    }
+    let issues = match extract_issues(request) {
+        .Some(list) => list,
+        .None => return err("invalid formatting_issues"),
+    }
+    let sections: Vec<ats_engine.parse.Section> = []
+    match req.sections {
+        .Some(map) => {
+            let ks = map.keys_view()
+            let i: u64 = 0
+            while i < ks.len() {
+                let k = ks[i].clone()
+                let v = map.lookup(k) ?? ""
+                sections.push(ats_engine.parse.Section { name: k, content: v })
+                i += 1
+            }
+        },
+        .None => {},
+    }
+    let contact = ats_engine.parse.ContactInfo { email: "", phone: "", linkedin: "", github: "" }
+    let contact_fields: Vec<ats_engine.issues.JField> = []
+    match req.contact_info {
+        .Some(map) => {
+            let ks = map.keys_view()
+            let i: u64 = 0
+            while i < ks.len() {
+                let k = ks[i].clone()
+                let v = map.lookup(k) ?? .None
+                match v {
+                    .Some(s) => {
+                        contact_fields.push(ats_engine.issues.JField { name: k.clone(), value: .JStr(s.clone()) })
+                        if k == "email" {
+                            contact = ats_engine.parse.ContactInfo { email: s.clone(), phone: contact.phone.clone(), linkedin: contact.linkedin.clone(), github: contact.github.clone() }
+                        } else if k == "phone" {
+                            contact = ats_engine.parse.ContactInfo { email: contact.email.clone(), phone: s.clone(), linkedin: contact.linkedin.clone(), github: contact.github.clone() }
+                        } else if k == "linkedin" {
+                            contact = ats_engine.parse.ContactInfo { email: contact.email.clone(), phone: contact.phone.clone(), linkedin: s.clone(), github: contact.github.clone() }
+                        } else if k == "github" {
+                            contact = ats_engine.parse.ContactInfo { email: contact.email.clone(), phone: contact.phone.clone(), linkedin: contact.linkedin.clone(), github: s.clone() }
+                        }
+                    },
+                    .None => {
+                        contact_fields.push(ats_engine.issues.JField { name: k.clone(), value: .JNull })
+                    },
+                }
+                i += 1
+            }
+        },
+        .None => {},
+    }
+    // Python: resume_parse.get("total_pages", 1) or 1
+    let total_pages = match req.total_pages {
+        .Some(n) => if n == 0 { 1 } else { n },
+        .None => 1,
+    }
+    let input = ats_engine.audit.ScoreInput {
+        raw_text: req.raw_text ?? "",
+        sections: sections,
+        contact: contact,
+        contact_fields: contact_fields,
+        total_pages: total_pages,
+        is_multi_column: req.is_multi_column ?? false,
+        has_tables: req.has_tables ?? false,
+        issues: issues,
+        job_text: req.job_text ?? "",
+        locale: req.locale ?? "es",
+    }
+    ok(score_json(ats_engine.audit.score_parsed(tables, input)))
+}
+
+pub fn serve(tables: ats_engine.tables.Tables, request: str) -> ServeResult {
+    let op = match decode_op(request) {
+        .Some(o) => o,
+        .None => return err("invalid request: expected a JSON object with a string 'op'"),
+    }
+    if op.op == "parse" {
+        serve_parse(tables, request)
+    } else if op.op == "score" {
+        serve_score(tables, request)
+    } else {
+        err("unknown op: ${op.op}")
+    }
+}
